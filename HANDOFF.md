@@ -6,38 +6,29 @@
 
 ## 1. 한 줄 요약
 
-설계 문서 `docs/designs/scattered-notepad.md`를 egm 리뷰(Interactive 모드)로 다듬는 중입니다. 지금은 **Stage 8을 멈춘 상태**이고, 결정 하나만 남아 있습니다. 구현(슬라이스 0)은 설계 승인(D6) 뒤에 시작합니다.
+설계 문서 `docs/designs/scattered-notepad.md`를 egm 리뷰(Interactive 모드)로 다듬는 중입니다. 지금은 **Stage 8 처리 제안까지 반영한 상태**입니다(2026-12-03). 구현(슬라이스 0)은 설계 승인(D6) 뒤에 시작합니다.
 
-## 2. 바로 다음에 할 일
+## 2. 바로 다음에 할 일 (2026-12-03 갱신)
 
-1.  **새 cron을 확인할 방법을 정합니다.** 자세한 내용은 `intermediate_zoom_out_resolution_proposal.md`의 6번에 있습니다.
-    *   **N2(추천)**: 시험 페이지 cron은 B8 정리 때까지 그대로 둡니다. 새 앱 cron은 실행 시각을 다르게 잡고(예: `30 15 * * *`, 한국 시간 00:30), 배포한 다음 날 Supabase API 로그로 한 번 확인합니다. 로그는 24시간만 남으므로 그 안에 봐야 합니다.
-    *   **C5(지금 문서에 적힌 방식)**: 시험 페이지 cron을 끄고 `system_status.last_ok_at`으로 확인합니다.
-2.  같은 제안서의 1~5번을 설계 문서에 반영합니다.
-    *   M1: iPhone 게이트를 둘로 나눕니다. 구현 시작은 Android 7일 결과, 슬라이스 0 완료는 iPhone 결과를 기준으로 합니다.
-    *   M2: 내보내기는 일반 JSON으로 응답합니다. 완료 시험은 "SQL로 센 건수 = 만들어진 파일 수"를 확인하고 Obsidian으로 열어 보는 것입니다.
-    *   N3: 콜드 스타트 시간은 기록만 합니다.
-    *   N4: Verification ⑦과 ⑫를 합칩니다.
-    *   N5: 날짜 출처 표시는 슬라이스 1로 미루고, `format.ts`를 Target Files에 추가합니다.
-    *   N1(분류철 보관 빼기)은 반영하지 않기로 했습니다.
-    *   `tasklist.md`의 E0, E6도 함께 맞춥니다.
-3.  **Stage 8 재검토**를 실행합니다. 재검토는 1회 남아 있습니다.
-4.  **Stage 9 Implementation Readiness**를 실행합니다. 리뷰어는 `egm-implementation-readiness`, `egm-codebase-details`, `egm-style`이고, 대상은 DetailedRange(`## Detailed Implementation Plan`부터 끝까지)입니다. 결과는 `implementation_readiness_report.md`에 씁니다.
-5.  D5(resolve)를 마치고, 사용자가 D6(설계 승인)를 하면 구현 E0부터 시작합니다.
+Stage 8 처리 제안은 반영을 마쳤습니다. cron 확인은 N2, 내보내기는 12-02 방식(스트리밍 + `counts` + keyset) 유지로 정했습니다(M2 단순화안은 반영하지 않음). M1은 12-02의 iPhone 결정으로 해소됐고, N3·N4·N5는 반영, N1은 반영하지 않습니다.
+
+1.  **Stage 8 재검토**를 실행합니다. 재검토는 1회 남아 있습니다.
+2.  **Stage 9 Implementation Readiness**를 실행합니다. 리뷰어는 `egm-implementation-readiness`, `egm-codebase-details`, `egm-style`이고, 대상은 DetailedRange(`## Detailed Implementation Plan`부터 끝까지)입니다. 결과는 `implementation_readiness_report.md`에 씁니다.
+3.  D5(resolve)를 마치고, 사용자가 D6(설계 승인)를 하면 구현 E0부터 시작합니다.
 
 ### 새 세션에서 리뷰를 이어가는 방법
 
 `/egm:egm-review docs/designs/scattered-notepad.md`를 다시 입력하면 처음부터 시작합니다. 아래 내용을 함께 알려 주면 이어서 진행할 수 있습니다.
 *   모드: Interactive
-*   현재 위치: Stage 8, 재검토 1회 남음. Stage 5·6은 재검토를 다 썼거나 끝났고, Stage 7은 1라운드 반영을 마쳤습니다.
+*   현재 위치: Stage 8, 재검토 1회 남음. Stage 5·6은 재검토를 다 썼거나 끝났고, Stage 7은 2라운드 지적까지 반영했습니다.
 *   GoldfishContext: `concepts_brief.md`, `tasklist.md`, `supabase/migrations/20261125000000_spike_keepalive.sql`, `supabase/config.toml`. Stage 6에는 주지 않습니다.
 *   보고서는 작업 폴더 루트에 씁니다.
 
 ## 3. 사용자가 직접 할 일
 
-*   [ ] **A4 Android 7일째 기록**(약 2026-11-30): 시험 페이지 홈 화면 앱이 로그인 없이 열리는지 기록합니다.
-*   [ ] **iPhone 시험**: 시기는 정하지 않았습니다(2026-11-29 결정: 나중에). 이 시험이 끝나야 슬라이스 0을 마칠 수 있습니다.
-*   [ ] **B8 정리**(A4가 끝난 뒤): 아래를 삭제하기 전에 다시 확인합니다.
+*   [x] **A4 Android 세션 유지**: 설치 9일 뒤(2026-12-02) 로그인 유지를 확인했습니다.
+*   [ ] **iPhone 확인**: 기기가 없어 사용자 테스트 때 확인합니다(2026-12-02 결정). 슬라이스 0 완료 조건은 아닙니다.
+*   [ ] **B8 정리**(A4는 끝남. 새 앱 cron을 한 번 확인할 때까지 시험 페이지를 두는 것을 권장): 아래를 삭제하기 전에 다시 확인합니다.
     *   시험 테이블 `public.spike_memos`
     *   시험 페이지
     *   `backup/`
@@ -53,7 +44,7 @@
 | 분류 이력 | `memos`의 `after update of folder_id` 트리거가 같은 트랜잭션 안에서 기록합니다. | 설계 데이터 모델, 파일 1 |
 | 분류철 | 보관해도 안의 메모는 그대로 둡니다. 할일 분류철은 보관할 수 없고, 영구 삭제는 빈 분류철만 됩니다. | 설계 "분류철 보관과 삭제" |
 | 내보내기 | JSON 내보내기는 다른 도구로 옮기는 탈출 경로로, JSON → Markdown 변환 스크립트로 시험합니다. 백업과 복원은 `pg_dump`가 맡습니다. | 설계 "내보내기", Risks R1·R7 |
-| 세션 게이트 | Android는 최대 7일, iPhone은 최대 14일입니다. Stage 8 M1을 반영하면 구현 시작과 슬라이스 0 완료 조건으로 나뉩니다. | 설계 "슬라이스 0의 첫 단계" |
+| 세션 게이트 | Android 최대 7일. iPhone은 사용자 테스트 때 확인하고 슬라이스 0 조건에서 제외(2026-12-02 변경). | 설계 "슬라이스 0의 첫 단계" |
 | 운영 규칙 | `pg_dump`를 주 1회 받고, 성공 기준은 매주 금요일에 기록합니다. | `tasklist.md` 운영 규칙 |
 
 ## 5. 파일 지도
@@ -66,7 +57,7 @@
 | `zoom_out_report.md`, `zoom_out_resolution_proposal.md` | Stage 5 보고서와 재검토, 처리 제안 |
 | `comprehension_report.md` | Stage 6 보고서 |
 | `critic_report.md`, `goldfish_review_report.md` | Stage 7 보고서와 처리(resolved) |
-| `intermediate_zoom_out_report.md`, `intermediate_zoom_out_resolution_proposal.md` | Stage 8 보고서와 처리 제안(**미반영**) |
+| `intermediate_zoom_out_report.md`, `intermediate_zoom_out_resolution_proposal.md` | Stage 8 보고서와 처리 제안(2026-12-03 반영, M2 제외) |
 | `supabase/` | CLI 연결됨(원격 프로젝트 `scattered-notepad`, Seoul) |
 
 git에 없는 파일(PC에만 있음):

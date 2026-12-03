@@ -58,14 +58,14 @@
 
 앱 폴더는 `C:\mygit\pjy-dir\scattered-notepad\`(새로 만듦), DB 마이그레이션은 `supabase/migrations/`.
 
-- [ ] **E0. 쿠키 세션 시험 앱 (게이트)**: 로그인과 쿠키 세션만 있는 최소 Next.js 앱을 Vercel에 배포하고 Android에서 1일·3일·7일 뒤 로그인 유지를 기록(iPhone은 기기가 없어 사용자 테스트 때 확인, 2026-12-02 결정). 실패하면 A4(시험 페이지 = 클라이언트 세션) 결과로 전환하고 다시 7일 시험하지 않음. 이 시험이 끝나기 전에는 나머지 화면을 만들지 않음. (DB 마이그레이션 E1은 병행 가능)
+- [ ] **E0. 쿠키 세션 시험 앱 (게이트)**: 로그인과 쿠키 세션만 있는 최소 Next.js 앱을 Vercel에 배포하고 Android에서 1일·3일·7일 뒤 로그인 유지와 콜드 스타트 시간(기록만, 판정 조건 아님)을 기록(iPhone은 기기가 없어 사용자 테스트 때 확인, 2026-12-02 결정). 실패하면 A4(시험 페이지 = 클라이언트 세션) 결과로 전환하고 다시 7일 시험하지 않음. 이 시험이 끝나기 전에는 나머지 화면을 만들지 않음. (DB 마이그레이션 E1은 병행 가능)
 - [ ] **E1. DB 마이그레이션 3개**: 핵심 스키마(분류 이력 트리거 포함), RLS와 `GRANT`, 검색·완료 목록 함수와 `keepalive()` 재정의(상태 기록)
 - [ ] **E2. 화면·서버 액션·임시 저장**: 입력, 검색, 분류철, 완료 목록, 보관함, 설정
 - [ ] **E3. 내보내기(JSON)와 JSON → Markdown 변환 스크립트, 접속 유지(cron, `anon` 키)**, 서비스 워커
 - [ ] **E4. 시험**: 단위(Vitest), e2e(Playwright, `rls.spec.ts` 먼저)
-- [ ] **E5. 슬라이스 0 완료 조건**: 내보낸 JSON을 Markdown으로 변환해 건수·해시 일치와 노트 도구에서 열리는지 확인, `system_status.last_ok_at`으로 cron 자동 실행 기록 확인, Android 세션 유지(iPhone은 사용자 테스트 때 확인)
+- [ ] **E5. 슬라이스 0 완료 조건**: 내보낸 JSON을 Markdown으로 변환해 건수·해시 일치와 노트 도구에서 열리는지 확인, Supabase API 로그로 새 cron 자동 실행 확인(E6), Android 세션 유지(iPhone은 사용자 테스트 때 확인)
 
-- [ ] **E6. 접속 유지 cron 확인 준비**: 슬라이스 0 완료 확인 전에 시험 페이지(`scattered-notepad-spike`)의 Vercel cron을 끄고, 그 뒤 며칠 동안 `system_status.last_ok_at`이 매일 03:00~04:00 UTC에 바뀌는지 확인(설계 Verification Plan)
+- [ ] **E6. 접속 유지 cron 확인**(2026-12-03 결정): 새 앱 cron은 `30 15 * * *`(한국 시간 00:30). 배포 다음 날 **24시간 안에** Supabase 대시보드 Logs → API Gateway에서 `keepalive`를 검색해 15시대 UTC 호출 200을 한 번 확인. 시험 페이지 cron은 B8 정리 때까지 유지(설계 Verification Plan)
 
 ### 운영 규칙 (슬라이스 0부터)
 - [ ] **주 1회 `pg_dump`**: 큰 마이그레이션 전에는 한 번 더. 덤프는 `backup/`(git 제외). 설계 Risks R1
