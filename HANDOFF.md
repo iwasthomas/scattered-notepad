@@ -8,21 +8,13 @@
 
 설계 문서 `docs/designs/scattered-notepad.md`를 egm 리뷰(Interactive 모드)로 다듬는 중입니다. 지금은 **Stage 8 처리 제안까지 반영한 상태**입니다(2026-12-03). 구현(슬라이스 0)은 설계 승인(D6) 뒤에 시작합니다.
 
-## 2. 바로 다음에 할 일 (2026-12-03 갱신)
+## 2. 바로 다음에 할 일 (2026-12-05 갱신)
 
-Stage 8 처리 제안은 반영을 마쳤습니다. cron 확인은 N2, 내보내기는 12-02 방식(스트리밍 + `counts` + keyset) 유지로 정했습니다(M2 단순화안은 반영하지 않음). M1은 12-02의 iPhone 결정으로 해소됐고, N3·N4·N5는 반영, N1은 반영하지 않습니다.
+egm 리뷰(Stage 9까지)를 마치고 설계를 승인했습니다(D6). 위 1절의 설명은 그 이전 상태입니다.
 
-1.  **Stage 8 재검토**를 실행합니다. 재검토는 1회 남아 있습니다.
-2.  **Stage 9 Implementation Readiness**를 실행합니다. 리뷰어는 `egm-implementation-readiness`, `egm-codebase-details`, `egm-style`이고, 대상은 DetailedRange(`## Detailed Implementation Plan`부터 끝까지)입니다. 결과는 `implementation_readiness_report.md`에 씁니다.
-3.  D5(resolve)를 마치고, 사용자가 D6(설계 승인)를 하면 구현 E0부터 시작합니다.
-
-### 새 세션에서 리뷰를 이어가는 방법
-
-`/egm:egm-review docs/designs/scattered-notepad.md`를 다시 입력하면 처음부터 시작합니다. 아래 내용을 함께 알려 주면 이어서 진행할 수 있습니다.
-*   모드: Interactive
-*   현재 위치: Stage 8, 재검토 1회 남음. Stage 5·6은 재검토를 다 썼거나 끝났고, Stage 7은 2라운드 지적까지 반영했습니다.
-*   GoldfishContext: `concepts_brief.md`, `tasklist.md`, `supabase/migrations/20261125000000_spike_keepalive.sql`, `supabase/config.toml`. Stage 6에는 주지 않습니다.
-*   보고서는 작업 폴더 루트에 씁니다.
+1.  (완료, 2026-12-05) 게이트 앱을 https://scattered-notepad.vercel.app 에 배포했습니다. 배포는 `scattered-notepad/`에서 `npx vercel deploy --prod`입니다.
+2.  (2026-12-05 Android 설치·로그인 완료, 주소창 없이 열림) 12-06·12-08·12-12에만 앱을 열어 로그인 유지와 콜드 스타트 시간을 기록합니다.
+3.  병행 가능: E1 DB 마이그레이션. 시작 전에 `implementation_readiness_report.md`의 J1~J2를 설계에 확정합니다.
 
 ## 3. 사용자가 직접 할 일
 

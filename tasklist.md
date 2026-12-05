@@ -38,7 +38,7 @@
 - [x] **B6. keep-alive 시험** (**2026-11-28 통과: Supabase API 로그에 11-28 12:02:04 KST `POST /rest/v1/rpc/keepalive` 200 기록(cron 예정 12:00 KST 직후, 호출 주체 Vercel 함수). 11-26·27분은 로그 보관 24시간 제한으로 확인 불가(Hobby는 Vercel 런타임 로그도 약 1시간). 선택: 11-29 12:00 KST 이후 Supabase 로그에서 한 번 더 확인**) (2026-11-25 수동 호출 통과: `public.keepalive()` RPC와 `/api/keepalive`가 DB 시각을 반환하고 Vercel 함수 로그에 기록됨. cron `0 3 * * *` 등록 확인. **남음: cron의 첫 자동 실행 기록을 11-26 03:00 UTC(한국 시간 12:00) 이후 확인.** `keepalive()` 함수는 슬라이스 0에서 계속 쓰므로 B8에서 지우지 않음): Vercel cron(하루 1회)이 Supabase에 실제 DB 쿼리를 보내는 함수를 호출하는지 확인
 - [x] **B7. 내보내기 시험**: (2026-11-25 통과) 원본 29건과 복원본 29건의 행 내용 해시가 일치하고, `pg_trgm` 인덱스·RLS 정책도 복원됨. 임시 스키마 `restore_test`는 삭제 완료. **발견: `supabase db dump`는 Docker가 필요한데 이 PC에는 없어서 PostgreSQL 17 클라이언트를 설치하고 `pg_dump`로 대신함. 직접 연결 주소(`db.<ref>.supabase.co`)는 IPv6 전용이라 풀러(`aws-0-ap-northeast-2.pooler.supabase.com`, 사용자 `postgres.<ref>`)로 접속함.** 덤프 파일은 `backup/`에 있음(git 제외). DB 비밀번호는 `C:\mygit\pjy-dir\.env`의 `PGPASSWORD`에 있음(git 제외, 메모장으로 저장하면 줄 끝 `\r`이 붙으므로 읽을 때 제거해야 함)
 - [ ] **B8. 정리** (2026-11-25 진행: 브리프의 "미검증" 반영 완료. 삭제는 A4·B6 확인 뒤로 보류): 시험 테이블·페이지 삭제 여부를 확인받고 결과를 브리프의 "미검증" 3건에 반영
-  - 삭제 후보: `public.spike_memos` 테이블, 시험 페이지 `scattered-notepad-spike`(Vercel 프로젝트와 폴더), `backup/`(필요하면 보관). **삭제 전에 사용자에게 다시 확인합니다.**
+  - 삭제 후보: `public.spike_memos` 테이블, 시험 페이지 `scattered-notepad-spike`(Vercel 프로젝트와 폴더), `backup/`(필요하면 보관). **삭제 전에 사용자에게 다시 확인합니다.** 시험 페이지 삭제는 E6 통과 뒤에 합니다.
   - **`public.keepalive()`는 지우지 않습니다.** 슬라이스 0의 접속 유지가 계속 씁니다. `anon` 권한도 회수하지 않습니다(2026-11-29 설계 리뷰 반영: 새 앱 cron도 `anon` 키로 부름).
   - DB 비밀번호를 평문 `.env`에 한동안 두었으므로, 시험이 끝나면 Supabase 대시보드에서 재설정하고 `.env`를 갱신합니다.
 
@@ -50,15 +50,15 @@
 - [x] **D2. draft**: `/egm:egm-draft` 완료. 모순 2건 해소(iOS도 MVP 지원 대상, PRD·ROADMAP·용어집은 별도 문서 없이 브리프 133행 수정)
 - [x] **D3. 브리프 동기화** (2026-11-25 완료): 오늘의 구현 결정 일곱 개(Next.js 16, 서버 쿠키 세션, JSON 내보내기, `service_role`로 접속 유지 상태 기록, Tailwind CSS 단독, 운영 프로젝트의 시험용 계정으로 e2e, iOS 유지)를 브리프 "Key Decisions"에 추가
 - [x] **D3a. git 저장소** (2026-11-28 확인: `iwasthomas/scattered-notepad`, main 푸시됨): `scattered-notepad`(공개, 포트폴리오 겸 다른 PC 작업용). 시험 페이지(`scattered-notepad-spike/`)는 git에서 제외. 첫 커밋 전에 공개되는 문장 확인
-- [ ] **D4. review (사용자가 직접 입력)**: `/egm:egm-review docs/designs/scattered-notepad.md` (스킬이 사용자 입력으로만 실행됨) (2026-11-29 진행 중: Interactive 모드. Stage 5 반영·재검토 완료, Stage 6 완료, Stage 7 1라운드 지적 반영 완료. 보고서: `zoom_out_report.md`, `zoom_out_resolution_proposal.md`, `comprehension_report.md`, `critic_report.md`, `goldfish_review_report.md`)
-- [ ] **D5. resolve**: 리뷰 지적 사항을 항목별로 정리하고 반영할지 결정 (`/egm:egm-resolve`)
-- [ ] **D6. 설계 승인**: 사용자가 승인한 뒤에만 구현 시작
+- [x] **D4. review (사용자가 직접 입력)**: `/egm:egm-review docs/designs/scattered-notepad.md` (스킬이 사용자 입력으로만 실행됨) (2026-11-29 진행 중: Interactive 모드. Stage 5 반영·재검토 완료, Stage 6 완료, Stage 7 1라운드 지적 반영 완료. 보고서: `zoom_out_report.md`, `zoom_out_resolution_proposal.md`, `comprehension_report.md`, `critic_report.md`, `goldfish_review_report.md`) → **2026-12-05 Stage 9까지 완료**
+- [x] **D5. resolve**: 리뷰 지적 사항을 항목별로 정리하고 반영할지 결정 (`/egm:egm-resolve`) → **2026-12-05 완료**(미룬 항목은 E 단계 앞에서 확정)
+- [x] **D6. 설계 승인**: 사용자가 승인한 뒤에만 구현 시작 → **2026-12-05 작성자 승인**
 
 ## E. 슬라이스 0 구현 (D6 이후, 설계 문서의 "구현 순서")
 
 앱 폴더는 `C:\mygit\pjy-dir\scattered-notepad\`(새로 만듦), DB 마이그레이션은 `supabase/migrations/`.
 
-- [ ] **E0. 쿠키 세션 시험 앱 (게이트)**: 로그인과 쿠키 세션만 있는 최소 Next.js 앱을 Vercel에 배포하고 Android에서 1일·3일·7일 뒤 로그인 유지와 콜드 스타트 시간(기록만, 판정 조건 아님)을 기록(iPhone은 기기가 없어 사용자 테스트 때 확인, 2026-12-02 결정). 실패하면 A4(시험 페이지 = 클라이언트 세션) 결과로 전환하고 다시 7일 시험하지 않음. 이 시험이 끝나기 전에는 나머지 화면을 만들지 않음. (DB 마이그레이션 E1은 병행 가능)
+- [ ] **E0. 쿠키 세션 시험 앱 (게이트)**: 로그인과 쿠키 세션만 있는 최소 Next.js 앱을 Vercel에 배포하고 Android에서 1일·3일·7일 뒤 로그인 유지와 콜드 스타트 시간(기록만, 판정 조건 아님)을 기록(iPhone은 기기가 없어 사용자 테스트 때 확인, 2026-12-02 결정). 실패하면 A4(시험 페이지 = 클라이언트 세션) 결과로 전환하고 다시 7일 시험하지 않음. 이 시험이 끝나기 전에는 나머지 화면을 만들지 않음. (DB 마이그레이션 E1은 병행 가능) → **2026-12-05 `scattered-notepad/` 시험 앱 작성, 로컬 빌드·lint·타입 검사와 로그인 이동 확인. 2026-12-05 배포: https://scattered-notepad.vercel.app (비로그인 이동과 로그인 화면 확인). 2026-12-05 Android 설치·로그인은 완료로 적었다가 취소(모바일에서 설치가 안 되고 `Invalid login credentials` 발생, 작성자 확인). 이후 비밀번호를 직접 입력해 모바일 로그인 성공(2026-12-05, 작성자 확인). **2026-12-05 홈 화면 설치 완료(작성자 확인, 0일째).** 남음: 12-06(1일)·12-08(3일)·12-12(7일)째 로그인 유지와 콜드 스타트 시간 기록. 그 사이에는 앱을 열지 않음. 주소창 없이 열림(standalone 설치 확인, 서비스 워커 없이). 설치 당일 시작 시간은 기록 없음**
 - [ ] **E1. DB 마이그레이션 3개**: 핵심 스키마(분류 이력 트리거 포함), RLS와 `GRANT`, 검색·완료 목록 함수와 `keepalive()` 재정의(상태 기록)
 - [ ] **E2. 화면·서버 액션·임시 저장**: 입력, 검색, 분류철, 완료 목록, 보관함, 설정
 - [ ] **E3. 내보내기(JSON)와 JSON → Markdown 변환 스크립트, 접속 유지(cron, `anon` 키)**, 서비스 워커
@@ -78,6 +78,7 @@
 - [ ] **E0 쿠키 세션 게이트 결과**: 실패해 클라이언트 세션으로 바꾸면 Alternative J, NFR 성능, Risks R3·R4, 파일 6·7·13(proxy·레이아웃)을 다시 씀
 - [ ] **egm-review 남은 단계(Stage 7 재검토, 8, 9)**: 새 지적 반영
 - [ ] **슬라이스 0 사용 중 측정**: 두 글자 검색 속도(Risks R10), 내보내기 시간(R7), 48시간 경고 기준, 콜드 스타트 시간
+- [ ] **Stage 9에서 미룬 항목**: `implementation_readiness_report.md`의 J1~J2는 E1 전, J3~J8·J12~J16은 E2·E3 전, J10~J11과 R10 측정 절차(J9)는 E4 전에 설계 문서에서 확정
 - [ ] **슬라이스 1·2 설계**: 가져오기 이력 구분, 분류 확정 방식 열
 
 ### 사용자가 직접 할 일 (E 단계)
@@ -92,5 +93,5 @@
 | B2 | "리포트클립"가 "리포트클립로"와 "리포트 클립"를 모두 찾고, 2글자 검색도 동작 |
 | B3 | 가입 차단 후 외부 가입 요청이 실패 |
 | B4 | 다른 사용자·비로그인은 메모를 읽거나 쓸 수 없음 |
-| A4 | 7일 뒤에도 로그인 화면 없이 입력창이 열림(Android·iOS 각각) |
+| A4 | 7일 뒤에도 로그인 화면 없이 입력창이 열림(Android. iPhone은 사용자 테스트 때 확인, 2026-12-02 결정) |
 | B6 | cron 실행 기록과 DB 쿼리 로그가 모두 남음 |

@@ -3,7 +3,7 @@
 *   **Author:** iwasthomas
 *   **Status:** Draft
 *   **Date:** 2026-11-23
-*   **Last Updated:** 2026-12-02 (세션 유지 시험과 리뷰 지적 반영)
+*   **Last Updated:** 2026-12-05 (Stage 8 재검토 지적 반영)
 
 --------------------------------------------------------------------------------
 
@@ -72,8 +72,8 @@
 
 ## Open Questions
 
-*   **세션 유지 기간**: Android 홈 화면 앱은 같은 날 다시 열었을 때 세션이 유지됐습니다. 설치 9일 뒤(2026-12-02)에도 유지됐습니다(tasklist A4, 클라이언트 세션). 1일·3일·7일째에만 연다는 규칙에 맞춘 기록은 아닙니다. 유지 기간 값과 만료 시 동작을 정해야 합니다.
-*   **iOS**: 시험하지 않았습니다. 작성자에게 iPhone이 없어서 사용자 테스트 때 확인합니다(2026-12-02 작성자 결정). iOS는 홈 화면 앱과 Safari의 저장소가 분리될 수 있어서, 홈 화면에서 다시 로그인해야 할 가능성이 있습니다. iPhone 홈 화면 앱 지원은 MVP 대상이므로, 사용자 테스트에서 서버 쿠키 세션이 7일 안에 로그인 화면이 다시 뜬다면 이 앱의 iOS 전제를 다시 정해야 합니다. 두 방식 모두 iOS에서 로그인이 풀리는지는 시험하지 않았습니다.
+*   **세션 유지 기간**: Android 홈 화면 앱은 같은 날 다시 열었을 때 세션이 유지됐습니다. 설치 9일 뒤(2026-12-02)에도 유지됐습니다(tasklist A4, 클라이언트 세션). 1일·3일·7일째에만 연다는 규칙에 맞춘 기록은 아닙니다. 유지 기간은 따로 제한하지 않습니다. Supabase 세션은 기본적으로 로그아웃 같은 종료 동작 전까지 유지되고, 기간 제한(time-box, 비활동 만료)은 Pro 이상 기능입니다(2026-12-05 공식 문서 확인). 세션이 없거나 갱신에 실패하면 `/login`으로 보냅니다. 이때 전송 대기 목록을 어떻게 다룰지는 3단계 전에 정합니다.
+*   **iOS**: 시험하지 않았습니다. 작성자에게 iPhone이 없어서 사용자 테스트 때 확인합니다(2026-12-02 작성자 결정). iOS는 홈 화면 앱과 Safari의 저장소가 분리될 수 있어서, 홈 화면에서 다시 로그인해야 할 가능성이 있습니다. iPhone 홈 화면 앱 지원은 MVP 대상이므로, 사용자 테스트에서 서버 쿠키 세션에서 7일 안에 로그인 화면이 다시 뜬다면 이 앱의 iOS 전제를 다시 정해야 합니다. 두 방식 모두 iOS에서 로그인이 풀리는지는 시험하지 않았습니다.
 *   **많은 메모에서의 검색 속도**: 시험은 24건으로 했습니다. 두 글자 이하 검색어는 인덱스를 쓰지 못하므로 메모가 쌓였을 때 느려지는지 측정하지 못했습니다. 예상 메모 건수는 예측할 수 없어(편하면 계속 쓸 것이라는 작성자 판단, 주로 PC에서 쓸 가능성) 합성 메모 10만 건으로 측정합니다(Risks R10).
 
 ## Technical Plan (Architecture)
@@ -152,7 +152,7 @@
 
 ### 접속 유지
 
-Vercel cron이 하루 1회 `/api/keepalive`를 부릅니다. 이 경로는 Vercel이 `CRON_SECRET` 값으로 보내는 `Authorization: Bearer` 헤더가 맞을 때만 실행합니다. 실행하면 `anon` 키로 DB 함수 `keepalive()`를 부릅니다. 이 함수(`security definer`)는 `system_status`의 `last_ok_at`을 지금 시각으로 바꾸고 그 값을 돌려줍니다. 이 쓰기 자체가 접속 유지를 위한 실제 쿼리입니다. 실패는 DB에 기록하지 않습니다. DB가 멈추면 같은 DB에 실패를 쓸 수 없고, 그 밖의 실패(`CRON_SECRET` 불일치, 함수 오류)는 원인을 DB에 남기지 않고 `last_ok_at`이 오래된 것으로만 알아챕니다. Vercel Hobby 런타임 로그는 약 1시간만 남으므로 원인 확인은 실패 직후에만 가능합니다. 설정 화면에 마지막 성공 시각을 보여 주고, 경과 시간이 기준을 넘으면 경고합니다. 다른 화면에서는 이 값을 조회하지 않습니다(Risks R4). 경고 기준은 초안 값으로 48시간으로 두고, Supabase Free 플랜이 7일간 활동이 적으면 프로젝트를 정지한다는 점(2026-11-23 공식 문서)을 근거로 슬라이스 0에서 확정합니다.
+Vercel cron이 하루 1회 `/api/keepalive`를 부릅니다. 이 경로는 Vercel이 `CRON_SECRET` 값으로 보내는 `Authorization: Bearer` 헤더가 맞을 때만 실행합니다. 실행하면 `anon` 키로 DB 함수 `keepalive()`를 부릅니다. 이 함수(`security definer`)는 `system_status`의 `last_ok_at`을 지금 시각으로 바꾸고 그 값을 돌려줍니다. 이 쓰기 자체가 접속 유지를 위한 실제 쿼리입니다. 실패는 DB에 기록하지 않습니다. DB가 멈추면 같은 DB에 실패를 쓸 수 없고, 그 밖의 실패(`CRON_SECRET` 불일치, 함수 오류)는 원인을 DB에 남기지 않고 `last_ok_at`이 오래된 것으로만 알아챕니다. 다만 시험 페이지 cron이 있는 동안에는 그쪽이 `last_ok_at`을 갱신하므로, 새 cron의 실패는 Supabase API 로그로만 보입니다. Vercel Hobby 런타임 로그는 약 1시간만 남으므로 원인 확인은 실패 직후에만 가능합니다. 설정 화면에 마지막 성공 시각을 보여 주고, 경과 시간이 기준을 넘으면 경고합니다. 다른 화면에서는 이 값을 조회하지 않습니다(Risks R4). 경고 기준은 초안 값으로 48시간으로 두고, Supabase Free 플랜이 7일간 활동이 적으면 프로젝트를 정지한다는 점(2026-11-23 공식 문서)을 근거로 슬라이스 0에서 확정합니다.
 
 `keepalive()`는 `anon`에게도 열어 둡니다. `anon` 키를 아는 사람이 이 함수를 불러도 실제 DB 쿼리가 실행되므로, 화면에 보이는 마지막 성공 시각이 가리키는 "DB가 쿼리를 받았다"는 사실은 거짓이 되지 않습니다. 따라서 `last_ok_at`은 DB 활동 기록이며 누가 불렀는지는 증명하지 않습니다. Supabase API 로그로는 최근 24시간 안에서만 호출자를 확인할 수 있습니다. 그래서 새 앱 cron은 시험 페이지의 cron(`0 3 * * *`)과 다른 시각(`30 15 * * *`, 한국 시간 00:30)에 두고, 배포 다음 날 Supabase API 로그에서 한 번 확인합니다. 시험 페이지의 cron은 정리(tasklist B8) 때까지 둡니다(2026-12-03 작성자 결정, Verification Plan). 앱은 `service_role` 키를 쓰지 않습니다.
 
@@ -163,7 +163,7 @@ Vercel cron이 하루 1회 `/api/keepalive`를 부릅니다. 이 경로는 Verce
 *   **크기 한도**: Vercel 함수의 응답 본문은 4.5MB를 넘을 수 없지만, 스트리밍 응답에는 이 한도가 적용되지 않습니다([Vercel Functions limitations](https://vercel.com/docs/functions/limitations), 2026-11-29 확인). 그래서 서버는 JSON을 스트리밍으로 보냅니다. 남는 한도는 함수 실행 시간이며, 슬라이스 0 사용 중 실제 내보내기 시간을 재서 확인합니다(Risks R7).
 *   **누락 검사**: DB는 한 번에 1,000행까지만 돌려주므로(PostgREST `max_rows`, `supabase/config.toml`), 서버는 `id` 순서로 마지막 `id` 뒤부터 1,000건씩(keyset 방식) 모두 읽습니다. 나눠 읽기에 실수가 있으면 JSON이 DB보다 적게 담기므로, 변환 스크립트가 `counts`와 실제 배열 길이를 비교해 누락을 잡습니다. 내보내는 동안 새 행이 들어오면 둘이 어긋날 수 있고, 이 경우 변환 스크립트가 불일치로 실패하며 다시 내려받으면 됩니다(페이지 사이의 단일 스냅샷은 만들지 않습니다).
 
-내보낸 JSON을 메모마다 Markdown 파일(분류철별 폴더)로 바꾸는 변환 스크립트를 앱 밖에 만듭니다. 슬라이스 0의 내보내기 완료 시험은 변환 스크립트가 `counts`, JSON 배열 길이, 생성한 파일 수, 본문 해시를 모두 대조해 일치하고, 결과 폴더를 다른 노트 도구(예: Obsidian)로 열어 보는 것입니다. 앱 DB로 되돌리는 복원은 만들지 않습니다. 그 역할은 `pg_dump`가 맡고, 2026-11-25에 검증했습니다.
+내보낸 JSON을 메모마다 Markdown 파일(분류철별 폴더)로 바꾸는 변환 스크립트를 앱 밖에 만듭니다. 슬라이스 0의 내보내기 완료 시험은 변환 스크립트가 `counts`, JSON 배열 길이, 생성한 파일 수, 본문 해시를 대조해 일치하고, 건수와 본문 해시가 DB에서 SQL로 직접 구한 값과 같으며(Verification Plan의 내보내기 완료 시험), 결과 폴더를 다른 노트 도구(예: Obsidian)로 열어 보는 것입니다. 앱 DB로 되돌리는 복원은 만들지 않습니다. 그 역할은 `pg_dump`가 맡고, 2026-11-25에 검증했습니다.
 
 ### 환경 변수와 비밀
 
@@ -188,9 +188,9 @@ Vercel cron이 하루 1회 `/api/keepalive`를 부릅니다. 이 경로는 Verce
 
 ### 슬라이스 0의 구성과 첫 단계
 
-화면은 `/login`, `/`(입력창, 최근 메모, 회사·개인 탭 전환), `/search`, `/folders`(분류철 목록, 미분류 개수와 방치 일수, 보관된 분류철), `/folders/[id]`, `/done`(일·주·월), `/archive`, `/settings`(내보내기, 접속 유지 상태)입니다.
+화면은 `/login`, `/`(입력창, 최근 메모, 회사·개인 탭 전환), `/search`, `/folders`(분류철 목록, 미분류 개수와 방치 일수, 보관된 분류철), `/folders/unclassified`(현재 탭의 미분류 메모), `/folders/[id]`, `/done`(일·주·월), `/archive`, `/settings`(내보내기, 접속 유지 상태)입니다.
 
-**첫 단계는 쿠키 세션 시험입니다.** 로그인과 쿠키 세션만 있는 최소한의 Next.js 앱을 Vercel에 올리고, Android에서 홈 화면에 설치해 1일·3일·7일 뒤에 로그인 화면 없이 입력창이 열리는지 기록합니다. 설치한 날 로그인하고, 그 뒤에는 1일·3일·7일째에만 엽니다(중간에 열지 않음). 열 때마다 홈 화면 아이콘을 누른 뒤 입력창이 보일 때까지 걸린 시간(앱을 완전히 닫은 상태에서)도 기록해 시험 페이지와 비교합니다. 기준값을 정할 측정치가 없으므로 게이트 판정에는 넣지 않습니다(Risks R4). Android에서 7일 안에 로그인 화면이 다시 뜨면 이 결정(서버 쿠키 세션)을 취소하고 클라이언트 세션(`supabase-js` + `localStorage`)으로 바꿔 같은 시험을 다시 합니다. iPhone은 기기가 없어 이 시험에서 빼고 사용자 테스트 때 확인합니다(Open Questions의 iOS 항목). 이 시험이 끝나기 전에는 나머지 화면을 만들지 않습니다.
+**첫 단계는 쿠키 세션 시험입니다.** 로그인과 쿠키 세션만 있는 최소한의 Next.js 앱을 Vercel에 올리고, Android에서 홈 화면에 설치해 1일·3일·7일 뒤에 로그인 화면 없이 입력창이 열리는지 기록합니다. 설치한 날 로그인하고, 그 뒤에는 1일·3일·7일째에만 엽니다(중간에 열지 않음). 열 때마다 홈 화면 아이콘을 누른 뒤 입력창이 보일 때까지 걸린 시간(앱을 완전히 닫은 상태에서)도 기록해 시험 페이지와 비교합니다. 기준값을 정할 측정치가 없으므로 게이트 판정에는 넣지 않습니다(Risks R4). Android에서 7일 안에 로그인 화면이 다시 뜨면 이 결정(서버 쿠키 세션)을 취소하고 클라이언트 세션(`supabase-js` + `localStorage`)으로 바꿉니다. 전환 근거는 A4 결과이며 다시 시험하지 않습니다(전환 뒤 로그인이 풀린 경우의 재시험은 아래 A4 설명 참고). iPhone은 기기가 없어 이 시험에서 빼고 사용자 테스트 때 확인합니다(Open Questions의 iOS 항목). 이 시험이 끝나기 전에는 나머지 화면을 만들지 않습니다.
 
 클라이언트 세션 쪽 기록은 지금 Android만 있습니다. 시험 페이지(`scattered-notepad-spike`)가 바로 클라이언트 세션이고, 그 기록(tasklist A4)에서는 설치 9일 뒤(2026-12-02)에도 로그인이 유지됐습니다(2026-11-25에도 열었으므로 1일·3일·7일째에만 연 기록은 아님). iPhone은 아직 시험하지 않았습니다.
 
@@ -333,7 +333,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 
 *   브라우저가 가진 키는 `anon` 키뿐입니다. 이 키는 공개되어도 되도록 모든 테이블에 RLS를 켜고, `anon`에게는 어떤 테이블 권한도 주지 않습니다.
 *   앱과 cron은 `service_role` 키를 쓰지 않습니다. `anon`이 부를 수 있으면서 데이터를 바꾸는 DB 함수는 `keepalive()` 하나이고, 이 함수는 `system_status`의 시각 한 칸만 바꾸고, `security definer`이므로 `search_path`를 고정합니다.
-*   쿠키 세션에서는 서버 액션이 CSRF 대상이 됩니다. 구현 전에 Next.js 서버 액션의 출처(Origin) 검사와 Supabase 쿠키의 `SameSite` 기본값을 공식 문서로 확인해 슬라이스 0에 반영합니다.
+*   쿠키 세션에서는 서버 액션이 CSRF 대상이 됩니다. 2026-12-05에 공식 문서로 확인했습니다. Next.js는 서버 액션 요청의 `Origin`과 `Host`(또는 `X-Forwarded-Host`)가 다르면 거부하고(`Origin` 헤더가 없는 요청은 경고만 하고 통과), `@supabase/ssr` 쿠키의 기본값은 `SameSite=Lax`입니다. 두 기본값을 그대로 쓰고 `allowedOrigins`는 설정하지 않습니다. 같은 쿠키의 기본값은 `httpOnly: false`라서 XSS가 생기면 스크립트가 토큰을 읽을 수 있습니다. 본문을 평문으로만 표시하는 규칙을 지킵니다. 서버 액션의 요청 본문 기본 한도는 1MB이므로, 이보다 긴 메모의 처리는 3단계 전에 정합니다.
 *   메모를 외부 클라우드(Supabase, Vercel)에 저장하는 것은 사용자의 판단입니다. 이 앱은 저장 내용에 대한 정책 확인을 대신하지 않습니다.
 *   이 앱을 포트폴리오로 공개할 때는 실제 메모가 보이면 안 됩니다. 로그인 없이는 아무 데이터도 보이지 않고(RLS), 다른 사람은 계정을 만들 수 없고(가입 차단), 공개용 시연은 실제 데이터가 없는 별도 계정이나 화면 캡처로 합니다. 소스를 공개 저장소에 올릴 때는 `.env`, `.env.*`, `backup/`이 제외되어 있어야 합니다(환경 변수와 비밀 절의 파일 표).
 
@@ -361,9 +361,9 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 | R7 | 내보내기가 함수 실행 시간 한도에 걸리거나 일부가 빠짐 | 탈출 경로 실패 또는 누락 | 스트리밍 응답(크기 한도 없음), `counts`와 배열 길이 대조, 슬라이스 0 사용 중 내보내기 시간 측정 | 설계 반영, 측정 대기 |
 | R8 | 운영 DB에서 e2e 실행 | 정리 코드 오류로 운영 데이터 손상 | 별도 시험 계정, `[e2e]` 접두사 행만 정리, `rls.spec.ts`가 실패하면 중단(Verification Plan) | 설계 반영 |
 | R9 | 공개 저장소로 설정 정보(프로젝트 ref, 풀러 주소) 노출 | 로그인 시도 대상이 됨 | 가입 차단, RLS, 비밀번호 관리자가 만든 긴 비밀번호. `.env*`, `backup/`은 git에서 제외 | 설계 반영 |
-| R10 | 두 글자 이하 검색어는 전체 스캔 | 메모가 쌓이면 검색이 느려질 수 있음(미측정) | 슬라이스 0에서 시험 테이블에 합성 메모 10만 건을 넣고 두 글자 검색 시간을 잽니다. 합격선은 1초 이내(작성자가 승인한 제안값)이고, 넘으면 대책(검색어 최소 길이 등)을 정함 | 측정 대기 |
+| R10 | 두 글자 이하 검색어는 전체 스캔 | 메모가 쌓이면 검색이 느려질 수 있음(미측정) | 슬라이스 0에서 시험 테이블에 합성 메모 10만 건을 넣고 두 글자 검색 시간을 잽니다. 시험 테이블은 `memos`와 같은 열·인덱스·RLS를 갖추고, 같은 쿼리를 `authenticated` 역할로 잽니다. 합격선은 1초 이내(작성자가 승인한 제안값)이고, 넘으면 대책(검색어 최소 길이 등)을 정함 | 측정 대기 |
 | R11 | Vercel Hobby 약관(비상업·개인 용도 제한) | 계정 제한 | 개인 메모 용도로만 씀. 해당 여부는 작성자 판단 | 작성자 판단 |
-| R12 | 운영 DB에 마이그레이션이 바로 적용됨(스테이징 없음) | 잘못된 마이그레이션이 운영 데이터를 바꿈 | 큰 변경 전에 `pg_dump`를 받고, 잘못되면 새 마이그레이션으로 고칩니다. 열 삭제나 타입 변경처럼 되돌리기 어려운 변경은 `pg_dump` 복원본(임시 스키마)에서 먼저 실행해 봅니다. 새 프로젝트로 전체를 복원해 본 적은 없음(R1) | 설계 반영 |
+| R12 | 운영 DB에 마이그레이션이 바로 적용됨(스테이징 없음) | 잘못된 마이그레이션이 운영 데이터를 바꿈 | 큰 변경 전에 `pg_dump`를 받고, 잘못되면 새 마이그레이션으로 고칩니다. 열 삭제나 타입 변경처럼 되돌리기 어려운 변경은 `pg_dump`를 받은 뒤 `begin; ... 확인 쿼리; rollback;`으로 먼저 실행해 봅니다. 마이그레이션 안에 `commit`이 없어야 하고, 트랜잭션 안에서 실행할 수 없는 문장은 이 방법으로 확인하지 못합니다. 실행하는 동안 운영 DB에 잠금이 걸립니다. 새 프로젝트로 전체를 복원해 본 적은 없음(R1) | 설계 반영 |
 | R13 | 미분류함이 쓰레기통이 됨 | 분류가 쌓여 검색·완료 기록의 가치가 떨어짐 | `/folders`에서 미분류 개수와 방치 일수를 보여 줍니다. 푸시 알림은 쓰지 않음(브리프) | 설계 반영 |
 | R14 | 공백을 지운 검색이 단어 경계를 넘어 엉뚱한 메모를 찾음 | 검색 결과에 잡음이 섞임(브리프 Analysis 5) | 보관 표시와 탭 필터로 줄이고, 오탐이 실제로 거슬릴 때 대책을 정함 | 받아들인 한계 |
 
@@ -381,10 +381,28 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 
 ### 구현 순서
 
-1.  **쿠키 세션 시험 (게이트)**: 파일 6번~12번 중 로그인에 필요한 최소 파일만으로 앱을 만들어 Vercel에 올립니다. Android에서 1일·3일·7일 뒤 로그인 유지와 콜드 스타트 시간을 기록합니다(Technical Plan의 첫 단계. iPhone은 사용자 테스트 때 확인). 실패하면 클라이언트 세션으로 전환하고 설계를 고칩니다. Android는 tasklist A4 결과로 바로 전환합니다. 이 시험 중에도 2단계(DB 마이그레이션, 파일 1~3)는 병행할 수 있습니다.
+1.  **쿠키 세션 시험 (게이트)**: 아래 "게이트 앱의 범위"의 파일만으로 앱을 만들어 Vercel에 올립니다. Android에서 1일·3일·7일 뒤 로그인 유지와 콜드 스타트 시간을 기록합니다(Technical Plan의 첫 단계. iPhone은 사용자 테스트 때 확인). Android에서 실패하면 다시 시험하지 않고 tasklist A4 결과를 근거로 클라이언트 세션으로 전환한 뒤 설계를 고칩니다. 이 시험 중에도 2단계(DB 마이그레이션, 파일 1~3)는 병행할 수 있습니다.
 2.  DB 마이그레이션(파일 1~3)을 원격에 적용하고, 시험용 계정을 대시보드에서 만듭니다.
 3.  나머지 화면과 서버 액션, 임시 저장, 내보내기, 접속 유지, 서비스 워커를 만듭니다.
 4.  시험(Verification Plan)을 통과시키고, 접속 유지 cron의 첫 실행과 Markdown 변환 시험으로 슬라이스 0을 마칩니다.
+
+### 게이트 앱의 범위 (1단계)
+
+| 파일 번호 | 게이트에서 만드는 것 |
+|---|---|
+| 4 | 전부. 설치 명령은 `@supabase/ssr`, `@supabase/supabase-js`까지만 필요합니다. 생성기가 만든 `src/app/page.tsx`는 `(app)/page.tsx`와 같은 `/` 경로이므로 지웁니다. |
+| 5 | `globals.css`만. 화면은 기본 HTML 요소로 만듭니다. |
+| 6, 7 | `src/proxy.ts`, `lib/supabase/proxy.ts`, `server.ts`. `client.ts`는 만들지 않고, 타입 인자(`database.types.ts`) 없이 씁니다. |
+| 10 | `auth.ts`의 `signIn`, `signOut` |
+| 12 | 루트 레이아웃(서비스 워커 등록 제외)과 로그인 화면 |
+| 14 | 임시 `src/app/(app)/page.tsx`: 빈 입력창과 로그아웃 버튼만. 저장하지 않고 DB를 조회하지 않습니다. |
+| 20 | 매니페스트와 아이콘 세 개. `offline.html`은 제외. 앱 이름은 시험 페이지("메모 시험")와 구분되게 "흩어진 메모장"으로 둡니다. |
+| 19 | `vercel.json`에 `"framework": "nextjs"`만 둡니다(CLI로 만든 프로젝트는 프리셋이 "Other"라서 화면 경로가 404였습니다, 2026-12-05). cron은 3단계에서 추가합니다. |
+| 22 | `.gitignore`(`.env*`를 제외하되 `!.env.example`)와 `.env.example` |
+
+*   **서비스 워커(파일 21)는 넣지 않습니다.** 로그인 유지 확인에 필요하지 않습니다. 설치한 아이콘이 주소창 없이 열리지 않으면(`standalone` 설치 실패) 그때 추가하고, 7일 계산은 다시 시작합니다.
+*   **배포**: Vercel 프로젝트 `scattered-notepad`를 새로 만듭니다. 대시보드에 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`를 등록하고, `scattered-notepad/` 폴더에서 `npx vercel deploy --prod`로 올립니다. Git 연동은 쓰지 않습니다. 로그인은 tasklist A5에서 만든 계정으로 작성자가 직접 합니다.
+*   **통과 뒤**: 이 파일들을 그대로 이어서 개발합니다. 임시 `page.tsx`는 파일 14로 바꿉니다. 1단계에는 DB 마이그레이션이 필요 없습니다.
 
 ### Target Files to Create/Modify
 
@@ -417,7 +435,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 *   **Type / Scope**: SQL 마이그레이션. 검색과 완료 목록의 계산을 DB 한 곳에 둡니다. 두 함수 모두 `security invoker`(호출한 사용자의 RLS 적용)입니다.
 *   **Proposed Changes**:
     *   `public.search_memos(p_query text, p_space text default null, p_include_archived boolean default true) returns setof public.memos`: `norm_text(p_query)`를 구하고, 비어 있으면 빈 결과를 돌려줍니다. 아니면 `\`, `%`, `_`를 이스케이프한 뒤 `body_norm ilike '%' || … || '%'`로 찾고, `p_space`·`p_include_archived`로 거르며, `created_at` 내림차순으로 최대 200건을 돌려줍니다.
-    *   `public.completed_memos(p_period text, p_anchor date default ((now() at time zone 'Asia/Seoul')::date), p_space text default null) returns setof public.memos`: `p_period`는 `'day'`·`'week'`·`'month'`만 허용합니다. 시작은 `date_trunc(p_period, p_anchor::timestamp) at time zone 'Asia/Seoul'`(주는 월요일 시작), 끝은 시작에서 하루·한 주·한 달 뒤이고, `completed_at`이 [시작, 끝)에 있는 메모를 `completed_at` 내림차순으로 돌려줍니다.
+    *   `public.completed_memos(p_period text, p_anchor date default ((now() at time zone 'Asia/Seoul')::date), p_space text default null) returns setof public.memos`: `p_period`는 `'day'`·`'week'`·`'month'`만 허용합니다. 시작은 `date_trunc(p_period, p_anchor::timestamp) at time zone 'Asia/Seoul'`(주는 월요일 시작), 끝은 `(date_trunc(p_period, p_anchor::timestamp) + ('1 ' || p_period)::interval) at time zone 'Asia/Seoul'`이고(KST 벽시계 값에 기간을 더한 뒤 변환합니다. 변환한 `timestamptz`에 더하면 UTC 기준으로 계산되어 월말 날짜가 빠집니다), `completed_at`이 [시작, 끝)에 있는 메모를 `completed_at` 내림차순으로 돌려줍니다.
     *   두 함수의 `execute` 권한은 `public`에서 거두고 `authenticated`에게만 줍니다.
     *   `keepalive()`를 `create or replace`로 다시 정의합니다. `security definer`, `set search_path = ''`를 유지하고, 본문을 `update public.system_status set last_ok_at = now(), updated_at = now() where key = 'keepalive' returning last_ok_at`로 바꿉니다. 돌려주는 값은 기존처럼 `timestamptz` 하나이므로 함수 시그니처가 같고, 시험 페이지의 cron(`scattered-notepad-spike/api/keepalive.js`)도 그대로 동작합니다. `anon`과 `authenticated`의 `execute` 권한은 유지합니다(cron이 `anon` 키로 호출). 이 파일은 `system_status`를 만드는 파일 1보다 뒤에 적용됩니다.
 
@@ -490,10 +508,10 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 *   **Type / Scope**: 메모 목록 화면 부품.
 *   **Proposed Changes**: `memo-item`은 본문, 작성일(`written_at`이 없으면 저장일), 분류철 이름, 보관 표시를 보여 줍니다. 체크박스는 메모가 `is_todo` 분류철에 있을 때만 보이고, 체크 해제가 완료 취소입니다. 날짜는 `format.ts`가 KST로 바꿉니다. 날짜 출처 표시는 슬라이스 0에서 항상 `'none'`이므로 슬라이스 1로 미룹니다. 분류철 변경은 탭하면 `folder-picker`가 열립니다. `confirm-delete-dialog`는 보관함에서만 쓰며, 영구 삭제 전에 한 번 더 묻습니다.
 
-##### 16. `src/app/(app)/search/page.tsx`, `folders/page.tsx`, `folders/[id]/page.tsx`, `done/page.tsx`, `archive/page.tsx`, `settings/page.tsx` (Create)
+##### 16. `src/app/(app)/search/page.tsx`, `folders/page.tsx`, `folders/unclassified/page.tsx`, `folders/[id]/page.tsx`, `done/page.tsx`, `archive/page.tsx`, `settings/page.tsx` (Create)
 
 *   **Type / Scope**: 나머지 화면.
-*   **Proposed Changes**: 검색은 입력할 때마다가 아니라 제출 시 `searchMemos`를 부르고, 탭 필터와 보관 포함 여부 필터를 둡니다. 분류철 화면은 분류철 목록(미분류함 포함, 미분류 개수와 방치 일수)과 만들기·이름 바꾸기·보관을 제공하고, 아래쪽에 보관된 분류철 목록(열어 보기, 보관 해제, 빈 분류철만 영구 삭제)을 둡니다. 완료 화면은 일·주·월 전환과 이전·다음 이동(`anchor`)으로 `completedMemos`를 읽기만 합니다. 설정 화면은 내보내기 링크(`/api/export`), 접속 유지 상태(`keepalive-status`), 로그아웃을 둡니다.
+*   **Proposed Changes**: 검색은 입력할 때마다가 아니라 제출 시 `searchMemos`를 부르고, 탭 필터와 보관 포함 여부 필터를 둡니다. 분류철 화면은 분류철 목록(미분류함 포함, 미분류 개수와 방치 일수)과 만들기·이름 바꾸기·보관을 제공하고, 아래쪽에 보관된 분류철 목록(열어 보기, 보관 해제, 빈 분류철만 영구 삭제)을 둡니다. 목록의 미분류함을 누르면 `/folders/unclassified`로 갑니다. 이 화면은 쿠키 `space`의 탭에 대해 `unclassifiedMemos(space)`를 보여 주고, 메모의 분류철 변경은 다른 목록과 같이 `folder-picker`로 합니다. 완료 화면은 일·주·월 전환과 이전·다음 이동(`anchor`)으로 `completedMemos`를 읽기만 합니다. 설정 화면은 내보내기 링크(`/api/export`), 접속 유지 상태(`keepalive-status`), 로그아웃을 둡니다.
 
 ##### 17. `src/app/api/export/route.ts` (Create)
 
@@ -530,7 +548,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 ##### 23. `scripts/export-to-markdown.ts` (Create)
 
 *   **Type / Scope**: 내보낸 JSON을 Markdown 폴더로 바꾸는 변환 스크립트(앱 밖, DB에 접속하지 않음).
-*   **Proposed Changes**: `npm run export:md -- <내보낸 JSON> <출력 폴더>`. 메모 하나를 Markdown 파일 하나로 만들고, `회사|개인/<분류철 이름>/` 폴더에 둡니다(미분류는 `미분류/`, 보관한 메모는 `보관/` 아래). 파일 앞부분(front matter)에 `id`, `created_at`, `written_at`, `written_at_source`, `completed_at`, `archived_at`을 적고 본문을 그대로 씁니다. 파일 이름은 작성일과 본문 첫 줄로 만들되 파일 시스템에서 쓸 수 없는 문자를 바꾸고, 겹치면 `id` 앞부분을 붙입니다. 끝나면 JSON의 `counts`, 각 배열 길이, 생성한 파일 수, 본문 해시를 모두 대조해 출력하고, 하나라도 다르면 0이 아닌 종료 코드로 끝납니다. `format_version`이 1이 아니면 거부합니다.
+*   **Proposed Changes**: `npm run export:md -- <내보낸 JSON> <출력 폴더>`. 메모 하나를 Markdown 파일 하나로 만들고, `회사|개인/<분류철 이름>/` 폴더에 둡니다(미분류는 `미분류/`, 보관한 메모는 `보관/` 아래). 파일 앞부분(front matter)에 `id`, `created_at`, `written_at`, `written_at_source`, `completed_at`, `archived_at`을 적고 본문을 그대로 씁니다. 파일 이름은 작성일과 본문 첫 줄로 만들되 파일 시스템에서 쓸 수 없는 문자를 바꾸고, 겹치면 `id` 앞부분을 붙입니다. 끝나면 JSON의 `counts`와 각 배열 길이, 메모 배열 길이와 생성한 파일 수, JSON 본문과 생성한 파일 본문의 해시를 대조해 출력하고, 하나라도 다르면 0이 아닌 종료 코드로 끝납니다. `format_version`이 1이 아니면 거부합니다. 본문은 front matter를 닫는 `---` 줄 바로 다음부터 파일 끝까지이며, 줄바꿈을 바꾸거나 덧붙이지 않고 UTF-8로 씁니다. 본문 해시는 메모마다 본문의 MD5(16진수 소문자)를 구해 `id` 오름차순으로 이어 붙인 문자열의 MD5 한 값입니다. 생성한 파일에서 구한 이 값과 메모 파일 수를 마지막에 출력합니다.
 
 ##### 24. `vitest.config.ts`, `tests/unit/pending-queue.test.ts`, `tests/unit/format.test.ts` (Create)
 
@@ -547,7 +565,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 ##### 26. `C:\mygit\pjy-dir\tasklist.md` (Modify, 완료)
 
 *   **Type / Scope**: 작업 목록.
-*   **Proposed Changes**: 2026-11-25에 반영됨(tasklist의 E 단계). 2026-11-29 리뷰 반영으로 `service_role` 관련 항목과 `keepalive()` 권한 회수 항목을 뺐고, 주 1회 `pg_dump`(Risks R1), 시험 페이지 cron 끄기, 설계를 다시 고칠 계기 목록을 추가했습니다.
+*   **Proposed Changes**: 2026-11-25에 반영됨(tasklist의 E 단계). 2026-11-29 리뷰 반영으로 `service_role` 관련 항목과 `keepalive()` 권한 회수 항목을 뺐고, 주 1회 `pg_dump`(Risks R1), 시험 페이지 cron 끄기(2026-12-03에 B8 정리 때까지 유지로 변경), 설계를 다시 고칠 계기 목록을 추가했습니다.
 
 ##### 27. `C:\mygit\pjy-dir\concepts_brief.md` (Modify, 완료)
 
@@ -559,7 +577,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 *   **Compilation/Build**: `cd scattered-notepad && npm run build`가 오류 없이 끝납니다.
 *   **Unit Tests**: `npm test`. 파일 24의 케이스가 모두 통과합니다.
 *   **Static Analysis & Linting**: `npm run lint`와 `npm run typecheck`에 오류가 없습니다.
-*   **Test Coverage Requirement**: 수치 목표는 두지 않습니다. 다음 항목은 반드시 시험합니다: ① 로그인 없이 `anon` 클라이언트가 세 테이블을 읽고 쓰면 `permission denied`, ② 시험 계정이 `memos`를 필터 없이 조회하면 모든 행의 `user_id`가 시험 계정, ③ 시험 계정이 다른 `user_id`로 쓰기를 시도하면 거부, ④ 검색에서 "리포트클립"가 "리포트클립로"·"리포트 클립"·NFD로 입력된 메모를 모두 찾고 두 글자 검색이 동작, ⑤ 저장 실패(네트워크 차단) 뒤 "전송 대기 N건"이 보이고 네트워크 복구 후 한 번만 저장, ⑤-2 이미 저장된 메모를 다른 분류철로 옮긴 뒤 같은 `id`로 재전송이 와도 분류철이 그대로임, ⑥ 체크하면 주간 완료 목록(월요일 시작, KST)에 나오고 취소하면 사라짐, ⑦ `/api/export`가 로그인 없이는 `/login`으로 리다이렉트하지 않고 401이며 로그인하면 JSON이 내려옴, ⑧ 서버 액션 `deleteMemoPermanently`가 보관하지 않은 메모에 대해 거부, ⑨ `moveMemo`로 분류철을 바꾸면 `classification_events`에 한 줄이 생기고, 같은 분류철로 다시 저장하면 생기지 않음, ⑩ `anon` 키로 `keepalive()`를 부르면 `system_status.last_ok_at`이 바뀌고, `anon` 키로 `system_status`에 직접 쓰면 거부, ⑪ 메모가 든 분류철의 영구 삭제와 할일 분류철의 보관이 거부됨, ⑫ 내보낸 JSON의 `counts`가 각 배열 길이와 같음.
+*   **Test Coverage Requirement**: 수치 목표는 두지 않습니다. 다음 항목은 반드시 시험합니다: ① 로그인 없이 `anon` 클라이언트가 세 테이블을 읽고 쓰면 `permission denied`, ② 시험 계정이 `memos`를 필터 없이 조회하면 모든 행의 `user_id`가 시험 계정, ③ 시험 계정이 다른 `user_id`로 쓰기를 시도하면 거부, ④ 검색에서 "리포트클립"가 "리포트클립로"·"리포트 클립"·NFD로 입력된 메모를 모두 찾고 두 글자 검색이 동작, ⑤ 저장 실패(네트워크 차단) 뒤 "전송 대기 N건"이 보이고 네트워크 복구 후 한 번만 저장, ⑤-2 이미 저장된 메모를 다른 분류철로 옮긴 뒤 같은 `id`로 재전송이 와도 분류철이 그대로임, ⑥ 체크하면 주간 완료 목록(월요일 시작, KST)에 나오고 취소하면 사라짐, ⑥-2 2026년 3월 월간 목록에 `2026-03-31 23:59:59+09` 완료 메모가 들어가고 `2026-04-01 00:00:00+09` 완료 메모는 빠짐, ⑦ `/api/export`가 로그인 없이는 `/login`으로 리다이렉트하지 않고 401이며 로그인하면 JSON이 내려옴, ⑧ 서버 액션 `deleteMemoPermanently`가 보관하지 않은 메모에 대해 거부, ⑨ `moveMemo`로 분류철을 바꾸면 `classification_events`에 한 줄이 생기고, 같은 분류철로 다시 저장하면 생기지 않음, ⑩ `anon` 키로 `keepalive()`를 부르면 `system_status.last_ok_at`이 바뀌고, `anon` 키로 `system_status`에 직접 쓰면 거부, ⑪ 메모가 든 분류철의 영구 삭제와 할일 분류철의 보관이 거부됨, ⑫ 내보낸 JSON의 `counts`가 각 배열 길이와 같음.
 *   **E2E/Integration**: `npm run test:e2e`. 운영 데이터를 지키기 위해 다음 규칙을 지킵니다.
     *   시험용 계정은 별도 이메일로 대시보드에서 직접 만들고(가입 차단 유지), 운영 계정의 이메일·비밀번호는 `.env.test.local`에 넣지 않습니다.
     *   e2e는 시험 계정으로 로그인한 `anon` 키 클라이언트만 씁니다. RLS를 우회하는 키는 이 프로젝트의 어느 환경에도 두지 않습니다.
@@ -567,7 +585,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
     *   `rls.spec.ts`가 실패하면 나머지 e2e를 실행하지 않고 중단합니다. RLS가 깨진 상태에서는 위 보호가 성립하지 않기 때문입니다.
 *   **실기기 확인(자동화하지 않음)**: 쿠키 세션 시험 앱을 Android의 홈 화면에 설치하고(iPhone은 사용자 테스트 때 같은 절차로 확인), Technical Plan의 절차대로 1일·3일·7일 뒤에 로그인 화면 없이 입력창이 열리는지와 콜드 스타트 시간을 기록합니다.
 *   **접속 유지 cron 확인**: 배포 다음 날, Supabase 대시보드의 API Gateway 로그에서 `keepalive`를 검색해 15:00~16:00 UTC(한국 시간 00시대)의 `POST /rest/v1/rpc/keepalive` 200을 한 번 확인합니다. 시험 페이지의 cron은 03:00 UTC대라서 시각으로 구분됩니다. Supabase 로그는 24시간, Vercel Hobby 런타임 로그는 약 1시간만 남으므로 그 안에 확인합니다.
-*   **내보내기 완료 시험**: 운영 계정에서 `/api/export`로 받은 JSON에 `npm run export:md -- <내보낸 파일> <출력 폴더>`를 실행해 `counts`, 배열 길이, 파일 수, 본문 해시가 모두 일치하는지 확인하고, 내보내기에 걸린 시간을 기록하며(Risks R7), 출력 폴더를 Obsidian 같은 노트 도구로 열어 분류철 폴더와 본문이 보이는지 눈으로 확인합니다. DB에 쓰지 않으므로 운영 데이터를 건드리지 않습니다.
+*   **내보내기 완료 시험**: 운영 계정에서 `/api/export`로 받은 JSON에 `npm run export:md -- <내보낸 파일> <출력 폴더>`를 실행해 `counts`, 배열 길이, 파일 수, 본문 해시가 모두 일치하는지 확인합니다. 이어서 Supabase SQL Editor에서 `select count(*), md5(coalesce(string_agg(md5(body), '' order by id), '')) from public.memos where user_id = '<운영 계정 id>';`를 실행해 스크립트가 출력한 파일 수, 본문 해시와 같은지 확인합니다. 내려받기부터 이 확인까지는 메모를 쓰거나 지우지 않습니다. 그리고 내보내기에 걸린 시간을 기록하며(Risks R7), 출력 폴더를 Obsidian 같은 노트 도구로 열어 분류철 폴더와 본문이 보이는지 눈으로 확인합니다. DB에 쓰지 않으므로 운영 데이터를 건드리지 않습니다.
 
 --------------------------------
 
