@@ -115,7 +115,7 @@
 
 | 테이블 | 열 | 설명 |
 |---|---|---|
-| `folders` | `id`, `user_id`, `space`('company'·'personal'), `name`, `is_todo`, `sort_order`, `archived_at`, `created_at` | 분류철. 탭마다 따로 갖습니다. `is_todo`가 참인 분류철만 체크박스를 보여 주고, 탭마다 하나만 허용합니다. `memos.folder_id`가 가리키는 분류철은 그 메모와 같은 `space`여야 하고, DB 제약으로 강제합니다(앱 코드만 믿지 않음). |
+| `folders` | `id`, `user_id`, `space`('company'·'personal'), `name`, `is_todo`, `sort_order`, `archived_at`, `created_at`, `updated_at` | 분류철. 탭마다 따로 갖습니다. `is_todo`가 참인 분류철만 체크박스를 보여 주고, 탭마다 하나만 허용합니다. `memos.folder_id`가 가리키는 분류철은 그 메모와 같은 `space`여야 하고, DB 제약으로 강제합니다(앱 코드만 믿지 않음). |
 | `memos` | `id`, `user_id`, `space`, `folder_id`(비어 있으면 미분류), `body`, `body_norm`(자동 계산), `written_at`(비울 수 있음), `written_at_source`('original'·'estimated'·'none'), `completed_at`(비울 수 있음), `archived_at`(비울 수 있음), `created_at`, `updated_at` | 메모. `written_at`은 가져온 메모의 원래 작성일이고, `created_at`은 이 앱에 저장된 시각입니다. |
 | `classification_events` | `id`, `user_id`, `memo_id`, `from_folder_id`, `to_folder_id`, `created_at` | 분류철을 바꿀 때마다 한 줄 기록합니다. 앱 코드가 아니라 `memos`의 트리거가 같은 트랜잭션 안에서 넣으므로, 어느 경로로 분류철을 바꿔도 빠지지 않습니다. 슬라이스 0부터 쌓고, 분류 제안(슬라이스 2)의 근거가 됩니다. 확정 방식(제안 수락·수정·직접 선택) 열은 슬라이스 0에 "직접 선택"만 있으므로, 슬라이스 2에서 기본값 `'manual'`로 추가합니다. 트리거는 분류철 변경(`update`)에서만 동작하므로, 처음부터 분류철을 지정해 넣는 가져오기(슬라이스 1)는 이력을 남기지 않습니다. 가져온 뒤의 일괄 정리를 이력에서 구분하는 방법은 슬라이스 2 설계에서 정합니다. |
 | `system_status` | `key`, `last_ok_at`, `updated_at` | 접속 유지 결과 한 줄(`key = 'keepalive'`). 로그인한 사용자는 읽기만 합니다. 실패는 따로 기록하지 않고 `last_ok_at`이 오래된 것으로 알아챕니다. |
@@ -131,7 +131,7 @@
 검색 정규화 규칙은 한 곳에 둡니다. DB 함수 `norm_text(text)`(소문자, NFC 정규화, 모든 공백 제거)를 만들고, 두 곳이 이 함수만 씁니다.
 
 1.  `memos.body_norm`은 `norm_text(body)`로 자동 계산되는 열입니다. 시험에서 같은 계산을 자동 계산 열로 만들어 통과했습니다(24건).
-2.  검색 함수 `search_memos(q, space, include_archived)`가 검색어에 같은 `norm_text`를 적용하고, `%`·`_`·`\`를 이스케이프한 뒤 `body_norm ILIKE '%…%'`로 찾습니다.
+2.  검색 함수 `search_memos(p_query, p_space, p_include_archived)`가 검색어에 같은 `norm_text`를 적용하고, `%`·`_`·`\`를 이스케이프한 뒤 `body_norm ILIKE '%…%'`로 찾습니다.
 
 앱은 검색할 때 이 함수만 호출하므로 정규화 규칙이 앱과 DB에 두 벌 생기지 않습니다. `body_norm`에는 `pg_trgm` GIN 인덱스를 둡니다. 검색어가 두 글자 이하이면 인덱스를 쓰지 못해 전체 스캔이 됩니다. 보관한 메모도 기본으로 검색에 포함하고 화면에서 표시로 구분하며, 필터로 뺄 수 있습니다.
 
@@ -377,7 +377,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 
 ## Detailed Implementation Plan
 
-작업 폴더는 `C:\mygit\pjy-dir`입니다. 이미 있는 `supabase/`(CLI 연결 완료, 원격 프로젝트 `scattered-notepad`)는 그대로 쓰고, 앱은 새 폴더 `scattered-notepad/`에 만듭니다. 패키지 관리자는 npm이고, Node.js는 설치된 v24를 씁니다. 아래 버전은 2026-11-25에 `npm view`로 확인한 최신 값이며, 설치할 때 `^`로 고정합니다: `next` 16.4.6, `react`·`react-dom` 19.3.1, `@supabase/ssr` 0.12.7, `@supabase/supabase-js` 2.119.2, `tailwindcss` 4.3.5, `vitest` 5.1.2, `@playwright/test` 1.65.1, `idb-keyval` 6.3.0.
+작업 폴더는 `C:\mygit\pjy-dir`입니다. 이미 있는 `supabase/`(CLI 연결 완료, 원격 프로젝트 `scattered-notepad`)는 그대로 쓰고, 앱은 새 폴더 `scattered-notepad/`에 만듭니다. 패키지 관리자는 npm이고, Node.js는 설치된 v24를 씁니다. 버전은 `package-lock.json`이 고정합니다(`^`는 범위일 뿐 고정이 아닙니다). 게이트 앱에 이미 설치된 값은 `next` 16.4.6, `react`·`react-dom` 19.3.0, `@supabase/ssr` ^0.12.7, `@supabase/supabase-js` ^2.120.0, `tailwindcss` 4.3.3입니다. 아직 설치하지 않은 `vitest`, `@playwright/test`, `idb-keyval`, `fake-indexeddb`, `tsx`, `dotenv`는 E2·E4에서 설치할 때 `npm view`로 최신 값을 확인하고 잠금 파일에 맡깁니다. `typescript`는 설치된 5 계열을 유지하고 올리지 않습니다(`npm view` 최신은 7이지만 시험하지 않음).
 
 ### 구현 순서
 
@@ -482,7 +482,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
     *   테이블 `classification_events`: `id uuid pk default gen_random_uuid()`, `user_id`, `memo_id uuid not null references memos on delete cascade`, `from_folder_id uuid`, `to_folder_id uuid`, `created_at`.
     *   트리거 함수 `public.log_folder_change()`와 `memos`의 `after update of folder_id` 트리거: `old.folder_id is distinct from new.folder_id`일 때만 `classification_events`에 `(new.user_id, new.id, old.folder_id, new.folder_id)`를 넣습니다. 메모 이동과 같은 트랜잭션이므로 둘 중 하나만 남는 일이 없습니다. 앱 코드만 읽어서는 이 기록이 보이지 않으므로 마이그레이션에 주석으로 적습니다.
     *   테이블 `system_status`: `key text pk`, `last_ok_at timestamptz`, `updated_at timestamptz not null default now()`. `user_id`는 없습니다. `('keepalive', null, now())` 한 줄을 넣어 둡니다.
-    *   인덱스: `memos_body_norm_trgm`(`body_norm`에 `gin_trgm_ops`, 확장 `pg_trgm`은 `extensions` 스키마에 설치된 것을 씁니다. 시험에서 같은 방식이 통과했습니다), `memos (user_id, space, folder_id, created_at desc)`, `memos (user_id, completed_at) where completed_at is not null`, `classification_events (user_id, memo_id)`.
+    *   인덱스: `memos_body_norm_trgm`(`body_norm`에 `gin_trgm_ops`, 확장 `pg_trgm`은 `extensions` 스키마에 설치된 것을 씁니다. 시험에서 같은 방식이 통과했지만, 로그인 사용자의 RLS 아래에서는 이 인덱스가 쓰이지 않는다는 것을 2026-12-06 R10 측정에서 확인했습니다), `memos (user_id, space, folder_id, created_at desc)`, `memos (user_id, completed_at) where completed_at is not null`, `classification_events (user_id, memo_id)`.
 
 ##### 2. `20261126000200_rls_and_grants.sql` (Create)
 
@@ -499,7 +499,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 *   **Proposed Changes**:
     *   `public.search_memos(p_query text, p_space text default null, p_include_archived boolean default true) returns setof public.memos`: `norm_text(p_query)`를 구하고, 비어 있으면 빈 결과를 돌려줍니다. 아니면 `\`, `%`, `_`를 이스케이프한 뒤 `body_norm ilike '%' || … || '%'`로 찾고, `p_space`·`p_include_archived`로 거르며, `created_at` 내림차순으로 최대 200건을 돌려줍니다.
     *   `public.completed_memos(p_period text, p_anchor date default ((now() at time zone 'Asia/Seoul')::date), p_space text default null) returns setof public.memos`: `p_period`는 `'day'`·`'week'`·`'month'`만 허용합니다. 시작은 `date_trunc(p_period, p_anchor::timestamp) at time zone 'Asia/Seoul'`(주는 월요일 시작), 끝은 `(date_trunc(p_period, p_anchor::timestamp) + ('1 ' || p_period)::interval) at time zone 'Asia/Seoul'`이고(KST 벽시계 값에 기간을 더한 뒤 변환합니다. 변환한 `timestamptz`에 더하면 UTC 기준으로 계산되어 월말 날짜가 빠집니다), `completed_at`이 [시작, 끝)에 있는 메모를 `completed_at` 내림차순으로 돌려줍니다.
-    *   두 함수의 `execute` 권한은 `public`에서 거두고 `authenticated`에게만 줍니다.
+    *   두 함수의 `execute` 권한은 `public`과 `anon`에서 거두고 `authenticated`에게만 줍니다(`revoke ... from public, anon`).
     *   `keepalive()`를 `create or replace`로 다시 정의합니다. `security definer`, `set search_path = ''`를 유지하고, 본문을 `update public.system_status set last_ok_at = now(), updated_at = now() where key = 'keepalive' returning last_ok_at`로 바꿉니다. 돌려주는 값은 기존처럼 `timestamptz` 하나이므로 함수 시그니처가 같고, 시험 페이지의 cron(`scattered-notepad-spike/api/keepalive.js`)도 그대로 동작합니다. `anon`과 `authenticated`의 `execute` 권한은 유지합니다(cron이 `anon` 키로 호출). 이 파일은 `system_status`를 만드는 파일 1보다 뒤에 적용됩니다.
 
 #### 앱 설정 (`C:\mygit\pjy-dir\scattered-notepad\`)
@@ -512,7 +512,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 ##### 5. `src/app/globals.css`, `src/components/ui/button.tsx`, `input.tsx`, `textarea.tsx`, `badge.tsx`, `dialog.tsx` (Create)
 
 *   **Type / Scope**: Tailwind 기반 자체 기본 컴포넌트. 컴포넌트 라이브러리는 쓰지 않습니다.
-*   **Proposed Changes**: `globals.css`에 Tailwind v4의 `@theme`로 색, 간격, 글자 크기를 CSS 변수로 모읍니다. `button`, `input`, `textarea`, `badge`는 변수만 쓰는 작은 컴포넌트입니다. `dialog`는 브라우저 기본 `<dialog>`와 `showModal()`을 감싼 것으로, 초점 가두기와 `Esc` 닫기를 브라우저가 처리합니다. 선택창(분류철 고르기, 기간 전환)은 기본 `<select>` 또는 버튼 목록을 `dialog`에 넣어 만들고, 탭 전환은 `aria-current`를 쓴 링크로 만듭니다. 알림 팝업은 만들지 않고 화면 안의 상태 문구로 보여 줍니다. 슬라이스 3에서 테마를 바꿀 때는 `globals.css`의 변수와 `ui/*`만 고칩니다.
+*   **Proposed Changes**: `globals.css`에 Tailwind v4의 `@theme`로 색, 간격, 글자 크기를 CSS 변수로 모읍니다. `button`, `input`, `textarea`, `badge`는 변수만 쓰는 작은 컴포넌트입니다. `dialog`는 브라우저 기본 `<dialog>`와 `showModal()`을 감싼 것으로, 초점 가두기와 `Esc` 닫기는 브라우저 기본 동작에 맡기고, 실제 동작은 구현 때 확인합니다. 선택창(분류철 고르기, 기간 전환)은 기본 `<select>` 또는 버튼 목록을 `dialog`에 넣어 만들고, 탭 전환은 `aria-current`를 쓴 링크로 만듭니다. 알림 팝업은 만들지 않고 화면 안의 상태 문구로 보여 줍니다. 슬라이스 3에서 테마를 바꿀 때는 `globals.css`의 변수와 `ui/*`만 고칩니다.
 
 ##### 6. `src/proxy.ts` (Create)
 
@@ -542,14 +542,14 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 *   **Type / Scope**: 서버 액션(`'use server'`).
 *   **Proposed Changes**:
     *   `auth.ts`: `signIn(email, password)`은 `signInWithPassword`, `signOut()`. 가입 함수는 만들지 않습니다.
-    *   `memos.ts`: `saveMemo({id, space, body})`는 생성 전용이며 새 메모는 항상 미분류로 만듭니다. `insert ... on conflict (id) do nothing`(supabase-js의 `upsert(..., { ignoreDuplicates: true })`)이고, 이미 있으면 바꾸지 않고 성공으로 돌려줍니다. 본문이 비어 있으면 거부합니다. `setCompleted(id, done)`은 `completed_at`을 `now()` 또는 `null`로. `moveMemo(id, folderId|null)`은 `folder_id`만 바꿉니다. 분류 이력은 DB 트리거가 기록합니다(파일 1). `updateMemoBody(id, body)`(본문 수정, 빈 본문 거부, `updated_at`만 갱신), `setArchived(id, archived)`, `deleteMemoPermanently(id)`(보관된 메모만 허용).
+    *   `memos.ts`: `saveMemo({id, space, body})`는 생성 전용이며 새 메모는 항상 미분류로 만듭니다. `insert ... on conflict (id) do nothing`(supabase-js의 `upsert(..., { ignoreDuplicates: true })`)이고, 이미 있으면 바꾸지 않고 성공으로 돌려줍니다. 본문이 비어 있으면 거부합니다. `setCompleted(id, done)`은 `completed_at`을 서버 액션이 만든 현재 시각(`new Date().toISOString()`, 서버 시계) 또는 `null`로. `moveMemo(id, folderId|null)`은 `folder_id`만 바꿉니다. 분류 이력은 DB 트리거가 기록합니다(파일 1). `updateMemoBody(id, body)`(본문 수정, 빈 본문 거부, `updated_at`만 갱신), `setArchived(id, archived)`, `deleteMemoPermanently(id)`(보관된 메모만 허용).
     *   `folders.ts`: `createFolder(space, name, isTodo)`, `renameFolder`, `setFolderArchived`(할일 분류철이면 DB check가 거부하고 그 이유를 돌려줌), `deleteFolderPermanently(id)`(안에 메모가 있으면 외래 키가 거부하고 "메모를 먼저 옮기세요"를 돌려줌).
     *   모든 액션은 결과를 `{ ok: true } | { ok: false, error }`로 돌려주고, 던지지 않습니다.
 
 ##### 11. `src/lib/pending-queue.ts` (Create)
 
 *   **Type / Scope**: 임시 저장(전송 대기) 목록.
-*   **Proposed Changes**: `idb-keyval`로 항목마다 IndexedDB 키 `pending:<id>`를 두고 `{id, space, body, createdAt}`를 저장합니다. 배열 하나에 모아 두면 `remove`가 배열을 읽고 다시 쓰는 사이에 새 `enqueue`가 끼어 새 항목이 지워질 수 있으므로, 항목별 키로 `enqueue`와 `remove`가 서로 다른 키만 건드리게 합니다. `enqueue(item)`(id는 `crypto.randomUUID()`), `list()`(`entries()`에서 `pending:` 키만 골라 `createdAt` 순으로 정렬), `remove(id)`, `flush()`(목록을 오래된 순으로 `saveMemo`에 보내고 성공한 것만 지움)를 제공합니다. `saveMemo`를 부르는 곳은 `flush()` 하나뿐입니다. 실패한 항목은 그대로 두고 다음 `flush`에서 다시 보냅니다. 같은 항목이 두 번 보내져도 서버의 생성 전용 저장(파일 10)이 무시하므로 클라이언트에서 막지 않습니다.
+*   **Proposed Changes**: `idb-keyval`로 항목마다 IndexedDB 키 `pending:<id>`를 두고 `{id, space, body, createdAt}`를 저장합니다. 배열 하나에 모아 두면 `remove`가 배열을 읽고 다시 쓰는 사이에 새 `enqueue`가 끼어 새 항목이 지워질 수 있으므로, 항목별 키로 `enqueue`와 `remove`가 서로 다른 키만 건드리게 합니다. `enqueue({space, body})`(안에서 `id`를 `crypto.randomUUID()`로, `createdAt`을 현재 시각으로 만들어 `{id}`를 돌려줌), `list()`(`entries()`에서 `pending:` 키만 골라 `createdAt` 순으로 정렬), `remove(id)`, `flush()`(목록을 오래된 순으로 `saveMemo`에 보내고 성공한 것만 지움)를 제공합니다. `saveMemo`를 부르는 곳은 `flush()` 하나뿐입니다. 실패한 항목은 그대로 두고 다음 `flush`에서 다시 보냅니다. 같은 항목이 두 번 보내져도 서버의 생성 전용 저장(파일 10)이 무시하므로 클라이언트에서 막지 않습니다.
 
 ##### 12. `src/app/layout.tsx`, `src/app/login/page.tsx` (Create/Modify)
 
@@ -559,7 +559,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 ##### 13. `src/app/(app)/layout.tsx`, `src/components/space-tabs.tsx`, `keepalive-status.tsx` (Create)
 
 *   **Type / Scope**: 로그인 후 공통 레이아웃과 접속 유지 상태 표시 부품.
-*   **Proposed Changes**: 레이아웃은 DB를 조회하지 않고 로그인 확인도 다시 하지 않습니다(로그인 확인은 파일 6·7의 `proxy`가 맡고, 데이터 보호는 RLS가 맡음). 위쪽에 회사·개인 탭 전환(선택한 탭은 쿠키 `space`에 저장해 새로고침해도 유지)을 두고, 이동 메뉴(입력, 검색, 분류철, 완료, 보관, 설정)는 같은 링크 목록에서 두 형태로 그립니다. 좁은 화면은 하단에 입력·검색·분류철·완료 4개와 "더보기"(보관·설정), 넓은 화면(`md` 이상)은 좌측 사이드바에 6개를 모두 둡니다. `pending-sync`도 이 레이아웃에 한 번만 마운트해 모든 화면에서 전송 대기 건수를 보여 주고 `flush()`를 맡습니다. `keepalive-status`는 설정 화면에서만 쓰며, `getKeepaliveStatus()`로 마지막 성공 시각을 보여 주고 48시간을 넘기면 경고색으로 바꿉니다.
+*   **Proposed Changes**: 레이아웃은 DB를 조회하지 않고 로그인 확인도 다시 하지 않습니다(로그인 확인은 파일 6·7의 `proxy`가 맡고, 데이터 보호는 RLS가 맡음). 위쪽에 회사·개인 탭 전환(선택한 탭은 쿠키 `space`에 저장해 새로고침해도 유지)을 두고, 이동 메뉴(입력, 검색, 분류철, 완료, 보관, 설정)는 같은 링크 목록에서 두 형태로 그립니다. 좁은 화면은 하단에 입력·검색·분류철·완료 4개와 "더보기"(보관·설정), 넓은 화면(`md` 이상)은 좌측 사이드바에 6개를 모두 둡니다. `pending-sync`도 이 레이아웃에 한 번만 마운트해 모든 화면에서 전송 대기 건수를 보여 주고 `flush()`를 맡습니다. `keepalive-status`는 설정 화면에서만 쓰며, `getKeepaliveStatus()`로 마지막 성공 시각을 보여 주고 48시간을 넘기면 경고색으로 바꿉니다. 값이 아직 없으면(`last_ok_at`이 NULL) "아직 기록 없음"을 경고색으로 보여 줍니다.
 
 ##### 14. `src/app/(app)/page.tsx`, `src/components/capture-form.tsx`, `pending-sync.tsx` (Create)
 
@@ -579,7 +579,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 ##### 17. `src/app/api/export/route.ts` (Create)
 
 *   **Type / Scope**: 전체 내보내기 라우트 핸들러(`GET`).
-*   **Proposed Changes**: 로그인하지 않았으면 401입니다. `server.ts`의 클라이언트로 `folders`, `memos`(`body_norm` 제외), `classification_events`를 `id` 순서의 keyset 방식으로 1,000건씩 모두 읽고, 세 테이블의 건수는 `count: 'exact', head: true`로 DB에서 셉니다. 응답은 `ReadableStream`으로 `{format_version: 1, exported_at, folders, memos, classification_events, counts}`(`counts`는 마지막)를 1,000건 단위로 이어 쓰는 스트리밍 응답입니다(4.5MB 응답 한도가 적용되지 않음). `Content-Disposition: attachment; filename="scattered-notepad-YYYYMMDD.json"`, `Cache-Control: private, no-store`를 붙입니다.
+*   **Proposed Changes**: 로그인하지 않았으면 401입니다. `server.ts`의 클라이언트로 `folders`, `memos`(`body_norm` 제외), `classification_events`를 `id` 순서의 keyset 방식으로 1,000건씩 모두 읽고, 세 테이블의 건수는 `count: 'exact', head: true`로 DB에서 셉니다. 응답은 `ReadableStream`으로 `{format_version: 1, exported_at, folders, memos, classification_events, counts}`(`counts`는 마지막)를 1,000건 단위로 이어 쓰는 스트리밍 응답입니다(4.5MB 응답 한도가 적용되지 않음). `Content-Disposition: attachment; filename="scattered-notepad-YYYYMMDD.json"`(날짜는 KST 기준), `Cache-Control: private, no-store`를 붙입니다.
 
 ##### 18. `src/app/api/keepalive/route.ts` (Create)
 
@@ -589,17 +589,17 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 ##### 19. `vercel.json` (Create)
 
 *   **Type / Scope**: Vercel 설정.
-*   **Proposed Changes**: `{"crons": [{"path": "/api/keepalive", "schedule": "30 15 * * *"}]}`(한국 시간 00:30, 시험 페이지 cron과 구분). Vercel은 `CRON_SECRET` 환경 변수가 있으면 cron 호출에 `Authorization: Bearer` 헤더를 붙입니다.
+*   **Proposed Changes**: `{"crons": [{"path": "/api/keepalive", "schedule": "30 15 * * *"}]}`(UTC 15:30이므로 한국 시간 00:30이지만, Hobby 플랜은 지정한 시(UTC 15시) 안의 아무 때나 실행되므로 한국 시간 00:00~00:59 사이입니다. 시험 페이지 cron과 구분, Vercel 공식 문서 2026-12-06 확인). Vercel은 `CRON_SECRET` 환경 변수가 있으면 cron 호출에 `Authorization: Bearer` 헤더를 붙입니다.
 
 ##### 20. `public/manifest.webmanifest`, `public/icon-192.png`, `public/icon-512.png`, `public/apple-touch-icon.png`, `public/offline.html` (Create)
 
 *   **Type / Scope**: PWA 자원.
-*   **Proposed Changes**: 시험 페이지(`scattered-notepad-spike`)의 매니페스트와 아이콘 세 개를 복사하고, `start_url`은 `/`, `display`는 `standalone`로 둡니다. `offline.html`은 "오프라인입니다. 전송 대기 중인 메모는 이 기기에 남아 있습니다"만 보여 주는 정적 페이지입니다.
+*   **Proposed Changes**: 게이트 앱에 이미 있는 매니페스트와 아이콘 세 개를 그대로 씁니다(시험 페이지 폴더는 git에 없고 B8에서 지우므로 원본으로 쓰지 않음). 이름 "흩어진 메모장", `theme_color` `#ecbe32`, `background_color` `#fafaf7`, `start_url` `/`, `display` `standalone`이고, 루트 레이아웃의 `theme-color`도 같은 값을 씁니다. `offline.html`은 "오프라인입니다. 전송 대기 중인 메모는 이 기기에 남아 있습니다"만 보여 주는 정적 페이지입니다.
 
 ##### 21. `public/sw.js`, `src/components/sw-register.tsx` (Create)
 
 *   **Type / Scope**: 서비스 워커.
-*   **Proposed Changes**: 캐시 대상은 `/_next/static/`(파일 이름에 해시가 있어 바뀌지 않음), 아이콘, `offline.html`뿐입니다. 페이지 이동은 항상 네트워크를 먼저 시도하고 실패하면 `offline.html`을 보여 줍니다. `/api/*`, Supabase 주소, 로그인한 사용자의 HTML은 캐시하지 않습니다. 그래서 새 배포가 홈 화면 앱에 바로 보이고, 사용자 데이터가 캐시에 남지 않습니다. `sw-register`는 운영 빌드에서만 등록합니다.
+*   **Proposed Changes**: 캐시 대상은 `/_next/static/`(파일 이름에 해시가 있어 바뀌지 않음), 아이콘, `offline.html`뿐입니다. 페이지 이동은 항상 네트워크를 먼저 시도하고 실패하면 `offline.html`을 보여 줍니다. `/api/*`, Supabase 주소, 로그인한 사용자의 HTML은 캐시하지 않습니다. 그래서 새 배포가 홈 화면 앱에 바로 보이고 사용자 데이터가 캐시에 남지 않도록 설계했습니다(서비스 워커 시험 ⑭로 확인, 그 전에는 미검증). `sw-register`는 운영 빌드에서만 등록합니다.
 
 ##### 22. `.env.example`, `.gitignore`, `README.md` (Create)
 
@@ -623,18 +623,6 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 *   **Type / Scope**: 브라우저 e2e 시험. 운영 Supabase 프로젝트와 시험용 계정을 씁니다(Verification Plan의 데이터 보호 규칙을 따릅니다).
 *   **Proposed Changes**: 파일은 `rls.spec.ts`(항상 가장 먼저 실행), `auth.spec.ts`, `capture.spec.ts`, `search.spec.ts`, `done.spec.ts`, `export.spec.ts`와 `helpers/login.ts`, `helpers/cleanup.ts`입니다. `playwright.config.ts`는 `npm run build && npm run start`로 띄운 로컬 서버(`http://localhost:3000`)를 대상으로 하고, 크로미움 한 종류와 모바일 화면 크기 한 종류로 돌립니다.
 
-#### 문서 수정
-
-##### 26. `C:\mygit\pjy-dir\tasklist.md` (Modify, 완료)
-
-*   **Type / Scope**: 작업 목록.
-*   **Proposed Changes**: 2026-11-25에 반영됨(tasklist의 E 단계). 2026-11-29 리뷰 반영으로 `service_role` 관련 항목과 `keepalive()` 권한 회수 항목을 뺐고, 주 1회 `pg_dump`(Risks R1), 시험 페이지 cron 끄기(2026-12-03에 B8 정리 때까지 유지로 변경), 설계를 다시 고칠 계기 목록을 추가했습니다.
-
-##### 27. `C:\mygit\pjy-dir\concepts_brief.md` (Modify, 완료)
-
-*   **Type / Scope**: 브리프.
-*   **Proposed Changes**: 2026-11-25에 결정 일곱 개를 "Key Decisions"에 반영함. 2026-11-29 리뷰 반영으로 접속 유지 상태 기록 방식이 바뀐 것을 같은 곳에 적었습니다.
-
 ### Verification Plan
 
 *   **Compilation/Build**: `cd scattered-notepad && npm run build`가 오류 없이 끝납니다.
@@ -647,7 +635,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
     *   시험이 만드는 메모와 분류철의 이름·본문은 모두 `[e2e]`로 시작하고, 정리 코드는 시험 계정으로 로그인한 상태에서 `[e2e]`로 시작하는 행만 지웁니다. RLS 때문에 운영 계정의 행은 정리 코드가 접근할 수 없습니다.
     *   `rls.spec.ts`가 실패하면 나머지 e2e를 실행하지 않고 중단합니다. RLS가 깨진 상태에서는 위 보호가 성립하지 않기 때문입니다.
 *   **실기기 확인(자동화하지 않음)**: 쿠키 세션 시험 앱을 Android의 홈 화면에 설치하고(iPhone은 사용자 테스트 때 같은 절차로 확인), Technical Plan의 절차대로 1일·3일·7일 뒤에 로그인 화면 없이 입력창이 열리는지와 콜드 스타트 시간을 기록합니다.
-*   **접속 유지 cron 확인**: 배포 다음 날, Supabase 대시보드의 API Gateway 로그에서 `keepalive`를 검색해 15:00~16:00 UTC(한국 시간 00시대)의 `POST /rest/v1/rpc/keepalive` 200을 한 번 확인합니다. 시험 페이지의 cron은 03:00 UTC대라서 시각으로 구분됩니다. Supabase 로그는 24시간, Vercel Hobby 런타임 로그는 약 1시간만 남으므로 그 안에 확인합니다.
+*   **접속 유지 cron 확인**: 배포 다음 날, Supabase 대시보드의 API Gateway 로그에서 `keepalive`를 검색해 15:00~15:59 UTC(한국 시간 00:00~00:59, Hobby는 지정한 시 안의 아무 때나 실행)의 `POST /rest/v1/rpc/keepalive` 200을 한 번 확인합니다. 시험 페이지의 cron은 03:00 UTC대라서 시각으로 구분됩니다. Supabase 로그는 24시간, Vercel Hobby 런타임 로그는 약 1시간만 남으므로 그 안에 확인합니다.
 *   **내보내기 완료 시험**: 운영 계정에서 `/api/export`로 받은 JSON에 `npm run export:md -- <내보낸 파일> <출력 폴더>`를 실행해 `counts`, 배열 길이, 파일 수, 본문 해시가 모두 일치하는지 확인합니다. 이어서 Supabase SQL Editor에서 `select count(*), md5(coalesce(string_agg(md5(body), '' order by id), '')) from public.memos where user_id = '<운영 계정 id>';`를 실행해 스크립트가 출력한 파일 수, 본문 해시와 같은지 확인합니다. 내려받기부터 이 확인까지는 메모를 쓰거나 지우지 않습니다. 그리고 내보내기에 걸린 시간을 기록하며(Risks R7), 출력 폴더를 Obsidian 같은 노트 도구로 열어 분류철 폴더와 본문이 보이는지 눈으로 확인합니다. DB에 쓰지 않으므로 운영 데이터를 건드리지 않습니다.
 
 --------------------------------
