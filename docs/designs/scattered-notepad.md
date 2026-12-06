@@ -420,7 +420,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 | 미분류 정리 | 메모를 탭하면 `folder-picker`가 열리는 방식 하나만 둡니다(연속 분류 모드는 만들지 않음). | 작성자 |
 | 할일 분류철 생성(J7) | 분류철 만들기 화면의 "할일 분류철" 체크로 직접 만듭니다. 그 탭에 이미 있으면 체크를 막습니다. 자동 생성은 하지 않습니다. | 작성자 |
 | 화면 틀(2026-12-06 와이어프레임 확정) | 모바일 입력·분류철·완료·검색·보관·설정과 PC 화면의 틀을 와이어프레임대로 갑니다. 보관은 "더보기" 안에 둡니다. 영구 삭제는 화면 안 확인 문구로 한 번 더 묻습니다. 설정은 내보내기, 접속 유지 상태, 전송 대기, 로그아웃입니다. 선택된 메뉴는 색 하나만이 아니라 굵은 글씨를 함께 씁니다(노랑과 배경의 대비가 1.68로 낮음). 노랑 위 글자는 어두운 색을 씁니다(흰 글자는 대비 1.75로 실패). | 작성자 |
-| 색과 시각 모양 | `scattered-notepad/design-system/MASTER.md`(2026-12-06, ui-ux-pro-max 결과를 이 프로젝트에 맞게 고침)가 색·글꼴·간격·컴포넌트 모양의 기준이고, 화면별 예외는 `design-system/pages/`에 둡니다. 화면을 만들기 전에 이 파일을 읽습니다(`scattered-notepad/CLAUDE.md`). 값은 `globals.css` 변수와 `ui/*`만 고쳐서 바꿉니다. 메모 수정 화면과 분류철 선택창의 그림은 E2에서 입력 화면을 만든 뒤 정합니다. 위 "색은 임시 값" 서술은 이 파일로 대체됩니다(작성자 확인 전). | 작성자 요청, 값은 확인 전 |
+| 색과 시각 모양 | `scattered-notepad/design-system/MASTER.md`(2026-12-06, ui-ux-pro-max 결과를 이 프로젝트에 맞게 고침)가 색·글꼴·간격·컴포넌트 모양의 기준이고, 화면별 예외는 `design-system/pages/`에 둡니다. 화면을 만들기 전에 이 파일을 읽습니다(`scattered-notepad/CLAUDE.md`). 값은 `globals.css` 변수와 `ui/*`만 고쳐서 바꿉니다. 위 "색은 임시 값" 서술은 이 파일로 대체됩니다. 2026-12-06 작성자가 시안 둘 중 "세리프 시안"(미색 바탕, 세리프 화면 제목, 검은 알약 기본 버튼, 노랑은 강조 점·미분류함에만)을 골랐고 MASTER를 그에 맞게 고쳤습니다. 화면 틀(하단 5칸·좌측 메뉴)은 바꾸지 않습니다. 메모 수정(떠 있는 카드, `pages/edit.md`)과 분류철 선택창(`pages/folder-picker.md`)의 모양도 같은 날 정했습니다. | 작성자(시안 선택), 세부 값은 확인 전 |
 | 실패한 전송 항목(J3) | 본문이 비면 `enqueue` 전에 거부합니다. 서버가 `ok: false`를 돌려주면 항목을 남기고 "전송 대기 N건"에 센 채로 다음 `flush()`에서 다시 보냅니다. 한 건이 실패해도 나머지는 계속 보냅니다. 영구 실패 항목의 별도 처리는 슬라이스 0에서 하지 않습니다. | 기본값(작성자 확인 전) |
 | 화면 갱신(J5) | 서버 액션이 끝나면 `revalidatePath`로 현재 화면을 갱신합니다. 대기 건수는 `pending-sync` 하나가 `(app)/layout.tsx`에 마운트되어 모든 화면에서 같은 값을 보여 줍니다. | 기본값(작성자 확인 전) |
 
@@ -571,7 +571,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 ##### 15. `src/components/memo-list.tsx`, `memo-item.tsx`, `folder-picker.tsx`, `confirm-delete-dialog.tsx`, `src/lib/format.ts` (Create)
 
 *   **Type / Scope**: 메모 목록 화면 부품.
-*   **Proposed Changes**: `memo-item`은 본문, 작성일(`written_at`이 없으면 저장일), 분류철 이름, 보관 표시를 보여 줍니다. 체크박스는 메모가 `is_todo` 분류철에 있을 때만 보이고, 체크 해제가 완료 취소입니다. 날짜는 `format.ts`가 KST로 바꿉니다. 날짜 출처 표시는 슬라이스 0에서 항상 `'none'`이므로 슬라이스 1로 미룹니다. 분류철 변경은 탭하면 `folder-picker`가 열립니다. 수정 버튼은 본문 수정 입력으로 바꾸고 `updateMemoBody`를 부릅니다. 목록 끝에는 "더 보기" 버튼(50건 단위)을 둡니다. `confirm-delete-dialog`는 보관함에서만 쓰며, 영구 삭제 전에 한 번 더 묻습니다.
+*   **Proposed Changes**: `memo-item`은 본문, 작성일(`written_at`이 없으면 저장일), 분류철 이름, 보관 표시를 보여 줍니다. 체크박스는 메모가 `is_todo` 분류철에 있을 때만 보이고, 체크 해제가 완료 취소입니다. 날짜는 `format.ts`가 KST로 바꿉니다. 날짜 출처 표시는 슬라이스 0에서 항상 `'none'`이므로 슬라이스 1로 미룹니다. 분류철 변경은 `folder-picker`로 합니다(미분류함 화면에서는 메모를 누르면 바로 열리고, 다른 목록에서는 메모 수정 카드의 분류철 칩으로 엽니다). 체크박스를 누를 때는 카드가 열리지 않습니다. 미분류함 밖에서 메모를 누르면 메모 수정 카드(떠 있는 `<dialog>`, `design-system/pages/edit.md`)가 열리고, 저장하면 `updateMemoBody`를 부릅니다. 목록 끝에는 "더 보기" 버튼(50건 단위)을 둡니다. `confirm-delete-dialog`는 보관함에서만 쓰며, 영구 삭제 전에 한 번 더 묻습니다.
 
 ##### 16. `src/app/(app)/search/page.tsx`, `folders/page.tsx`, `folders/unclassified/page.tsx`, `folders/[id]/page.tsx`, `done/page.tsx`, `archive/page.tsx`, `settings/page.tsx` (Create)
 
