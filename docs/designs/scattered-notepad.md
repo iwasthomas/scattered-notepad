@@ -383,8 +383,9 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 
 1.  **쿠키 세션 시험 (게이트)**: 아래 "게이트 앱의 범위"의 파일만으로 앱을 만들어 Vercel에 올립니다. Android에서 1일·3일·7일 뒤 로그인 유지와 콜드 스타트 시간을 기록합니다(Technical Plan의 첫 단계. iPhone은 사용자 테스트 때 확인). Android에서 실패하면 다시 시험하지 않고 tasklist A4 결과를 근거로 클라이언트 세션으로 전환한 뒤 설계를 고칩니다. 이 시험 중에도 2단계(DB 마이그레이션, 파일 1~3)는 병행할 수 있습니다.
 2.  DB 마이그레이션(파일 1~3)을 원격에 적용하고, 시험용 계정을 대시보드에서 만듭니다.
-3.  나머지 화면과 서버 액션, 임시 저장, 내보내기, 접속 유지, 서비스 워커를 만듭니다.
-4.  시험(Verification Plan)을 통과시키고, 접속 유지 cron의 첫 실행과 Markdown 변환 시험으로 슬라이스 0을 마칩니다.
+3.  (3a, tasklist E2) 화면, 서버 액션, 임시 저장(파일 5·8~16)을 만듭니다. 파일 8의 `gen:types`로 타입을 만든 뒤 시작합니다.
+4.  (3b, tasklist E3) 내보내기, 접속 유지와 cron, 서비스 워커, 변환 스크립트(파일 17·18·21·23)를 만들고 배포합니다.
+5.  (tasklist E4·E5) 시험을 쓰고 통과시킵니다. 슬라이스 0의 완료 조건은 아래 목록 하나입니다: ① Verification Plan의 Compilation/Unit/Lint/Test Coverage/E2E 항목이 모두 통과(`rls.spec.ts`가 먼저), ② "내보내기 완료 시험" 일치, ③ "접속 유지 cron 확인"(tasklist E6), ④ Android 세션 유지(1단계 게이트).
 
 ### 게이트 앱의 범위 (1단계)
 
@@ -406,7 +407,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 
 ### E2 전 확정 사항 (Stage 9 J3~J8, 2026-12-06)
 
-작성자가 정한 것과, 작성자 결정이 없어 제가 둔 기본값을 구분해 적습니다. 아래는 파일 9~16의 서술보다 우선합니다. 파일 서술은 E2 시작 때 이 표에 맞춥니다.
+작성자가 정한 것과, 작성자 결정이 없어 제가 둔 기본값을 구분해 적습니다. 파일 9~16의 서술은 이 표에 맞춰 고쳤습니다(2026-12-06).
 
 | 항목 | 결정 | 출처 |
 |---|---|---|
@@ -421,8 +422,50 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 | 실패한 전송 항목(J3) | 본문이 비면 `enqueue` 전에 거부합니다. 서버가 `ok: false`를 돌려주면 항목을 남기고 "전송 대기 N건"에 센 채로 다음 `flush()`에서 다시 보냅니다. 한 건이 실패해도 나머지는 계속 보냅니다. 영구 실패 항목의 별도 처리는 슬라이스 0에서 하지 않습니다. | 기본값(작성자 확인 전) |
 | 화면 갱신(J5) | 서버 액션이 끝나면 `revalidatePath`로 현재 화면을 갱신합니다. 대기 건수는 `pending-sync` 하나가 `(app)/layout.tsx`에 마운트되어 모든 화면에서 같은 값을 보여 줍니다. | 기본값(작성자 확인 전) |
 
-*   파일 10(`memos.ts`)에 `updateMemoBody`가 늘어난 것을 반영하고, 파일 15의 `memo-item`에 본문 수정 진입점(수정 버튼)을 둡니다. 파일 13은 모바일 하단 메뉴와 PC 사이드바 두 형태를 같은 링크 목록에서 만듭니다.
-*   남은 Stage 9 항목: J1~J2는 마이그레이션 파일로 확정했습니다(`supabase/migrations/20261126000100`). J9·J10~J16은 E3·E4 전에 정합니다.
+*   남은 Stage 9 항목: J1~J2는 마이그레이션 파일로 확정했습니다(`supabase/migrations/20261126000100`). J10~J16은 아래 "E3·E4 전 확정 사항"에 정했습니다. J9 중 R10 측정 절차(10만 건)만 남았습니다.
+
+### E3·E4 전 확정 사항 (Stage 9 J10~J16, 2026-12-06)
+
+모두 제가 정한 기본값입니다(작성자 확인 전). 파일 서술과 어긋나면 이 표가 우선합니다.
+
+**J10·J11 시험 배치와 실행**
+
+| Verification Plan 항목 | 파일 | 방법 |
+|---|---|---|
+| ①②③⑩ (`system_status` 포함) | `rls.spec.ts` | 브라우저 없이 `supabase-js` 클라이언트(`anon`, 시험 계정 로그인)로 직접 호출 |
+| ⑨⑪ | `rls.spec.ts` | 같은 방식. 트리거와 외래 키는 DB가 판정 |
+| ④ + 이스케이프(`%`, `_`, `\`는 와일드카드로 동작하지 않음) | `search.spec.ts` | 화면 |
+| ⑤⑤-2 | `capture.spec.ts` | `page.route`로 서버 액션 요청을 `abort` |
+| ⑥⑥-2 | `done.spec.ts` | 화면(⑥), 시험 계정이 `completed_at`을 직접 지정해 넣은 메모로 월 경계(⑥-2) |
+| ⑦⑫ + 비로그인 화면 경로가 `/login`으로 이동 | `export.spec.ts`, `auth.spec.ts` | 화면·요청 |
+| ⑧ | `tests/unit/memo-ops.test.ts`와 `rls.spec.ts` | 보관 여부 검사는 `lib/memo-ops.ts`의 `deleteArchivedMemo(client, id)`에 두고 서버 액션은 이를 부르기만 합니다. 서버 액션은 시험에서 직접 부를 수 없으므로 이 함수를 시험 계정 클라이언트로 부릅니다. |
+| 추가 ⑬ keepalive 401·500 | `tests/e2e/keepalive.spec.ts` | `Authorization` 없음·틀림은 401, 맞으면 200. `CRON_SECRET` 미설정 서버의 500은 단위 시험 |
+| 추가 ⑭ 서비스 워커 | `sw.spec.ts` | 등록 뒤 캐시에 `/api/*`와 HTML이 없음 |
+| 추가 ⑮ 변환 스크립트 실패 | `tests/unit/export-to-markdown.test.ts` | `counts` 불일치, `format_version` 2, 잘린 JSON 모두 0이 아닌 종료 코드 |
+
+*   **실행**: `playwright.config.ts`에 프로젝트 `rls`(`testMatch: /rls\.spec\.ts/`)와 `chromium`·`mobile`(`dependencies: ['rls']`)을 둡니다. 의존 프로젝트가 실패하면 그것에 의존하는 프로젝트는 실행되지 않습니다(Playwright 공식 문서, 2026-12-06 확인). 데이터를 공유하므로 `workers: 1`, `fullyParallel: false`입니다. `webServer`는 `npm run build && npm run start`(`reuseExistingServer: false`)입니다.
+*   **환경 변수 로딩**: `playwright.config.ts` 맨 위에서 `dotenv`로 `.env.local`, `.env.test.local` 순서로 읽습니다. 시험 코드는 `process.env`만 봅니다.
+
+**J12 명령과 위치**
+
+*   마이그레이션 적용: 저장소 루트(`C:\mygit\pjy-dir`)에서 `npx supabase db push --remote`(CLI 3.5.0, 에이전트 실행 때는 `--yes`가 필요). 적용 전 `--remote --dry-run`으로 목록 확인.
+*   `gen:types`: Supabase CLI는 `supabase/` 폴더를 저장소 루트에서 찾으므로 `scattered-notepad/`에서 `npx supabase@3.5.0 gen types typescript --linked --workdir ..`로 실행합니다(`--workdir ..` 동작은 E2 첫 실행에서 확인). CLI는 devDependency에 넣지 않고 `npx`로 씁니다.
+*   Vercel 환경 변수: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`는 등록됨. `CRON_SECRET`은 3b 배포 전에 Production에 등록합니다(작성자가 직접). `E2E_*`는 로컬 `.env.test.local`에만 둡니다.
+
+**J13 실패 응답**
+
+*   `/api/export`: 로그인 없음 → 401 `{error:"unauthorized"}`. 스트림 시작 전 DB 오류 → 500 JSON. 스트림 도중 오류 → `controller.error()`로 연결을 끊고 `console.error`(JSON이 닫히지 않아 변환 스크립트가 실패).
+*   `/api/keepalive`: `CRON_SECRET` 미설정 → 500 `{error:"cron_secret_not_configured"}`(빈 Bearer를 받아들이지 않음). 헤더가 틀리면 401. `keepalive()` 호출 오류 → 500. Vercel cron은 2xx가 아니면 실패로 봅니다.
+
+**J14 변환 스크립트 경로**
+
+*   경로: `<출력>/<회사|개인>/<분류철 이름 또는 미분류>/<YYYY-MM-DD>_<본문 첫 줄 40자>.md`. 보관한 메모는 같은 구조를 `<출력>/보관/` 아래에 둡니다. 날짜는 `written_at`이 없으면 `created_at`을 KST로 바꾼 값입니다.
+*   이름 정리: `\ / : * ? " < > |`와 제어 문자는 `_`로 바꾸고, 앞뒤 공백·마침표를 지웁니다. 비면 `untitled`입니다. 분류철 이름도 같은 규칙입니다. 같은 경로가 겹치면 `_<id 앞 8자>`를 붙입니다.
+
+**J15·J16 파일 경계와 책임**
+
+*   `create-next-app` 뒤에 지울 것: `src/app/page.tsx`(게이트에서 이미 지움), 기본 SVG 이미지. `.gitignore`는 `.env*`와 `!.env.example`을 둡니다(게이트에서 적용됨).
+*   로그인 확인 책임: 화면 경로는 `proxy.ts`, `/api/export`는 라우트, `/api/keepalive`는 `CRON_SECRET`, 데이터는 RLS가 맡습니다.
 
 ### Target Files to Create/Modify
 
@@ -480,9 +523,9 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 
 *   **Type / Scope**: Supabase 클라이언트 3종. `service_role` 키를 쓰는 클라이언트는 만들지 않습니다.
 *   **Proposed Changes**:
-    *   `proxy.ts`: 요청 쿠키로 서버 클라이언트를 만들고 `auth.getClaims()`로 토큰을 갱신합니다. 갱신된 쿠키를 요청과 응답 양쪽에 쓰고, `setAll`이 넘겨주는 `Cache-Control`, `Expires`, `Pragma` 헤더를 응답에 붙입니다. 로그인하지 않았을 때 `/login`으로 보내는 것은 화면 경로(`/login` 제외)에만 합니다. `/api/*`는 보내지 않고 그대로 통과시켜, 라우트가 직접 401을 돌려줍니다. 로그인 확인은 이 파일 한 곳에서만 합니다.
+    *   `proxy.ts`: 요청 쿠키로 서버 클라이언트를 만들고 `auth.getClaims()`로 토큰을 갱신합니다. 갱신된 쿠키를 요청과 응답 양쪽에 쓰고, `setAll`이 넘겨주는 `Cache-Control`, `Expires`, `Pragma` 헤더를 응답에 붙입니다. 로그인하지 않았을 때 `/login`으로 보내는 것은 화면 경로(`/login` 제외)에만 합니다. `/api/*`는 보내지 않고 그대로 통과시켜, 라우트가 직접 판단합니다(`/api/export`는 401, `/api/keepalive`는 `CRON_SECRET`). 화면 경로의 로그인 확인은 이 파일 한 곳에서만 합니다.
     *   `server.ts`: 서버 컴포넌트·서버 액션용 `createClient()`. `cookies()`를 읽고, 쓰기 실패(서버 컴포넌트)는 무시합니다.
-    *   `client.ts`: 브라우저용 `createBrowserClient`. 입력창 쪽에서 쓰지 않고 로그아웃 같은 최소한에만 씁니다.
+    *   `client.ts`는 슬라이스 0에서 만들지 않습니다(로그아웃을 포함해 브라우저에서 쓰는 곳이 없음. 로그아웃은 서버 액션 `signOut`). 쓸 곳이 생기면 그때 추가합니다.
 
 ##### 8. `src/lib/database.types.ts`, `src/lib/types.ts` (Create)
 
@@ -492,14 +535,14 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 ##### 9. `src/lib/queries.ts` (Create)
 
 *   **Type / Scope**: 서버에서 읽는 함수 모음.
-*   **Proposed Changes**: `listFolders(space)`(보관하지 않은 분류철), `archivedFolders(space)`, `recentMemos(space, limit)`, `folderMemos(folderId)`, `unclassifiedMemos(space)`(개수와 가장 오래된 메모의 방치 일수 포함), `searchMemos(q, space, includeArchived)`(`search_memos` 호출), `completedMemos(period, anchor, space)`(`completed_memos` 호출), `archivedMemos(space)`, `getKeepaliveStatus()`. 모두 `server.ts`의 클라이언트를 씁니다.
+*   **Proposed Changes**: `listFolders(space)`(보관하지 않은 분류철), `archivedFolders(space)`, `recentMemos(space, limit)`, `folderMemos(folderId, cursor?)`, `unclassifiedMemos(space, cursor?)`(개수와 가장 오래된 메모의 방치 일수 포함), `searchMemos(q, space|null, includeArchived)`(`search_memos` 호출, `null`이 전체 탭), `completedMemos(period, anchor, space, cursor?)`(`completed_memos` 호출), `archivedMemos(space, cursor?)`, `getKeepaliveStatus()`. 목록 함수는 50건씩 돌려주고 다음 `cursor`(정렬 열 값과 `id`)를 함께 줍니다("E2 전 확정 사항"). `completed_memos`는 상한이 없으므로 `cursor`·50건 제한은 쿼리 쪽에서 `range`/조건으로 겁니다. 모두 `server.ts`의 클라이언트를 씁니다.
 
 ##### 10. `src/lib/actions/auth.ts`, `memos.ts`, `folders.ts` (Create)
 
 *   **Type / Scope**: 서버 액션(`'use server'`).
 *   **Proposed Changes**:
     *   `auth.ts`: `signIn(email, password)`은 `signInWithPassword`, `signOut()`. 가입 함수는 만들지 않습니다.
-    *   `memos.ts`: `saveMemo({id, space, body})`는 생성 전용이며 새 메모는 항상 미분류로 만듭니다. `insert ... on conflict (id) do nothing`(supabase-js의 `upsert(..., { ignoreDuplicates: true })`)이고, 이미 있으면 바꾸지 않고 성공으로 돌려줍니다. 본문이 비어 있으면 거부합니다. `setCompleted(id, done)`은 `completed_at`을 `now()` 또는 `null`로. `moveMemo(id, folderId|null)`은 `folder_id`만 바꿉니다. 분류 이력은 DB 트리거가 기록합니다(파일 1). `setArchived(id, archived)`, `deleteMemoPermanently(id)`(보관된 메모만 허용).
+    *   `memos.ts`: `saveMemo({id, space, body})`는 생성 전용이며 새 메모는 항상 미분류로 만듭니다. `insert ... on conflict (id) do nothing`(supabase-js의 `upsert(..., { ignoreDuplicates: true })`)이고, 이미 있으면 바꾸지 않고 성공으로 돌려줍니다. 본문이 비어 있으면 거부합니다. `setCompleted(id, done)`은 `completed_at`을 `now()` 또는 `null`로. `moveMemo(id, folderId|null)`은 `folder_id`만 바꿉니다. 분류 이력은 DB 트리거가 기록합니다(파일 1). `updateMemoBody(id, body)`(본문 수정, 빈 본문 거부, `updated_at`만 갱신), `setArchived(id, archived)`, `deleteMemoPermanently(id)`(보관된 메모만 허용).
     *   `folders.ts`: `createFolder(space, name, isTodo)`, `renameFolder`, `setFolderArchived`(할일 분류철이면 DB check가 거부하고 그 이유를 돌려줌), `deleteFolderPermanently(id)`(안에 메모가 있으면 외래 키가 거부하고 "메모를 먼저 옮기세요"를 돌려줌).
     *   모든 액션은 결과를 `{ ok: true } | { ok: false, error }`로 돌려주고, 던지지 않습니다.
 
@@ -516,22 +559,22 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 ##### 13. `src/app/(app)/layout.tsx`, `src/components/space-tabs.tsx`, `keepalive-status.tsx` (Create)
 
 *   **Type / Scope**: 로그인 후 공통 레이아웃과 접속 유지 상태 표시 부품.
-*   **Proposed Changes**: 레이아웃은 DB를 조회하지 않고 로그인 확인도 다시 하지 않습니다(로그인 확인은 파일 6·7의 `proxy`가 맡고, 데이터 보호는 RLS가 맡음). 위쪽에 회사·개인 탭 전환(선택한 탭은 쿠키 `space`에 저장해 새로고침해도 유지), 아래쪽에 이동 메뉴(입력, 검색, 분류철, 완료, 보관, 설정)를 둡니다. `keepalive-status`는 설정 화면에서만 쓰며, `getKeepaliveStatus()`로 마지막 성공 시각을 보여 주고 48시간을 넘기면 경고색으로 바꿉니다.
+*   **Proposed Changes**: 레이아웃은 DB를 조회하지 않고 로그인 확인도 다시 하지 않습니다(로그인 확인은 파일 6·7의 `proxy`가 맡고, 데이터 보호는 RLS가 맡음). 위쪽에 회사·개인 탭 전환(선택한 탭은 쿠키 `space`에 저장해 새로고침해도 유지)을 두고, 이동 메뉴(입력, 검색, 분류철, 완료, 보관, 설정)는 같은 링크 목록에서 두 형태로 그립니다. 좁은 화면은 하단에 입력·검색·분류철·완료 4개와 "더보기"(보관·설정), 넓은 화면(`md` 이상)은 좌측 사이드바에 6개를 모두 둡니다. `pending-sync`도 이 레이아웃에 한 번만 마운트해 모든 화면에서 전송 대기 건수를 보여 주고 `flush()`를 맡습니다. `keepalive-status`는 설정 화면에서만 쓰며, `getKeepaliveStatus()`로 마지막 성공 시각을 보여 주고 48시간을 넘기면 경고색으로 바꿉니다.
 
 ##### 14. `src/app/(app)/page.tsx`, `src/components/capture-form.tsx`, `pending-sync.tsx` (Create)
 
 *   **Type / Scope**: 입력 화면(홈).
-*   **Proposed Changes**: 입력창을 서버 데이터를 기다리지 않고 먼저 그리고, 최근 메모 목록은 아래에서 따로 불러옵니다. 저장 버튼은 `enqueue`가 성공하면 입력창을 바로 비우고 `flush()`를 부릅니다. `enqueue`가 실패하면 비우지 않고 오류를 보여 줍니다. `pending-sync`는 화면이 열릴 때와 `online` 이벤트에서 `flush()`를 부르고, 대기 건수를 "전송 대기 N건"으로 보여 줍니다. 저장 뒤에는 아무 창도 띄우지 않습니다. 전송 대기 중인 메모는 최근 메모 목록에 아직 나오지 않고 "전송 대기 N건"으로만 보이므로, 분류는 서버에 저장된 메모에만 합니다.
+*   **Proposed Changes**: 입력창을 서버 데이터를 기다리지 않고 먼저 그리고, 최근 메모 목록은 아래에서 따로 불러옵니다. 저장 버튼은 `enqueue`가 성공하면 입력창을 바로 비우고 `flush()`를 부릅니다. `enqueue`가 실패하면 비우지 않고 오류를 보여 줍니다. `pending-sync`(파일 13의 레이아웃에 마운트)는 화면이 열릴 때와 `online` 이벤트에서 `flush()`를 부르고, 대기 건수를 "전송 대기 N건"으로 보여 줍니다. 입력창은 본문이 비었으면 `enqueue` 전에 거부합니다. 저장 뒤에는 아무 창도 띄우지 않습니다. 전송 대기 중인 메모는 최근 메모 목록에 아직 나오지 않고 "전송 대기 N건"으로만 보이므로, 분류는 서버에 저장된 메모에만 합니다.
 
 ##### 15. `src/components/memo-list.tsx`, `memo-item.tsx`, `folder-picker.tsx`, `confirm-delete-dialog.tsx`, `src/lib/format.ts` (Create)
 
 *   **Type / Scope**: 메모 목록 화면 부품.
-*   **Proposed Changes**: `memo-item`은 본문, 작성일(`written_at`이 없으면 저장일), 분류철 이름, 보관 표시를 보여 줍니다. 체크박스는 메모가 `is_todo` 분류철에 있을 때만 보이고, 체크 해제가 완료 취소입니다. 날짜는 `format.ts`가 KST로 바꿉니다. 날짜 출처 표시는 슬라이스 0에서 항상 `'none'`이므로 슬라이스 1로 미룹니다. 분류철 변경은 탭하면 `folder-picker`가 열립니다. `confirm-delete-dialog`는 보관함에서만 쓰며, 영구 삭제 전에 한 번 더 묻습니다.
+*   **Proposed Changes**: `memo-item`은 본문, 작성일(`written_at`이 없으면 저장일), 분류철 이름, 보관 표시를 보여 줍니다. 체크박스는 메모가 `is_todo` 분류철에 있을 때만 보이고, 체크 해제가 완료 취소입니다. 날짜는 `format.ts`가 KST로 바꿉니다. 날짜 출처 표시는 슬라이스 0에서 항상 `'none'`이므로 슬라이스 1로 미룹니다. 분류철 변경은 탭하면 `folder-picker`가 열립니다. 수정 버튼은 본문 수정 입력으로 바꾸고 `updateMemoBody`를 부릅니다. 목록 끝에는 "더 보기" 버튼(50건 단위)을 둡니다. `confirm-delete-dialog`는 보관함에서만 쓰며, 영구 삭제 전에 한 번 더 묻습니다.
 
 ##### 16. `src/app/(app)/search/page.tsx`, `folders/page.tsx`, `folders/unclassified/page.tsx`, `folders/[id]/page.tsx`, `done/page.tsx`, `archive/page.tsx`, `settings/page.tsx` (Create)
 
 *   **Type / Scope**: 나머지 화면.
-*   **Proposed Changes**: 검색은 입력할 때마다가 아니라 제출 시 `searchMemos`를 부르고, 탭 필터와 보관 포함 여부 필터를 둡니다. 분류철 화면은 분류철 목록(미분류함 포함, 미분류 개수와 방치 일수)과 만들기·이름 바꾸기·보관을 제공하고, 아래쪽에 보관된 분류철 목록(열어 보기, 보관 해제, 빈 분류철만 영구 삭제)을 둡니다. 목록의 미분류함을 누르면 `/folders/unclassified`로 갑니다. 이 화면은 쿠키 `space`의 탭에 대해 `unclassifiedMemos(space)`를 보여 주고, 메모의 분류철 변경은 다른 목록과 같이 `folder-picker`로 합니다. 완료 화면은 일·주·월 전환과 이전·다음 이동(`anchor`)으로 `completedMemos`를 읽기만 합니다. 설정 화면은 내보내기 링크(`/api/export`), 접속 유지 상태(`keepalive-status`), 로그아웃을 둡니다.
+*   **Proposed Changes**: 검색은 입력할 때마다가 아니라 제출 시 `searchMemos`를 부르고, 탭 필터(현재 탭 기본, "전체" 선택 가능)와 보관 포함 여부 필터를 둡니다. 결과가 200건이면 "검색어를 더 구체적으로" 안내를 보여 줍니다. 분류철·완료·보관 화면은 현재 탭만 보여 줍니다. 분류철 화면은 분류철 목록(미분류함 포함, 미분류 개수와 방치 일수)과 만들기("할일 분류철" 체크 포함, 그 탭에 이미 있으면 체크 불가)·이름 바꾸기·보관을 제공하고, 아래쪽에 보관된 분류철 목록(열어 보기, 보관 해제, 빈 분류철만 영구 삭제)을 둡니다. 목록의 미분류함을 누르면 `/folders/unclassified`로 갑니다. 이 화면은 쿠키 `space`의 탭에 대해 `unclassifiedMemos(space)`를 보여 주고, 메모의 분류철 변경은 다른 목록과 같이 `folder-picker`로 합니다. 완료 화면은 일·주·월 전환과 이전·다음 이동(`anchor`)으로 `completedMemos`를 읽기만 합니다. 설정 화면은 내보내기 링크(`/api/export`), 접속 유지 상태(`keepalive-status`), 로그아웃을 둡니다.
 
 ##### 17. `src/app/api/export/route.ts` (Create)
 
