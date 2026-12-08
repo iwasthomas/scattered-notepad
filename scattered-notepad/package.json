@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "gen:types": "npx -y supabase@3.5.0 gen types typescript --remote --workdir .. > src/lib/database.types.ts"
+    "gen:types": "npx -y supabase@3.5.0 gen types typescript --remote --workdir .. > src/lib/database.types.ts",
+    "export:md": "tsx scripts/export-to-markdown.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -29,6 +30,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }
