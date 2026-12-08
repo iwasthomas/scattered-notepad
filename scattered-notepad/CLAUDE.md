@@ -8,6 +8,7 @@
 ## 실행·배포
 
 *   배포는 `npx vercel deploy --prod --yes`(scattered-notepad 폴더에서). Vercel CLI는 전역 설치돼 있지 않습니다.
+*   배포가 끝나면 `npm run measure:prod`로 실제 사이트의 저장·탭 전환 속도와 한글 Enter 저장을 재고 숫자를 보고합니다. 기준을 넘으면 종료 코드 1입니다.
 *   `vercel.json`의 `"regions": ["icn1"]`을 지우지 않습니다. Supabase가 서울이라, 빠지면 미국(iad1)에서 돌아 저장이 약 1.9초로 느려집니다(2026-12-08 측정).
 *   e2e(`npx playwright test`)는 빌드한 뒤 3000번 포트에 서버를 띄웁니다. 3000번을 이미 쓰는 서버가 있으면 먼저 끕니다. 시험 계정은 `.env.test.local`에 있고, 만드는 행은 `[e2e]`로 시작해야 정리됩니다.
 

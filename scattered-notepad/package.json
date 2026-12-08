@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "gen:types": "npx -y supabase@3.5.0 gen types typescript --remote --workdir .. > src/lib/database.types.ts",
-    "export:md": "tsx scripts/export-to-markdown.ts"
+    "export:md": "tsx scripts/export-to-markdown.ts",
+    "measure:prod": "tsx scripts/measure-speed.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
