@@ -60,6 +60,14 @@ export function CaptureForm({ space }: { space: Space }) {
         placeholder="메모를 적으세요"
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? "memo-error" : undefined}
+        // 카카오톡 PC처럼 Enter는 저장, Shift+Enter는 줄바꿈. 한글 조합 중의 Enter는 글자 확정이므로 건드리지 않습니다.
+        // 휴대폰(손가락 입력)에서는 Enter가 줄바꿈이고 저장 버튼으로 저장합니다.
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+          if (!window.matchMedia("(pointer: fine)").matches) return;
+          event.preventDefault();
+          void save();
+        }}
         onInput={(event) => {
           grow(event.currentTarget);
           if (error) setError("");

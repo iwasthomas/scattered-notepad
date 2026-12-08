@@ -128,3 +128,20 @@ test("탭을 바꾸면 그 탭의 메모만 보이고, 고른 탭은 다시 열�
   expect(await countInDb(company)).toBe(1);
   expect(await countInDb(personal)).toBe(1);
 });
+
+test("PC에서는 Enter로 저장하고 Shift+Enter는 줄바꿈이다", async ({ page, isMobile }) => {
+  test.skip(isMobile, "휴대폰에서는 Enter가 줄바꿈입니다");
+  const id = randomUUID();
+  await memoBox(page).click();
+  await page.keyboard.type(`${PREFIX} 엔터 ${id}`);
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("둘째 줄");
+  await expect(memoBox(page)).toHaveValue(`${PREFIX} 엔터 ${id}
+둘째 줄`);
+  await page.keyboard.press("Enter");
+
+  await expect(memoBox(page)).toHaveValue("");
+  await expect(memoBox(page)).toBeFocused(); // 바로 다음 메모를 적을 수 있음
+  await expect.poll(() => countInDb(`${PREFIX} 엔터 ${id}
+둘째 줄`)).toBe(1);
+});
