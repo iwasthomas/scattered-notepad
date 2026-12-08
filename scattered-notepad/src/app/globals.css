@@ -1,24 +1,54 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* 값의 기준은 design-system/MASTER.md. 컴포넌트에서는 이 변수 이름만 씁니다. 슬라이스 0은 라이트만. */
+@theme {
+  --color-background: #f4f2ec;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #e9e6dd;
+  --color-surface-raised: #edebe5;
+  --color-foreground: #26231f;
+  --color-muted-foreground: #6b665d;
+  --color-subtle: #7a756b;
+  --color-primary: #1f1d1a;
+  --color-on-primary: #ffffff;
+  --color-brand: #ecbe32;
+  --color-brand-surface: #fbf3d6;
+  --color-on-brand-surface: #6b5410;
+  --color-accent: #92400e;
+  --color-border: #e3e0d6;
+  --color-border-strong: #7a756b;
+  --color-danger: #b91c1c;
+  --color-danger-surface: #fef2f2;
+  --color-warning-surface: #fef3c7;
+  --color-success: #166534;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
+  --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", "Segoe UI", sans-serif;
+  /* --font-serif는 layout.tsx의 next/font가 html에 넣는 변수(--font-noto-serif)를 씁니다. */
+  --font-serif: var(--font-noto-serif), "AppleMyungjo", "Batang", serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --radius-card: 14px;
+  --radius-dialog: 22px;
+  --shadow-dialog: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

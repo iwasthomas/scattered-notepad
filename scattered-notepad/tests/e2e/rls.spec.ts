@@ -3,37 +3,15 @@
 // 만드는 행은 모두 "[e2e]"로 시작하고, 정리는 시험 계정으로 로그인한 상태에서 그 행만 지웁니다.
 import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "../../src/lib/database.types";
+import { cleanup as cleanupRows, env, newClient, PREFIX } from "./helpers/supabase";
 
-const PREFIX = "[e2e]";
 const PERMISSION_DENIED = "42501";
-
-function env(name: string): string {
-  const value = process.env[name];
-  if (!value) throw new Error(`${name}가 없습니다(.env.local 또는 .env.test.local).`);
-  return value;
-}
-
-function newClient(): SupabaseClient<Database> {
-  return createClient<Database>(
-    env("NEXT_PUBLIC_SUPABASE_URL"),
-    env("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  );
-}
 
 const anon = newClient();
 const user = newClient();
 let userId = "";
 
-async function cleanup() {
-  // 메모를 먼저 지워야 분류철을 지울 수 있습니다(외래 키). 분류 이력은 메모와 함께 지워집니다.
-  const memos = await user.from("memos").delete().like("body", `${PREFIX}%`);
-  expect(memos.error).toBeNull();
-  const folders = await user.from("folders").delete().like("name", `${PREFIX}%`);
-  expect(folders.error).toBeNull();
-}
+const cleanup = () => cleanupRows(user);
 
 async function insertFolder(name: string, isTodo = false) {
   const { data, error } = await user

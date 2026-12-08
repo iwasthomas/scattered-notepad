@@ -1,13 +1,51 @@
-import { signOut } from "@/lib/actions/auth";
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { CaptureForm } from "@/components/capture-form";
+import { MemoItem } from "@/components/memo-item";
+import { SpaceTabs } from "@/components/space-tabs";
+import { PageTitle } from "@/components/ui/page-title";
+import { recentMemos } from "@/lib/queries";
+import { SPACE_COOKIE, toSpace, type Space } from "@/lib/space";
+import { createClient } from "@/lib/supabase/server";
 
-// 게이트용 임시 화면: 저장하지 않고 DB를 조회하지 않습니다.
-export default function HomePage() {
+// 입력 화면. 입력창을 먼저 그리고, 최근 메모는 아래에서 따로 불러옵니다(design-system/pages/capture.md).
+export default async function CapturePage() {
+  const space = toSpace((await cookies()).get(SPACE_COOKIE)?.value);
+
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 p-6">
-      <textarea className="min-h-40 rounded border p-3" placeholder="메모 입력 (시험용, 저장되지 않음)" />
-      <form action={signOut}>
-        <button className="rounded border px-4 py-2">로그아웃</button>
-      </form>
-    </main>
+    <>
+      <PageTitle>메모</PageTitle>
+      <div className="flex flex-col gap-4">
+        <SpaceTabs space={space} />
+        <CaptureForm key={space} space={space} />
+        <section aria-labelledby="recent-title" className="mt-4">
+          <h2 id="recent-title" className="mb-2 text-sm text-muted-foreground">
+            최근 메모
+          </h2>
+          <Suspense fallback={<p className="text-sm text-muted-foreground">불러오는 중…</p>}>
+            <RecentMemos space={space} />
+          </Suspense>
+        </section>
+      </div>
+    </>
+  );
+}
+
+async function RecentMemos({ space }: { space: Space }) {
+  let memos;
+  try {
+    memos = await recentMemos(await createClient(), space);
+  } catch {
+    return <p className="text-sm text-danger">최근 메모를 불러오지 못했습니다. 새로고침해 보세요.</p>;
+  }
+  if (memos.length === 0) {
+    return <p className="text-sm text-muted-foreground">아직 저장된 메모가 없습니다.</p>;
+  }
+  return (
+    <ul className="flex flex-col gap-2">
+      {memos.map((memo) => (
+        <MemoItem key={memo.id} memo={memo} />
+      ))}
+    </ul>
   );
 }

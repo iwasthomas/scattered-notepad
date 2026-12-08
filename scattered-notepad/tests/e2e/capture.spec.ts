@@ -1,0 +1,94 @@
+// 입력 화면. Verification Plan ⑤: 저장 실패(서버 요청 차단) 뒤 "전송 대기 N건"이 보이고,
+// 복구 후 한 번만 저장됩니다. ⑤-2(분류철을 옮긴 뒤 재전송)는 분류철 화면을 만들 때 추가합니다.
+import { randomUUID } from "node:crypto";
+import { test, expect, type Page } from "@playwright/test";
+import { login } from "./helpers/login";
+import { cleanup, PREFIX, signedInClient } from "./helpers/supabase";
+
+let db: Awaited<ReturnType<typeof signedInClient>>["client"];
+
+test.beforeAll(async () => {
+  ({ client: db } = await signedInClient());
+  await cleanup(db);
+});
+
+test.afterAll(async () => {
+  await cleanup(db);
+  await db.auth.signOut();
+});
+
+test.beforeEach(async ({ page }) => {
+  await login(page);
+});
+
+const memoBox = (page: Page) => page.getByRole("textbox", { name: "메모" });
+
+async function countInDb(body: string) {
+  const { count, error } = await db.from("memos").select("id", { count: "exact", head: true }).eq("body", body);
+  expect(error).toBeNull();
+  return count;
+}
+
+test("저장하면 입력창이 비고 최근 메모에 나온다", async ({ page }) => {
+  const body = `${PREFIX} 저장 ${randomUUID()}\n둘째 줄`;
+  await memoBox(page).fill(body);
+  await page.getByRole("button", { name: "저장" }).click();
+
+  await expect(memoBox(page)).toHaveValue("");
+  await expect(page.getByText("전송 대기 0건")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: body.split("\n")[0] })).toBeVisible();
+  expect(await countInDb(body)).toBe(1);
+});
+
+test("저장 직후 바로 다음 메모를 적어도 지워지지 않고, 두 번 눌러도 한 번만 들어간다", async ({ page }) => {
+  // 2026-12-08 발견: 기기 저장소에 쓰는 사이 적은 다음 메모를 앞 저장이 비워 버렸음
+  const id = randomUUID();
+  const bodies = [1, 2, 3].map((n) => `${PREFIX} 연속 ${n} ${id}`);
+  for (const body of bodies) {
+    await memoBox(page).fill(body);
+    await page.getByRole("button", { name: "저장" }).click();
+  }
+  const twice = `${PREFIX} 두 번 ${id}`;
+  await memoBox(page).fill(twice);
+  await page.getByRole("button", { name: "저장" }).dblclick();
+
+  await expect(memoBox(page)).toHaveValue("");
+  await expect(page.getByText("전송 대기 0건")).toBeVisible();
+  for (const body of bodies) await expect.poll(() => countInDb(body)).toBe(1);
+  await expect.poll(() => countInDb(twice)).toBe(1);
+});
+
+test("빈 메모는 저장하지 않고 이유를 보여 준다", async ({ page }) => {
+  await memoBox(page).fill("   ");
+  await page.getByRole("button", { name: "저장" }).click();
+  // Next.js의 화면 이동 안내도 role="alert"이므로 오류 문구는 id로 찾습니다.
+  await expect(page.locator("#memo-error")).toHaveText("메모를 적은 뒤 저장하세요.");
+  await expect(memoBox(page)).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText("전송 대기 0건")).toBeVisible();
+});
+
+test("⑤ 서버에 보내지 못하면 전송 대기로 남고, 복구 후 한 번만 저장된다", async ({ page }) => {
+  // 서버 액션 요청(Next-Action 헤더가 붙은 POST)만 끊습니다.
+  await page.route("**/*", (route) =>
+    route.request().method() === "POST" && route.request().headers()["next-action"]
+      ? route.abort()
+      : route.continue(),
+  );
+
+  const body = `${PREFIX} 임시 저장 ${randomUUID()}`;
+  await memoBox(page).fill(body);
+  await page.getByRole("button", { name: "저장" }).click();
+  await expect(memoBox(page)).toHaveValue(""); // 서버 응답을 기다리지 않고 비움
+  await expect(page.getByText("전송 대기 1건")).toBeVisible();
+  expect(await countInDb(body)).toBe(0);
+
+  await page.unrouteAll();
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(page.getByText("전송 대기 0건")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: body })).toBeVisible();
+
+  // 다시 열어도(화면 열릴 때 flush) 두 번 저장되지 않음
+  await page.reload();
+  await expect(page.getByText("전송 대기 0건")).toBeVisible();
+  expect(await countInDb(body)).toBe(1);
+});
