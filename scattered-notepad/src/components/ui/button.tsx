@@ -4,6 +4,7 @@ import type { ButtonHTMLAttributes } from "react";
 const VARIANTS = {
   primary: "bg-primary text-on-primary font-medium active:opacity-90",
   secondary: "bg-surface text-foreground border border-border active:bg-surface-sunken",
+  danger: "bg-surface text-danger border border-danger active:bg-danger-surface",
 } as const;
 
 export function Button({

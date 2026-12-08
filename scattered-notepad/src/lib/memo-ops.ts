@@ -30,3 +30,30 @@ export async function createMemo(
     );
   return error ? { ok: false, error: error.message } : { ok: true };
 }
+
+// 본문 수정. 수정 이력은 남기지 않습니다(updated_at은 트리거가 갱신).
+export async function updateMemoBody(client: Client, id: string, body: string): Promise<Result> {
+  if (body.trim() === "") return { ok: false, error: "본문이 비어 있어 저장할 수 없습니다." };
+  const { error } = await client.from("memos").update({ body }).eq("id", id);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+export async function setArchived(client: Client, id: string, archived: boolean): Promise<Result> {
+  const { error } = await client
+    .from("memos")
+    .update({ archived_at: archived ? new Date().toISOString() : null })
+    .eq("id", id);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+// 영구 삭제는 보관한 메모만. 보관 여부 검사와 삭제를 한 문장으로 해서, 사이에 보관이 풀려도 지우지 않습니다.
+export async function deleteArchivedMemo(client: Client, id: string): Promise<Result> {
+  const { data, error } = await client
+    .from("memos")
+    .delete()
+    .eq("id", id)
+    .not("archived_at", "is", null)
+    .select("id");
+  if (error) return { ok: false, error: error.message };
+  return data.length === 1 ? { ok: true } : { ok: false, error: "보관한 메모만 영구 삭제할 수 있습니다." };
+}

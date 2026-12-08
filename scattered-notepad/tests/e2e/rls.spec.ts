@@ -1,8 +1,9 @@
 // RLS·권한·트리거·제약 시험. 브라우저 없이 supabase-js로 직접 호출합니다.
-// 설계 Verification Plan ①②③⑨⑩⑪. 이 파일이 실패하면 나머지 e2e는 실행되지 않습니다.
+// 설계 Verification Plan ①②③⑧⑨⑩⑪. 이 파일이 실패하면 나머지 e2e는 실행되지 않습니다.
 // 만드는 행은 모두 "[e2e]"로 시작하고, 정리는 시험 계정으로 로그인한 상태에서 그 행만 지웁니다.
 import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
+import { deleteArchivedMemo } from "../../src/lib/memo-ops";
 import { cleanup as cleanupRows, env, newClient, PREFIX } from "./helpers/supabase";
 
 const PERMISSION_DENIED = "42501";
@@ -94,6 +95,27 @@ test("③ 다른 user_id로 쓰기는 거부된다", async () => {
   const mine = await insertMemo("③ 주인 바꾸기");
   const move = await user.from("memos").update({ user_id: other }).eq("id", mine);
   expect(move.error?.code).toBe(PERMISSION_DENIED);
+});
+
+test("⑧ 보관하지 않은 메모는 영구 삭제가 거부되고, 보관한 메모는 지워진다", async () => {
+  // 서버 액션 deleteMemoPermanently는 이 함수를 부르기만 합니다(설계 J10).
+  const memoId = await insertMemo("⑧ 영구 삭제");
+  const count = async () => {
+    const { count, error } = await user.from("memos").select("id", { count: "exact", head: true }).eq("id", memoId);
+    expect(error).toBeNull();
+    return count;
+  };
+
+  expect(await deleteArchivedMemo(user, memoId)).toEqual({
+    ok: false,
+    error: "보관한 메모만 영구 삭제할 수 있습니다.",
+  });
+  expect(await count()).toBe(1);
+
+  const archived = await user.from("memos").update({ archived_at: new Date().toISOString() }).eq("id", memoId);
+  expect(archived.error).toBeNull();
+  expect(await deleteArchivedMemo(user, memoId)).toEqual({ ok: true });
+  expect(await count()).toBe(0);
 });
 
 test("⑨ 분류철을 바꾸면 분류 이력이 한 줄 생기고, 같은 분류철로 다시 저장하면 생기지 않는다", async () => {
