@@ -145,3 +145,25 @@ test("PC에서는 Enter로 저장하고 Shift+Enter는 줄바꿈이다", async (
   await expect.poll(() => countInDb(`${PREFIX} 엔터 ${id}
 둘째 줄`)).toBe(1);
 });
+
+test("PC에서 한글 마지막 글자를 조합하는 중에 Enter를 눌러도 저장된다", async ({ page, isMobile }) => {
+  // 2026-12-08 발견: 조합 중 Enter를 무시해서 한글 메모는 Enter로 거의 저장되지 않았음.
+  // 실제 한글 입력기를 쓸 수 없어, 입력기가 보내는 이벤트 순서를 그대로 흉내 냅니다.
+  test.skip(isMobile, "휴대폰에서는 Enter가 줄바꿈입니다");
+  const body = `${PREFIX} 한글 조합 ${randomUUID()} 안녕`;
+  await memoBox(page).fill(body.slice(0, -1)); // 마지막 글자 "녕" 직전까지
+  await memoBox(page).evaluate((box: HTMLTextAreaElement, last) => {
+    box.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true }));
+    box.value += last; // 입력기가 글자를 확정
+    box.dispatchEvent(new CompositionEvent("compositionend", { data: last, bubbles: true }));
+  }, body.slice(-1));
+  // 조합 중 Enter 한 번만으로 저장돼야 합니다(Windows Chrome은 Enter를 한 번만 보냄).
+  await expect(memoBox(page)).toHaveValue("");
+  await expect.poll(() => countInDb(body)).toBe(1);
+
+  // 브라우저에 따라 조합을 끝낸 Enter가 한 번 더 옵니다. 빈 입력창이므로 오류 없이 무시해야 합니다.
+  await memoBox(page).press("Enter");
+  await expect(page.locator("#memo-error")).toHaveCount(0);
+  expect(await countInDb(body)).toBe(1);
+});

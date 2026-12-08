@@ -36,6 +36,14 @@ export function CaptureForm({ space }: { space: Space }) {
     }
   }
 
+  const enterWhileComposing = useRef(false);
+
+  // Enter 저장. 빈 입력창에서는 오류를 띄우지 않고 무시합니다(버튼으로 저장할 때만 이유를 보여 줌).
+  function saveByKey() {
+    if (ref.current!.value.trim() === "") return;
+    void save();
+  }
+
   // 내용에 맞춰 커지되 화면의 40%까지만(design-system/pages/capture.md).
   function grow(box: HTMLTextAreaElement) {
     box.style.height = "";
@@ -60,13 +68,20 @@ export function CaptureForm({ space }: { space: Space }) {
         placeholder="메모를 적으세요"
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? "memo-error" : undefined}
-        // 카카오톡 PC처럼 Enter는 저장, Shift+Enter는 줄바꿈. 한글 조합 중의 Enter는 글자 확정이므로 건드리지 않습니다.
-        // 휴대폰(손가락 입력)에서는 Enter가 줄바꿈이고 저장 버튼으로 저장합니다.
+        // 카카오톡 PC처럼 Enter는 저장, Shift+Enter는 줄바꿈. 휴대폰(손가락 입력)에서는 Enter가 줄바꿈이고 버튼으로 저장합니다.
+        // 한글은 마지막 글자가 조합 중일 때 Enter를 누르게 되므로, 그때는 조합이 끝난(글자가 확정된) 뒤에 저장합니다.
+        // 브라우저에 따라 조합을 끝낸 Enter가 한 번 더 오는데, 그때는 입력창이 이미 비어 있으므로 조용히 무시합니다.
         onKeyDown={(event) => {
-          if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+          if (event.key !== "Enter" || event.shiftKey) return;
           if (!window.matchMedia("(pointer: fine)").matches) return;
           event.preventDefault();
-          void save();
+          if (event.nativeEvent.isComposing) enterWhileComposing.current = true;
+          else saveByKey();
+        }}
+        onCompositionEnd={() => {
+          if (!enterWhileComposing.current) return;
+          enterWhileComposing.current = false;
+          setTimeout(saveByKey, 0); // 확정된 글자가 입력창 값에 들어간 뒤
         }}
         onInput={(event) => {
           grow(event.currentTarget);

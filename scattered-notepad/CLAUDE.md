@@ -13,6 +13,6 @@
 
 ## 함정
 
-*   입력창의 Enter 처리에는 `event.nativeEvent.isComposing` 검사를 넣습니다. 한글 조합을 끝내는 Enter까지 저장되는 것을 막습니다.
+*   입력창의 Enter 처리에서 `event.nativeEvent.isComposing`인 Enter를 그냥 무시하면 한글 메모는 Enter로 거의 저장되지 않습니다(마지막 글자가 늘 조합 중). 조합이 끝난 뒤(`compositionend`) 처리합니다. e2e의 `keyboard.type`은 조합을 만들지 않으므로 이벤트를 직접 보내 시험합니다.
 *   e2e에서 오류 문구는 `getByRole("alert")`가 아니라 id로 찾습니다. Next.js 화면 이동 안내도 `role="alert"`입니다.
 *   psql로 한글 SQL을 실행할 때는 UTF-8 파일로 저장해 `-f`로 넘기고 `PGCLIENTENCODING=UTF8`을 줍니다. 명령줄 인자로 넘기면 CP949로 깨집니다.
