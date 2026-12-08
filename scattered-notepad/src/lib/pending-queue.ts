@@ -9,19 +9,21 @@ export type PendingMemo = { id: string; space: Space; body: string; createdAt: s
 
 const PREFIX = "pending:";
 
-// 대기 건수를 화면 여러 곳이 같은 값으로 보도록 모듈 하나에 둡니다(useSyncExternalStore용).
-let count = 0;
+// 대기 항목을 화면 여러 곳이 같은 값으로 보도록 모듈 하나에 둡니다(useSyncExternalStore용).
+// 저장을 누르면 서버 응답 전에 최근 메모 맨 위에 바로 보여 주는 데 씁니다.
+let items: PendingMemo[] = [];
 const listeners = new Set<() => void>();
-export const pendingCount = {
-  subscribe(listener: () => void) {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
-  get: () => count,
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 };
+export const pendingCount = { subscribe, get: () => items.length };
+export const pendingItems = { subscribe, get: () => items };
 
 async function refreshCount() {
-  count = (await list()).length;
+  items = await list();
   listeners.forEach((listener) => listener());
 }
 

@@ -14,7 +14,7 @@ export type MemoListItem = {
   folder: { name: string } | null;
 };
 
-// 보관하지 않은 최근 메모. 전송 대기 중인 메모는 아직 서버에 없으므로 나오지 않습니다.
+// 보관하지 않은 최근 메모. 전송 대기 중인 메모는 화면(recent-memo-list.tsx)이 위에 얹습니다.
 export async function recentMemos(client: Client, space: Space, limit = 10): Promise<MemoListItem[]> {
   const { data, error } = await client
     .from("memos")

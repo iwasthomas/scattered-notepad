@@ -80,15 +80,51 @@ test("⑤ 서버에 보내지 못하면 전송 대기로 남고, 복구 후 한 
   await page.getByRole("button", { name: "저장" }).click();
   await expect(memoBox(page)).toHaveValue(""); // 서버 응답을 기다리지 않고 비움
   await expect(page.getByText("전송 대기 1건")).toBeVisible();
+  // 서버에 닿기 전에도 최근 메모 맨 위에 "전송 대기"로 보입니다(카카오톡 나에게 보내기처럼).
+  await expect(page.getByRole("listitem").first()).toContainText(body);
+  await expect(page.getByRole("listitem").first()).toContainText("전송 대기");
   expect(await countInDb(body)).toBe(0);
 
   await page.unrouteAll();
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(page.getByText("전송 대기 0건")).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: body })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: body })).toHaveCount(1);
+  await expect(page.getByRole("listitem").filter({ hasText: body })).toContainText("미분류");
 
   // 다시 열어도(화면 열릴 때 flush) 두 번 저장되지 않음
   await page.reload();
   await expect(page.getByText("전송 대기 0건")).toBeVisible();
   expect(await countInDb(body)).toBe(1);
+});
+
+test("탭을 바꾸면 그 탭의 메모만 보이고, 고른 탭은 다시 열어도 유지된다", async ({ page }) => {
+  const id = randomUUID();
+  const tab = (name: string) => page.getByRole("button", { name, exact: true });
+  const company = `${PREFIX} 회사 탭 ${id}`;
+  const personal = `${PREFIX} 개인 탭 ${id}`;
+
+  await tab("회사").click();
+  await memoBox(page).fill(company);
+  await page.getByRole("button", { name: "저장" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: company })).toBeVisible();
+
+  await tab("개인").click();
+  await expect(tab("개인")).toHaveAttribute("aria-current", "true");
+  await expect(page.locator("section[aria-busy='false']")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: company })).toHaveCount(0);
+  await memoBox(page).fill(personal);
+  await page.getByRole("button", { name: "저장" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: personal })).toBeVisible();
+  await expect(page.getByText("전송 대기 0건")).toBeVisible();
+
+  await page.reload();
+  await expect(tab("개인")).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("listitem").filter({ hasText: personal })).toBeVisible();
+
+  await tab("회사").click();
+  await expect(page.locator("section[aria-busy='false']")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: company })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: personal })).toHaveCount(0);
+  expect(await countInDb(company)).toBe(1);
+  expect(await countInDb(personal)).toBe(1);
 });
