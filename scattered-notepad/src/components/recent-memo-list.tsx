@@ -20,10 +20,12 @@ export function RecentMemoList({ space, memos }: { space: Space; memos: MemoList
     .reverse()
     .map((item) => ({
       id: item.id,
+      space: item.space,
       body: item.body,
       created_at: item.createdAt,
       written_at: null,
       archived_at: null,
+      folder_id: null,
       folder: null,
     }));
 
@@ -40,7 +42,7 @@ export function RecentMemoList({ space, memos }: { space: Space; memos: MemoList
           <MemoItem key={memo.id} memo={memo} onOpen={() => setEditing(memo)} />
         ))}
       </ul>
-      {editing && <MemoEditDialog key={editing.id} memo={editing} space={space} onClose={() => setEditing(null)} />}
+      {editing && <MemoEditDialog key={editing.id} memo={editing} onClose={() => setEditing(null)} />}
     </>
   );
 }

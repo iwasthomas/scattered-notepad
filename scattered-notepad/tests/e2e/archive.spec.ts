@@ -58,7 +58,7 @@ test("최근 메모를 눌러 본문을 고치고 저장한다", async ({ page }
   const dialog = page.getByRole("dialog");
   const changed = `${memo.body} 고침`;
   await dialog.getByRole("textbox", { name: "메모 본문" }).fill(changed);
-  await dialog.getByRole("button", { name: "저장" }).click();
+  await dialog.getByRole("button", { name: "저장", exact: true }).click();
 
   await expect(dialog).toBeHidden();
   await expect(card(page, changed)).toBeVisible();
@@ -72,7 +72,7 @@ test("빈 본문은 저장하지 않고 이유를 보여 준다", async ({ page 
 
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: "메모 본문" }).fill("  ");
-  await dialog.getByRole("button", { name: "저장" }).click();
+  await dialog.getByRole("button", { name: "저장", exact: true }).click();
   await expect(page.locator("#edit-error")).toHaveText("본문이 비어 있어 저장할 수 없습니다.");
   expect((await row(memo.id))?.body).toBe(memo.body);
 });

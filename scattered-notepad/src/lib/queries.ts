@@ -7,18 +7,22 @@ type Client = SupabaseClient<Database>;
 
 export type MemoListItem = {
   id: string;
+  space: string;
   body: string;
   created_at: string;
   written_at: string | null;
   archived_at: string | null;
+  folder_id: string | null;
   folder: { name: string } | null;
 };
+
+const MEMO_COLUMNS = "id, space, body, created_at, written_at, archived_at, folder_id, folder:folders(name)";
 
 // 보관하지 않은 최근 메모. 전송 대기 중인 메모는 화면(recent-memo-list.tsx)이 위에 얹습니다.
 export async function recentMemos(client: Client, space: Space, limit = 10): Promise<MemoListItem[]> {
   const { data, error } = await client
     .from("memos")
-    .select("id, body, created_at, written_at, archived_at, folder:folders(name)")
+    .select(MEMO_COLUMNS)
     .eq("space", space)
     .is("archived_at", null)
     .order("created_at", { ascending: false })
@@ -32,13 +36,14 @@ export type MemoPage = { items: MemoListItem[]; next: MemoCursor | null };
 
 const PAGE = 50;
 
-// 보관한 메모, 최신순 50건씩. 다음 쪽은 (created_at, id) 기준으로 이어 읽습니다(설계 J6).
-export async function archivedMemos(client: Client, space: Space, cursor?: MemoCursor): Promise<MemoPage> {
-  let query = client
-    .from("memos")
-    .select("id, body, created_at, written_at, archived_at, folder:folders(name)")
-    .eq("space", space)
-    .not("archived_at", "is", null)
+// 메모 목록 한 쪽(최신순 50건). 다음 쪽은 (created_at, id) 기준으로 이어 읽습니다(설계 J6).
+type MemoQuery = ReturnType<ReturnType<Client["from"]>["select"]>;
+async function memoPage(
+  client: Client,
+  filter: (query: MemoQuery) => MemoQuery,
+  cursor?: MemoCursor,
+): Promise<MemoPage> {
+  let query = filter(client.from("memos").select(MEMO_COLUMNS) as unknown as MemoQuery)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(PAGE + 1);
@@ -48,7 +53,68 @@ export async function archivedMemos(client: Client, space: Space, cursor?: MemoC
   }
   const { data, error } = await query;
   if (error) throw new Error(error.message);
-  const items = data.slice(0, PAGE);
+  const rows = data as unknown as MemoListItem[];
+  const items = rows.slice(0, PAGE);
   const last = items.at(-1);
-  return { items, next: data.length > PAGE && last ? { created_at: last.created_at, id: last.id } : null };
+  return { items, next: rows.length > PAGE && last ? { created_at: last.created_at, id: last.id } : null };
+}
+
+// 보관한 메모.
+export function archivedMemos(client: Client, space: Space, cursor?: MemoCursor) {
+  return memoPage(client, (q) => q.eq("space", space).not("archived_at", "is", null), cursor);
+}
+
+// 분류철 안의 메모(보관한 메모 제외).
+export function folderMemos(client: Client, folderId: string, cursor?: MemoCursor) {
+  return memoPage(client, (q) => q.eq("folder_id", folderId).is("archived_at", null), cursor);
+}
+
+// 미분류 메모(보관한 메모 제외).
+export function unclassifiedMemos(client: Client, space: Space, cursor?: MemoCursor) {
+  return memoPage(client, (q) => q.eq("space", space).is("folder_id", null).is("archived_at", null), cursor);
+}
+
+export type FolderListItem = {
+  id: string;
+  name: string;
+  is_todo: boolean;
+  archived_at: string | null;
+  count: number; // 보관하지 않은 메모 수
+};
+
+// 현재 탭의 분류철. 할일 분류철을 먼저, 나머지는 이름순(design-system/pages/folder-picker.md).
+export async function listFolders(client: Client, space: Space): Promise<FolderListItem[]> {
+  const { data, error } = await client
+    .from("folders")
+    .select("id, name, is_todo, archived_at, memos(count)")
+    .eq("space", space)
+    .is("memos.archived_at", null)
+    .order("is_todo", { ascending: false })
+    .order("name");
+  if (error) throw new Error(error.message);
+  return data.map(({ memos, ...folder }) => ({ ...folder, count: memos[0]?.count ?? 0 }));
+}
+
+export async function getFolder(client: Client, id: string) {
+  const { data, error } = await client
+    .from("folders")
+    .select("id, space, name, is_todo, archived_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+// 미분류함 카드: 개수와 가장 오래된 미분류 메모의 저장 시각(방치 일수 계산용).
+export async function unclassifiedSummary(client: Client, space: Space) {
+  const { data, count, error } = await client
+    .from("memos")
+    .select("created_at", { count: "exact" })
+    .eq("space", space)
+    .is("folder_id", null)
+    .is("archived_at", null)
+    .order("created_at")
+    .limit(1);
+  if (error) throw new Error(error.message);
+  return { count: count ?? 0, oldest: data[0]?.created_at ?? null };
 }

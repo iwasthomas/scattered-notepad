@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MemoItem } from "@/components/memo-item";
 import { Button } from "@/components/ui/button";
-import { deleteMemoPermanently, moreArchivedMemos, setArchived } from "@/lib/actions/memos";
+import { deleteMemoPermanently, moreMemos, setArchived } from "@/lib/actions/memos";
 import type { MemoPage } from "@/lib/queries";
 import type { Space } from "@/lib/space";
 
@@ -39,10 +39,10 @@ export function ArchiveList({ space, first }: { space: Space; first: MemoPage })
     setBusy("more");
     setError(null);
     try {
-      const result = await moreArchivedMemos(space, next);
+      const result = await moreMemos({ kind: "archived", space }, next);
       if (!result.ok) return setError({ id: "more", text: FAILED });
-      setItems((list) => [...list, ...result.page.items.filter((m) => !list.some((x) => x.id === m.id))]);
-      setNext(result.page.next);
+      setItems((list) => [...list, ...result.data.items.filter((m) => !list.some((x) => x.id === m.id))]);
+      setNext(result.data.next);
     } catch {
       setError({ id: "more", text: FAILED });
     } finally {

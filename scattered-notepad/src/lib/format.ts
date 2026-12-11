@@ -27,3 +27,12 @@ export function formatDateTime(iso: string): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.year}-${pad(d.month)}-${pad(d.day)} ${d.hour}:${d.minute}`;
 }
+
+// 방치 일수: 저장한 날부터 오늘까지 한국 날짜로 며칠 지났는지. 오늘 저장했으면 0.
+export function daysSince(iso: string, now: Date = new Date()): number {
+  const day = (date: Date) => {
+    const d = kst(date);
+    return Date.UTC(d.year, d.month - 1, d.day);
+  };
+  return Math.round((day(now) - day(new Date(iso))) / 86_400_000);
+}

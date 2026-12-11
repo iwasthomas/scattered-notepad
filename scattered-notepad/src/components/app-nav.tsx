@@ -9,7 +9,7 @@ import { Archive, CircleCheck, Ellipsis, Folder, PencilLine, Search, Settings } 
 const ITEMS = [
   { href: "/", label: "입력", Icon: PencilLine, ready: true },
   { href: "/search", label: "검색", Icon: Search, ready: false },
-  { href: "/folders", label: "분류철", Icon: Folder, ready: false },
+  { href: "/folders", label: "분류철", Icon: Folder, ready: true },
   { href: "/done", label: "완료", Icon: CircleCheck, ready: false },
   { href: "/archive", label: "보관", Icon: Archive, ready: true, more: true },
   { href: "/settings", label: "설정", Icon: Settings, ready: false, more: true },

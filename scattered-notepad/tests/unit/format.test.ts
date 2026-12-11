@@ -1,6 +1,6 @@
 // 파일 24: 날짜를 한국 시간으로 표시.
 import { describe, expect, it } from "vitest";
-import { formatDateTime, formatDay } from "../../src/lib/format";
+import { daysSince, formatDateTime, formatDay } from "../../src/lib/format";
 
 const now = new Date("2026-12-08T03:00:00Z");
 
@@ -18,5 +18,11 @@ describe("format", () => {
   it("시각은 한국 시간 24시간제", () => {
     expect(formatDateTime("2026-12-08T12:42:39.670296+00:00")).toBe("2026-12-08 21:42");
     expect(formatDateTime("2026-12-07T15:05:00Z")).toBe("2026-12-08 00:05");
+  });
+
+  it("방치 일수는 한국 날짜 기준", () => {
+    expect(daysSince("2026-12-07T15:00:00Z", now)).toBe(0); // 12월 8일 00:00 KST
+    expect(daysSince("2026-12-07T14:59:59Z", now)).toBe(1); // 12월 7일 23:59 KST
+    expect(daysSince("2026-11-08T03:00:00Z", now)).toBe(30);
   });
 });

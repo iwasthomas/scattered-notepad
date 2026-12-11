@@ -57,3 +57,10 @@ export async function deleteArchivedMemo(client: Client, id: string): Promise<Re
   if (error) return { ok: false, error: error.message };
   return data.length === 1 ? { ok: true } : { ok: false, error: "보관한 메모만 영구 삭제할 수 있습니다." };
 }
+
+// 분류철 옮기기. folderId가 null이면 미분류. 분류 이력은 DB 트리거가 남기고,
+// 다른 탭의 분류철로는 외래 키가 거부합니다.
+export async function moveMemo(client: Client, id: string, folderId: string | null): Promise<Result> {
+  const { error } = await client.from("memos").update({ folder_id: folderId }).eq("id", id);
+  return error ? { ok: false, error: error.message } : { ok: true };
+}

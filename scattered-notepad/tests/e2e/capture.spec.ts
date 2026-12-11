@@ -1,5 +1,5 @@
 // 입력 화면. Verification Plan ⑤: 저장 실패(서버 요청 차단) 뒤 "전송 대기 N건"이 보이고,
-// 복구 후 한 번만 저장됩니다. ⑤-2(분류철을 옮긴 뒤 재전송)는 분류철 화면을 만들 때 추가합니다.
+// 복구 후 한 번만 저장됩니다. ⑤-2(분류철을 옮긴 뒤 재전송)는 folders.spec.ts에 있습니다.
 import { randomUUID } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import { login } from "./helpers/login";
@@ -32,7 +32,7 @@ async function countInDb(body: string) {
 test("저장하면 입력창이 비고 최근 메모에 나온다", async ({ page }) => {
   const body = `${PREFIX} 저장 ${randomUUID()}\n둘째 줄`;
   await memoBox(page).fill(body);
-  await page.getByRole("button", { name: "저장" }).click();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
 
   await expect(memoBox(page)).toHaveValue("");
   await expect(page.getByText("전송 대기 0건")).toBeVisible();
@@ -46,11 +46,11 @@ test("저장 직후 바로 다음 메모를 적어도 지워지지 않고, 두 �
   const bodies = [1, 2, 3].map((n) => `${PREFIX} 연속 ${n} ${id}`);
   for (const body of bodies) {
     await memoBox(page).fill(body);
-    await page.getByRole("button", { name: "저장" }).click();
+    await page.getByRole("button", { name: "저장", exact: true }).click();
   }
   const twice = `${PREFIX} 두 번 ${id}`;
   await memoBox(page).fill(twice);
-  await page.getByRole("button", { name: "저장" }).dblclick();
+  await page.getByRole("button", { name: "저장", exact: true }).dblclick();
 
   await expect(memoBox(page)).toHaveValue("");
   await expect(page.getByText("전송 대기 0건")).toBeVisible();
@@ -60,7 +60,7 @@ test("저장 직후 바로 다음 메모를 적어도 지워지지 않고, 두 �
 
 test("빈 메모는 저장하지 않고 이유를 보여 준다", async ({ page }) => {
   await memoBox(page).fill("   ");
-  await page.getByRole("button", { name: "저장" }).click();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
   // Next.js의 화면 이동 안내도 role="alert"이므로 오류 문구는 id로 찾습니다.
   await expect(page.locator("#memo-error")).toHaveText("메모를 적은 뒤 저장하세요.");
   await expect(memoBox(page)).toHaveAttribute("aria-invalid", "true");
@@ -77,7 +77,7 @@ test("⑤ 서버에 보내지 못하면 전송 대기로 남고, 복구 후 한 
 
   const body = `${PREFIX} 임시 저장 ${randomUUID()}`;
   await memoBox(page).fill(body);
-  await page.getByRole("button", { name: "저장" }).click();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
   await expect(memoBox(page)).toHaveValue(""); // 서버 응답을 기다리지 않고 비움
   await expect(page.getByText("전송 대기 1건")).toBeVisible();
   // 서버에 닿기 전에도 최근 메모 맨 위에 "전송 대기"로 보입니다(카카오톡 나에게 보내기처럼).
@@ -105,7 +105,7 @@ test("탭을 바꾸면 그 탭의 메모만 보이고, 고른 탭은 다시 열�
 
   await tab("회사").click();
   await memoBox(page).fill(company);
-  await page.getByRole("button", { name: "저장" }).click();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
   await expect(page.getByRole("listitem").filter({ hasText: company })).toBeVisible();
 
   await tab("개인").click();
@@ -113,7 +113,7 @@ test("탭을 바꾸면 그 탭의 메모만 보이고, 고른 탭은 다시 열�
   await expect(page.locator("section[aria-busy='false']")).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: company })).toHaveCount(0);
   await memoBox(page).fill(personal);
-  await page.getByRole("button", { name: "저장" }).click();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
   await expect(page.getByRole("listitem").filter({ hasText: personal })).toBeVisible();
   await expect(page.getByText("전송 대기 0건")).toBeVisible();
 

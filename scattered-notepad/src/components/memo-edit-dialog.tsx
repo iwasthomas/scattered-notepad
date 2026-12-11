@@ -1,22 +1,37 @@
 "use client";
 
-import { Archive, X } from "lucide-react";
+import { Archive, ChevronDown, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { FolderPicker } from "@/components/folder-picker";
 import { Button } from "@/components/ui/button";
 import { setArchived, updateMemoBody } from "@/lib/actions/memos";
 import { formatDay } from "@/lib/format";
 import type { MemoListItem } from "@/lib/queries";
-import { SPACE_LABEL, type Space } from "@/lib/space";
+import { SPACE_LABEL, toSpace } from "@/lib/space";
 
 const OFFLINE = "연결되지 않아 저장하지 못했습니다. 연결되면 다시 저장하세요.";
 
-// 메모 수정 카드(design-system/pages/edit.md). 본문 수정과 보관. 분류철 칩은 분류철 화면을 만들 때 붙입니다.
+// 메모 수정 카드(design-system/pages/edit.md). 본문 수정, 분류철 옮기기, 보관.
+// onLeave: 보관하거나 다른 분류철로 옮겨 지금 목록에서 빠질 때(분류철 안 목록). 원래 분류철로 되돌리면 false로 부릅니다.
+// onSaved: 본문을 저장했을 때.
 // 수정은 전송 대기 목록에 넣지 않고 온라인일 때만 합니다.
-export function MemoEditDialog({ memo, space, onClose }: { memo: MemoListItem; space: Space; onClose: () => void }) {
+export function MemoEditDialog({
+  memo,
+  onClose,
+  onLeave,
+  onSaved,
+}: {
+  memo: MemoListItem;
+  onClose: () => void;
+  onLeave?: (left: boolean) => void;
+  onSaved?: (body: string) => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [body, setBody] = useState(memo.body);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<"" | "save" | "archive">("");
+  const [folder, setFolder] = useState({ id: memo.folder_id, name: memo.folder?.name ?? "미분류" });
+  const [picking, setPicking] = useState(false);
 
   useEffect(() => {
     const dialog = ref.current!;
@@ -37,7 +52,11 @@ export function MemoEditDialog({ memo, space, onClose }: { memo: MemoListItem; s
     setBusy(kind);
     try {
       const result = await call();
-      if (result.ok) return ref.current!.close();
+      if (result.ok) {
+        if (kind === "archive") onLeave?.(true);
+        if (kind === "save") onSaved?.(body);
+        return ref.current!.close();
+      }
       setError(result.error ?? OFFLINE);
     } catch {
       setError(OFFLINE);
@@ -56,14 +75,15 @@ export function MemoEditDialog({ memo, space, onClose }: { memo: MemoListItem; s
     <dialog
       ref={ref}
       aria-labelledby="edit-meta"
-      onClose={onClose}
+      // 안에 띄운 분류철 선택창이 닫힐 때의 close가 여기까지 올라오므로, 이 카드가 닫힐 때만 처리합니다.
+      onClose={(event) => event.target === ref.current && onClose()}
       onClick={(event) => event.target === ref.current && ref.current.close()}
       className="mx-2 mt-auto mb-2 max-h-[85dvh] w-[calc(100%-1rem)] max-w-none rounded-[var(--radius-dialog)] bg-surface-raised p-4 text-foreground shadow-[var(--shadow-dialog)] backdrop:bg-black/40 md:m-auto md:w-full md:max-w-xl"
     >
       <div className="flex max-h-[calc(85dvh-2rem)] flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <p id="edit-meta" className="text-sm text-muted-foreground">
-            {SPACE_LABEL[space]} · {formatDay(memo.written_at ?? memo.created_at)} 작성
+            {SPACE_LABEL[toSpace(memo.space)]} · {formatDay(memo.written_at ?? memo.created_at)} 작성
           </p>
           <button
             type="button"
@@ -91,6 +111,15 @@ export function MemoEditDialog({ memo, space, onClose }: { memo: MemoListItem; s
         <div className="flex gap-2">
           <button
             type="button"
+            aria-label={`분류철: ${folder.name}`}
+            onClick={() => setPicking(true)}
+            className="relative inline-flex h-8 max-w-[60%] cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-3 text-sm before:absolute before:-inset-y-1.5 before:inset-x-0"
+          >
+            <span className="truncate">{folder.name}</span>
+            <ChevronDown aria-hidden="true" size={16} strokeWidth={1.75} className="shrink-0" />
+          </button>
+          <button
+            type="button"
             onClick={() => void act("archive", () => setArchived(memo.id, true))}
             className="relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-3 text-sm before:absolute before:-inset-y-1.5 before:inset-x-0"
           >
@@ -109,6 +138,16 @@ export function MemoEditDialog({ memo, space, onClose }: { memo: MemoListItem; s
           </Button>
         </div>
       </div>
+      {picking && (
+        <FolderPicker
+          memo={{ id: memo.id, space: memo.space, folder_id: folder.id }}
+          onClose={() => setPicking(false)}
+          onMoved={(moved) => {
+            setFolder({ id: moved?.id ?? null, name: moved?.name ?? "미분류" });
+            onLeave?.((moved?.id ?? null) !== memo.folder_id);
+          }}
+        />
+      )}
     </dialog>
   );
 }
