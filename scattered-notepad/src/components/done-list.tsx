@@ -81,7 +81,7 @@ export function DoneList({ state, space, first }: { state: DoneState; space: Spa
               }
             >
               {message?.id === memo.id && (
-                <p id={reasonId} className="px-3 pb-3 text-sm text-muted-foreground">
+                <p id={reasonId} className="pr-3 pb-3 pl-12 text-sm text-muted-foreground">
                   {message.text}
                 </p>
               )}

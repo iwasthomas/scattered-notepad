@@ -116,7 +116,7 @@ export function MemoList({
               }
             >
               {checkError?.id === memo.id && (
-                <p id={errorId} className="px-3 pb-3 text-sm text-danger">
+                <p id={errorId} className="pr-3 pb-3 pl-12 text-sm text-danger">
                   {checkError.text}
                 </p>
               )}
