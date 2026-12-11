@@ -1,6 +1,7 @@
 // 읽기 함수. memo-ops.ts와 같이 클라이언트를 인자로 받습니다.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
+import { SEARCH_LIMIT } from "./search";
 import type { Space } from "./space";
 
 type Client = SupabaseClient<Database>;
@@ -72,6 +73,22 @@ export function folderMemos(client: Client, folderId: string, cursor?: MemoCurso
 // 미분류 메모(보관한 메모 제외).
 export function unclassifiedMemos(client: Client, space: Space, cursor?: MemoCursor) {
   return memoPage(client, (q) => q.eq("space", space).is("folder_id", null).is("archived_at", null), cursor);
+}
+
+// 검색. 정규화와 이스케이프는 DB 함수 search_memos가 맡습니다(설계 "검색"). space가 null이면 두 탭 모두.
+// 최대 SEARCH_LIMIT건이고, limited가 true면 결과가 잘렸을 수 있습니다.
+export async function searchMemos(
+  client: Client,
+  query: string,
+  space: Space | null,
+  includeArchived: boolean,
+): Promise<{ items: MemoListItem[]; limited: boolean }> {
+  const { data, error } = await client
+    .rpc("search_memos", { p_query: query, p_space: space ?? undefined, p_include_archived: includeArchived })
+    .select(MEMO_COLUMNS);
+  if (error) throw new Error(error.message);
+  const items = data as unknown as MemoListItem[];
+  return { items, limited: items.length >= SEARCH_LIMIT };
 }
 
 export type FolderListItem = {

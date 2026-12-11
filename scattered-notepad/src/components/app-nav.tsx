@@ -8,7 +8,7 @@ import { Archive, CircleCheck, Ellipsis, Folder, PencilLine, Search, Settings } 
 // ready가 false인 화면은 아직 만들지 않아 누를 수 없게 둡니다. 화면을 만들면 true로 바꿉니다.
 const ITEMS = [
   { href: "/", label: "입력", Icon: PencilLine, ready: true },
-  { href: "/search", label: "검색", Icon: Search, ready: false },
+  { href: "/search", label: "검색", Icon: Search, ready: true },
   { href: "/folders", label: "분류철", Icon: Folder, ready: true },
   { href: "/done", label: "완료", Icon: CircleCheck, ready: false },
   { href: "/archive", label: "보관", Icon: Archive, ready: true, more: true },
