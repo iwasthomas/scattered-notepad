@@ -1,6 +1,7 @@
 // 읽기 함수. memo-ops.ts와 같이 클라이언트를 인자로 받습니다.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
+import type { DoneState } from "./period";
 import { SEARCH_LIMIT } from "./search";
 import type { Space } from "./space";
 
@@ -13,11 +14,13 @@ export type MemoListItem = {
   created_at: string;
   written_at: string | null;
   archived_at: string | null;
+  completed_at: string | null;
   folder_id: string | null;
   folder: { name: string } | null;
 };
 
-const MEMO_COLUMNS = "id, space, body, created_at, written_at, archived_at, folder_id, folder:folders(name)";
+const MEMO_FIELDS = "id, space, body, created_at, written_at, archived_at, completed_at, folder_id";
+const MEMO_COLUMNS = `${MEMO_FIELDS}, folder:folders(name)`;
 
 // 보관하지 않은 최근 메모. 전송 대기 중인 메모는 화면(recent-memo-list.tsx)이 위에 얹습니다.
 export async function recentMemos(client: Client, space: Space, limit = 10): Promise<MemoListItem[]> {
@@ -89,6 +92,40 @@ export async function searchMemos(
   if (error) throw new Error(error.message);
   const items = data as unknown as MemoListItem[];
   return { items, limited: items.length >= SEARCH_LIMIT };
+}
+
+// 완료 목록의 항목. 취소할 수 있는지(할일 분류철 안인지) 알려고 분류철의 is_todo를 함께 읽습니다.
+export type DoneItem = Omit<MemoListItem, "completed_at" | "folder"> & {
+  completed_at: string;
+  folder: { name: string; is_todo: boolean } | null;
+};
+export type DoneCursor = { completed_at: string; id: string };
+export type DonePage = { items: DoneItem[]; next: DoneCursor | null };
+
+// 완료 목록 한 쪽. 기간 계산(KST, 월요일 시작)은 DB 함수 completed_memos가 맡고,
+// 50건씩 (completed_at, id) 기준으로 이어 읽습니다(설계 J6). 보관한 메모도 들어갑니다.
+export async function completedMemos(
+  client: Client,
+  { period, anchor }: DoneState,
+  space: Space,
+  cursor?: DoneCursor,
+): Promise<DonePage> {
+  let query = client
+    .rpc("completed_memos", { p_period: period, p_anchor: anchor, p_space: space })
+    .select(`${MEMO_FIELDS}, folder:folders(name, is_todo)`);
+  if (cursor) {
+    const at = `"${cursor.completed_at}"`;
+    query = query.or(`completed_at.lt.${at},and(completed_at.eq.${at},id.lt.${cursor.id})`);
+  }
+  const { data, error } = await query
+    .order("completed_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(PAGE + 1);
+  if (error) throw new Error(error.message);
+  const rows = data as unknown as DoneItem[];
+  const items = rows.slice(0, PAGE);
+  const last = items.at(-1);
+  return { items, next: rows.length > PAGE && last ? { completed_at: last.completed_at, id: last.id } : null };
 }
 
 export type FolderListItem = {

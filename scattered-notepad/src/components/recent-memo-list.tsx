@@ -25,6 +25,7 @@ export function RecentMemoList({ space, memos }: { space: Space; memos: MemoList
       created_at: item.createdAt,
       written_at: null,
       archived_at: null,
+      completed_at: null,
       folder_id: null,
       folder: null,
     }));

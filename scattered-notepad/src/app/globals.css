@@ -29,6 +29,7 @@
 
   --radius-card: 14px;
   --radius-dialog: 22px;
+  --radius-check: 4px; /* 완료 체크 상자(design-system/pages/done.md) */
   --shadow-dialog: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 

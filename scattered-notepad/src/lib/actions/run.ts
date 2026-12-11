@@ -13,6 +13,7 @@ export async function run(op: (client: Client) => Promise<Result>): Promise<Resu
       revalidatePath("/");
       revalidatePath("/archive");
       revalidatePath("/search");
+      revalidatePath("/done");
       revalidatePath("/folders", "layout");
     }
     return result;

@@ -6,13 +6,18 @@ import {
   deleteArchivedMemo,
   moveMemo as moveMemoOp,
   setArchived as setArchivedOp,
+  setCompleted as setCompletedOp,
   updateMemoBody as updateMemoBodyOp,
 } from "@/lib/memo-ops";
+import type { DoneState } from "@/lib/period";
 import {
   archivedMemos,
+  completedMemos,
   folderMemos,
   listFolders,
   unclassifiedMemos,
+  type DoneCursor,
+  type DonePage,
   type FolderListItem,
   type MemoCursor,
   type MemoPage,
@@ -36,6 +41,11 @@ export async function setArchived(id: string, archived: boolean): Promise<Result
 
 export async function deleteMemoPermanently(id: string): Promise<Result> {
   return run((client) => deleteArchivedMemo(client, id));
+}
+
+// 완료 체크(done=true)와 취소(false). 할일 분류철 안의 메모만 됩니다.
+export async function setCompleted(id: string, done: boolean): Promise<Result> {
+  return run((client) => setCompletedOp(client, id, done));
 }
 
 export async function moveMemo(id: string, folderId: string | null): Promise<Result> {
@@ -69,4 +79,9 @@ export async function moreMemos(source: MemoSource, cursor: MemoCursor): Promise
 // 분류철 선택창이 열릴 때 그 탭의 보관하지 않은 분류철을 읽습니다.
 export async function pickerFolders(space: string): Promise<Loaded<FolderListItem[]>> {
   return load(async (client) => (await listFolders(client, toSpace(space))).filter((f) => !f.archived_at));
+}
+
+// 완료 목록의 "더 보기".
+export async function moreDone(state: DoneState, space: string, cursor: DoneCursor): Promise<Loaded<DonePage>> {
+  return load((client) => completedMemos(client, state, toSpace(space), cursor));
 }

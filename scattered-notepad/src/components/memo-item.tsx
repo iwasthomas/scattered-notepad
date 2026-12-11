@@ -8,16 +8,22 @@ import { SPACE_LABEL, toSpace } from "@/lib/space";
 // onOpen이 있으면 카드를 눌러 메모 수정 카드를 엽니다. children은 카드 아래에 붙는 버튼 줄(보관함).
 // search: 검색 결과(design-system/pages/search.md). 메타는 탭 · 분류철 · 날짜이고,
 // 보관한 메모는 "보관" 배지를 붙이고 본문을 보조색으로 둡니다.
+// check: 본문 왼쪽의 완료 체크 상자(할일 분류철, 완료 목록). 체크 상자를 눌러도 카드는 열리지 않습니다.
+// meta: 아래 메타 줄을 바꿉니다(완료 목록의 "12/5 완료 · 분류철").
 export function MemoItem({
   memo,
   waiting = false,
   search = false,
+  check,
+  meta,
   onOpen,
   children,
 }: {
-  memo: MemoListItem;
+  memo: Omit<MemoListItem, "completed_at">;
   waiting?: boolean;
   search?: boolean;
+  check?: ReactNode;
+  meta?: ReactNode;
   onOpen?: () => void;
   children?: ReactNode;
 }) {
@@ -29,7 +35,9 @@ export function MemoItem({
       <p className={`leading-[1.7] whitespace-pre-wrap [overflow-wrap:anywhere] ${muted ? "text-muted-foreground" : ""}`}>
         {memo.body}
       </p>
-      {search ? (
+      {meta ? (
+        <p className="mt-2 text-sm text-muted-foreground">{meta}</p>
+      ) : search ? (
         <p className="mt-2 flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
           {SPACE_LABEL[toSpace(memo.space)]} · {folder} · {day}
           {memo.archived_at && (
@@ -44,14 +52,26 @@ export function MemoItem({
       )}
     </>
   );
+  const body = onOpen ? (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`block w-full min-w-0 flex-1 cursor-pointer rounded-[var(--radius-card)] p-3 text-left ${check ? "pl-0" : ""}`}
+    >
+      {content}
+    </button>
+  ) : (
+    <div className={`min-w-0 flex-1 p-3 ${check ? "pl-0" : ""}`}>{content}</div>
+  );
   return (
     <li className="rounded-[var(--radius-card)] border border-border bg-surface">
-      {onOpen ? (
-        <button type="button" onClick={onOpen} className="block w-full cursor-pointer rounded-[var(--radius-card)] p-3 text-left">
-          {content}
-        </button>
+      {check ? (
+        <div className="flex items-start">
+          <div className="py-0.5 pl-1">{check}</div>
+          {body}
+        </div>
       ) : (
-        <div className="p-3">{content}</div>
+        body
       )}
       {children}
     </li>

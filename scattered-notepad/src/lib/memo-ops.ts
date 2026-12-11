@@ -64,3 +64,20 @@ export async function moveMemo(client: Client, id: string, folderId: string | nu
   const { error } = await client.from("memos").update({ folder_id: folderId }).eq("id", id);
   return error ? { ok: false, error: error.message } : { ok: true };
 }
+
+// 완료 체크와 취소는 할일 분류철 안의 메모만 합니다(설계 "완료 목록"). 할일 밖으로 옮긴 완료 메모는 취소하지 못합니다.
+export const TODO_ONLY_CHECK = "할일 분류철에서만 체크할 수 있어요";
+export const TODO_ONLY_UNDO = "할일 분류철에서만 취소할 수 있어요";
+
+// 완료 시각은 서버 시계로 찍고, 취소하면 비웁니다. 시각을 고치는 화면은 없습니다.
+export async function setCompleted(client: Client, id: string, done: boolean): Promise<Result> {
+  const { data, error } = await client.from("memos").select("folder:folders(is_todo)").eq("id", id).maybeSingle();
+  if (error) return { ok: false, error: error.message };
+  if (!data) return { ok: false, error: "없는 메모입니다." };
+  if (!data.folder?.is_todo) return { ok: false, error: done ? TODO_ONLY_CHECK : TODO_ONLY_UNDO };
+  const update = await client
+    .from("memos")
+    .update({ completed_at: done ? new Date().toISOString() : null })
+    .eq("id", id);
+  return update.error ? { ok: false, error: update.error.message } : { ok: true };
+}

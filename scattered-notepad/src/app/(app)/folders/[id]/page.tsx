@@ -31,7 +31,12 @@ async function FolderContent({ id }: { id: string }) {
   return (
     <>
       <FolderHeader folder={folder} />
-      <MemoList first={page} source={{ kind: "folder", folderId: id }} empty="이 분류철에는 메모가 없습니다." />
+      <MemoList
+        first={page}
+        source={{ kind: "folder", folderId: id }}
+        todo={folder.is_todo}
+        empty="이 분류철에는 메모가 없습니다."
+      />
     </>
   );
 }

@@ -36,3 +36,9 @@ export function daysSince(iso: string, now: Date = new Date()): number {
   };
   return Math.round((day(now) - day(new Date(iso))) / 86_400_000);
 }
+
+// 완료 목록의 날짜: "12/5"(한국 시간).
+export function formatMonthDay(iso: string): string {
+  const d = kst(new Date(iso));
+  return `${d.month}/${d.day}`;
+}
