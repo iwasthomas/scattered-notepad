@@ -134,3 +134,17 @@ test("결과를 눌러 본문을 고치면 검색 결과에도 바로 반영된�
   await expect(dialog).toBeHidden();
   await expect(card(page, `${body} 고침`)).toBeVisible();
 });
+
+test("④ 띄어쓰기·조사·NFD 입력을 모두 찾고, 두 글자 검색도 된다", async ({ page }) => {
+  const mark = newMark();
+  const josa = await seed(`${mark} 리포트클립로 만들기`);
+  const spaced = await seed(`${mark} 리포트 클립 설정`);
+  const nfd = await seed(`${mark} 리포트클립 메모`.normalize("NFD"));
+
+  await search(page, `${mark}리포트클립`);
+  await expect(page.locator("#search-count")).toHaveText("3건");
+  for (const body of [josa, spaced, nfd]) await expect(card(page, body)).toBeVisible();
+
+  await search(page, "클립");
+  await expect(card(page, josa)).toBeVisible();
+});
