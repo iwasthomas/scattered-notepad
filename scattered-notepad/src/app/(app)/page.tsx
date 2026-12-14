@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { CaptureScreen } from "@/components/capture-screen";
 import { RecentMemoList } from "@/components/recent-memo-list";
 import { PageTitle } from "@/components/ui/page-title";
-import { recentMemos } from "@/lib/queries";
+import { listFolders, recentMemos } from "@/lib/queries";
 import { SPACE_COOKIE, toSpace, type Space } from "@/lib/space";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,13 +14,23 @@ export default async function CapturePage() {
   return (
     <>
       <PageTitle>메모</PageTitle>
-      <CaptureScreen space={space}>
+      <CaptureScreen space={space} folders={captureFolders(space)}>
         <Suspense fallback={<p className="text-sm text-muted-foreground">불러오는 중…</p>}>
           <RecentMemos space={space} />
         </Suspense>
       </CaptureScreen>
     </>
   );
+}
+
+// 칩 줄의 분류철. 최근 메모와 나란히 읽고 기다리지 않고 넘깁니다. 읽지 못하면 null.
+async function captureFolders(space: Space) {
+  try {
+    const rows = await listFolders(await createClient(), space);
+    return rows.filter((row) => !row.archived_at).map(({ id, name }) => ({ id, name }));
+  } catch {
+    return null;
+  }
 }
 
 async function RecentMemos({ space }: { space: Space }) {

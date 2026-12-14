@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { pickerFolders } from "@/lib/actions/memos";
+import { Suspense, use, useEffect, useSyncExternalStore } from "react";
 import type { Space } from "@/lib/space";
 
 // 입력 화면에서 고른 분류철. 저장한 뒤에도 유지하고 탭마다 따로, 이 기기에만 기억합니다(design-system/pages/capture.md).
 export type CaptureFolder = { id: string; name: string } | null;
+// 서버가 읽는 중인 그 탭의 분류철. 읽지 못하면 null.
+export type CaptureFolders = Promise<{ id: string; name: string }[] | null>;
 
 const listeners = new Set<() => void>();
 const key = (space: Space) => `capture-folder:${space}`;
@@ -32,24 +33,36 @@ export function useCaptureFolder(space: Space): CaptureFolder {
   return stored ? (JSON.parse(stored) as CaptureFolder) : null;
 }
 
-// 미분류와 그 탭의 분류철을 한 줄에 늘어놓습니다(넘치면 다음 줄). 한 번 누르면 바뀝니다.
-export function CaptureFolderChips({ space, folder }: { space: Space; folder: CaptureFolder }) {
-  const [folders, setFolders] = useState<{ id: string; name: string }[] | null>(null);
+type ChipsProps = { space: Space; folder: CaptureFolder };
 
-  // 다른 화면에서 분류철을 보관·삭제했으면 미분류로 돌리고, 이름을 바꿨으면 따라갑니다. 읽지 못하면 고른 것만 보여 줍니다.
+// 목록이 올 때까지는 고른 분류철만 보여 줍니다.
+export function CaptureFolderChips({ folders, ...props }: ChipsProps & { folders: CaptureFolders | null }) {
+  const waiting = <Chips {...props} folders={null} />;
+  if (!folders) return waiting;
+  return (
+    <Suspense fallback={waiting}>
+      <LoadedChips {...props} folders={folders} />
+    </Suspense>
+  );
+}
+
+function LoadedChips({ space, folder, folders }: ChipsProps & { folders: CaptureFolders }) {
+  const loaded = use(folders);
+
+  // 다른 화면에서 분류철을 보관·삭제했으면 미분류로 돌리고, 이름을 바꿨으면 따라갑니다.
   useEffect(() => {
-    pickerFolders(space)
-      .then((result) => {
-        if (!result.ok) return;
-        setFolders(result.data);
-        const saved = localStorage.getItem(key(space));
-        if (!saved) return;
-        const { id } = JSON.parse(saved) as { id: string };
-        remember(space, result.data.find((row) => row.id === id) ?? null);
-      })
-      .catch(() => {});
-  }, [space]);
+    if (!loaded) return;
+    const saved = localStorage.getItem(key(space));
+    if (!saved) return;
+    const { id } = JSON.parse(saved) as { id: string };
+    remember(space, loaded.find((row) => row.id === id) ?? null);
+  }, [space, loaded]);
 
+  return <Chips space={space} folder={folder} folders={loaded} />;
+}
+
+// 미분류와 그 탭의 분류철을 한 줄에 늘어놓습니다(넘치면 다음 줄). 한 번 누르면 바뀝니다.
+function Chips({ space, folder, folders }: ChipsProps & { folders: { id: string; name: string }[] | null }) {
   const rows = [{ id: null, name: "미분류" }, ...(folders ?? (folder ? [folder] : []))];
 
   return (

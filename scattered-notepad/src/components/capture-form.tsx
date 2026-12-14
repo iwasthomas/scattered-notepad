@@ -1,14 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CaptureFolderChips, useCaptureFolder } from "@/components/capture-folder";
+import { CaptureFolderChips, useCaptureFolder, type CaptureFolders } from "@/components/capture-folder";
 import { PendingCount, flushPending } from "@/components/pending-sync";
 import { Button } from "@/components/ui/button";
 import { enqueue } from "@/lib/pending-queue";
 import type { Space } from "@/lib/space";
 
 // 저장하면 전송 대기 목록에 먼저 쓰고, 쓰기에 성공하면 서버 응답을 기다리지 않고 입력창을 비웁니다.
-export function CaptureForm({ space }: { space: Space }) {
+export function CaptureForm({ space, folders }: { space: Space; folders: CaptureFolders | null }) {
   const [error, setError] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
   const saving = useRef(false);
@@ -60,7 +60,7 @@ export function CaptureForm({ space }: { space: Space }) {
         void save();
       }}
     >
-      <CaptureFolderChips space={space} folder={folder} />
+      <CaptureFolderChips space={space} folder={folder} folders={folders} />
       <label htmlFor="memo" className="sr-only">
         메모
       </label>
