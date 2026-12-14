@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>툭 입력 화면 시안 3종</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Gothic+A1:wght@400;500;700;900&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #777c85; padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+  .phone { width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; flex: none; }
+  .grow { flex: 1; min-height: 0; }
+  nav { display: grid; grid-template-columns: repeat(5, 1fr); height: 62px; flex: none; }
+  nav span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; }
+  nav svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 가. 보내기 */
+  #a { background: #dfe7e4; color: #10201c; font-family: "IBM Plex Sans KR", sans-serif; }
+  #a header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: #fff; border-bottom: 1px solid #c9d5d1; }
+  #a h1 { font-size: 22px; font-weight: 700; }
+  #a .space { display: flex; border: 1.5px solid #0b6e58; border-radius: 8px; overflow: hidden; }
+  #a .space b, #a .space i { font-style: normal; font-size: 14px; padding: 7px 16px; font-weight: 500; }
+  #a .space b { background: #0b6e58; color: #fff; }
+  #a .stream { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 12px 14px; overflow: hidden; }
+  #a .day { align-self: center; font-size: 12px; color: #52665f; }
+  #a .msg { align-self: flex-end; max-width: 80%; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  #a .msg p { background: #fff; border-radius: 16px 16px 4px 16px; padding: 10px 14px; font-size: 15px; line-height: 1.55; }
+  #a .msg small { font-size: 12px; color: #52665f; }
+  #a .msg small em { font-style: normal; font-weight: 700; color: #0b6e58; margin-right: 6px; }
+  #a .composer { background: #fff; padding: 10px 12px 12px; border-top: 1px solid #c9d5d1; }
+  #a .to { display: flex; gap: 6px; margin-bottom: 10px; overflow: hidden; }
+  #a .to span { flex: none; font-size: 13px; padding: 6px 12px; border-radius: 6px; background: #eef2f0; }
+  #a .to span.on { background: #10201c; color: #fff; font-weight: 500; }
+  #a .row { display: flex; gap: 8px; align-items: flex-end; }
+  #a .box { flex: 1; border: 1.5px solid #6f837d; border-radius: 12px; padding: 11px 13px; font-size: 16px; color: #66776f; min-height: 48px; }
+  #a .send { width: 64px; height: 48px; border-radius: 12px; background: #0b6e58; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  #a nav { background: #fff; border-top: 1px solid #e3e9e7; color: #52665f; }
+  #a nav .on { color: #0b6e58; font-weight: 700; }
+
+  /* 나. 툭 던지기 */
+  #b { background: #2b3fe0; color: #fff; font-family: "Gothic A1", sans-serif; }
+  #b header { display: flex; align-items: baseline; gap: 18px; padding: 20px 20px 14px; }
+  #b h1 { font-size: 40px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
+  #b h1.off { opacity: .45; }
+  #b .logo { margin-left: auto; font-size: 15px; font-weight: 700; }
+  #b .paper { margin: 0 12px; background: #fff; color: #10122b; border-radius: 6px; padding: 18px; height: 190px; font-size: 20px; line-height: 1.6; font-weight: 500; }
+  #b .paper i { display: inline-block; width: 2px; height: 22px; background: #2b3fe0; vertical-align: -4px; margin-left: 2px; }
+  #b h2 { font-size: 14px; font-weight: 700; padding: 16px 20px 8px; }
+  #b .throw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px; }
+  #b .throw span { height: 56px; border-radius: 6px; border: 2px solid #fff; display: flex; align-items: center; padding: 0 16px; font-size: 17px; font-weight: 700; }
+  #b .throw span.main { grid-column: 1 / -1; background: #ffe14d; border-color: #ffe14d; color: #10122b; justify-content: center; font-weight: 900; font-size: 19px; }
+  #b .recent { margin-top: 16px; background: #f1f2fc; color: #10122b; padding: 6px 20px; overflow: hidden; }
+  #b .recent div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #d3d6f3; font-size: 15px; }
+  #b .recent div span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #b .recent small { flex: none; font-size: 12px; font-weight: 700; color: #2b3fe0; }
+  #b nav { background: #fff; color: #5b5f80; border-top: 1px solid #d3d6f3; }
+  #b nav .on { color: #2b3fe0; font-weight: 900; }
+
+  /* 다. 책상 */
+  #c { background: #b9855a; color: #2b1d12; font-family: "Gowun Dodum", sans-serif; }
+  #c header { display: flex; gap: 6px; padding: 16px 16px 0; align-items: flex-end; border-bottom: 6px solid #7d5433; }
+  #c header span { padding: 10px 26px 9px; border-radius: 10px 10px 0 0; background: #d9b48f; font-size: 17px; }
+  #c header span.on { background: #7d5433; color: #fff; padding-bottom: 12px; }
+  #c .pads { display: flex; gap: 6px; padding: 18px 16px 0; }
+  #c .pads span { flex: 1; text-align: center; font-size: 13px; padding: 9px 2px; border-radius: 3px; box-shadow: 0 2px 0 #6b452a; }
+  #c .pads span.on { box-shadow: 0 0 0 2.5px #2b1d12; }
+  .y { background: #ffe66b; } .p { background: #ffbac8; } .bl { background: #b4deff; } .g { background: #cdef98; } .w { background: #fbf8f1; }
+  #c .note { margin: 14px 16px 0; height: 222px; padding: 20px; position: relative; box-shadow: 0 14px 18px -10px rgba(60,30,10,.65); font-size: 19px; line-height: 1.65; }
+  #c .note::before { content: ""; position: absolute; top: -8px; left: 50%; width: 92px; height: 20px; margin-left: -46px; background: rgba(255,255,255,.55); transform: rotate(-2deg); }
+  #c .note button { position: absolute; right: 14px; bottom: 14px; border: 0; background: #2b1d12; color: #fff; font: inherit; font-size: 17px; border-radius: 8px; padding: 11px 24px; }
+  #c .board { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 24px 16px; overflow: hidden; align-content: start; }
+  #c .board div { height: 118px; padding: 12px; font-size: 14px; line-height: 1.55; box-shadow: 0 8px 10px -6px rgba(60,30,10,.6); position: relative; }
+  #c .board small { position: absolute; left: 12px; bottom: 9px; font-size: 11px; color: #5c4632; }
+  #c .board div:nth-child(odd) { transform: rotate(-1.6deg); }
+  #c .board div:nth-child(even) { transform: rotate(1.4deg); }
+  #c nav { background: #7d5433; color: #f3ddc6; }
+  #c nav .on { color: #ffe66b; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1L20 7l-3-3L5 16z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+</svg>
+
+<section class="phone" id="a">
+  <header><h1>툭</h1><div class="space"><b>회사</b><i>개인</i></div></header>
+  <div class="stream grow">
+    <span class="day">12월 13일 일요일</span>
+    <div class="msg"><p>빌드 서버 포트 3000 겹치면 e2e 전에 끄기</p><small><em>개발환경</em>오후 5:02</small></div>
+    <span class="day">12월 14일 월요일</span>
+    <div class="msg"><p>리포트클립 개발 방법 정리해 둔 문서 위치 확인<br>공유 드라이브 &gt; 개발 &gt; 리포트</p><small><em>참조사항</em>오전 9:14</small></div>
+    <div class="msg"><p>금요일까지 주간 보고 올리기</p><small><em>할일</em>오전 11:40</small></div>
+    <div class="msg"><p>분류철 순서 바꾸는 기능 있으면 좋겠음</p><small><em>미분류</em>오후 2:26</small></div>
+  </div>
+  <div class="composer">
+    <div class="to"><span class="on">미분류</span><span>할일</span><span>개발환경</span><span>참조사항</span><span>아이디어</span></div>
+    <div class="row"><div class="box">메모를 적으세요</div><span class="send">저장</span></div>
+  </div>
+  <nav></nav>
+</section>
+
+<section class="phone" id="b">
+  <header><h1>회사</h1><h1 class="off">개인</h1><span class="logo">툭</span></header>
+  <div class="paper">금요일 배포 전에 접속 유지 로그 한 번 더 확인<i></i></div>
+  <h2>어디에 던질까요</h2>
+  <div class="throw">
+    <span>할일</span><span>개발환경</span><span>참조사항</span><span>아이디어</span>
+    <span class="main">미분류로 저장</span>
+  </div>
+  <div class="recent grow">
+    <div><span>분류철 순서 바꾸는 기능 있으면 좋겠음</span><small>미분류</small></div>
+    <div><span>금요일까지 주간 보고 올리기</span><small>할일</small></div>
+    <div><span>리포트클립 개발 방법 문서 위치 확인</span><small>참조사항</small></div>
+    <div><span>빌드 서버 포트 3000 겹치면 끄기</span><small>개발환경</small></div>
+  </div>
+  <nav></nav>
+</section>
+
+<section class="phone" id="c">
+  <header><span class="on">회사</span><span>개인</span></header>
+  <div class="pads"><span class="w">미분류</span><span class="y on">할일</span><span class="bl">개발환경</span><span class="g">참조</span><span class="p">아이디어</span></div>
+  <div class="note y">금요일 배포 전에<br>접속 유지 로그 한 번 더 확인<button>붙이기</button></div>
+  <div class="board grow">
+    <div class="w">분류철 순서 바꾸는 기능 있으면 좋겠음<small>미분류, 오후 2:26</small></div>
+    <div class="y">금요일까지 주간 보고 올리기<small>할일, 오전 11:40</small></div>
+    <div class="g">리포트클립 개발 방법 문서 위치 확인<small>참조사항, 오전 9:14</small></div>
+    <div class="bl">빌드 서버 포트 3000 겹치면 e2e 전에 끄기<small>개발환경, 어제</small></div>
+  </div>
+  <nav></nav>
+</section>
+
+<script>
+  const items = [["pen","입력"],["search","검색"],["folder","분류철"],["check","완료"],["more","더보기"]];
+  document.querySelectorAll("nav").forEach((nav) => {
+    nav.innerHTML = items.map(([i, t], n) => `<span class="${n ? "" : "on"}"><svg><use href="#i-${i}"/></svg>${t}</span>`).join("");
+  });
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
     "context7@anthropic-plugin-directory": true,
     "vercel@anthropic-plugin-directory": true,
     "supabase@anthropic-plugin-directory": true,
-    "ui-ux-pro-max@ui-ux-pro-max-skill": true
+    "ui-ux-pro-max@ui-ux-pro-max-skill": false
   },
   "extraKnownMarketplaces": {
     "egm": {

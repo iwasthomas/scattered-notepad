@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1300">
+<title>툭 · 입력 화면 시안 3종</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Black+Han+Sans&family=Nanum+Gothic:wght@400;700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#777c85;width:1300px;padding:12px 29px 24px;display:flex;gap:36px;font-family:sans-serif}
+figure{width:390px}
+figcaption{height:36px;line-height:36px;color:#000;font:700 15px 'IBM Plex Sans KR',sans-serif}
+.phone{width:390px;height:844px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+button,textarea,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
+textarea{resize:none;cursor:text;display:block;width:100%}
+:focus-visible{outline:3px solid #2563EB;outline-offset:2px}
+.status{height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 15px 'IBM Plex Sans KR',sans-serif}
+.status svg{width:46px;height:14px;fill:currentColor}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;flex:none}
+nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr)}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.home{height:22px;flex:none;display:flex;justify-content:center;align-items:center}
+.home::after{content:"";width:134px;height:5px;border-radius:3px;background:currentColor}
+
+/* ───── 가. 서랍 원고 : 종이·명조·오른쪽 색인표 ───── */
+.a{background:#FDFBF7;color:#1A1A1A;font-family:'Gowun Batang',serif}
+.a svg.i{stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.a .top{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 20px 0;border-bottom:1.5px solid #1A1A1A}
+.a .spaces{display:flex;gap:8px}
+.a .spaces button{width:88px;height:46px;border:1.5px solid #1A1A1A;border-bottom:0;border-radius:10px 10px 0 0;font-size:17px;color:#4A4A4A;background:#EFEBE1}
+.a .spaces button[aria-pressed=true]{background:#1A1A1A;color:#FDFBF7;font-weight:700;height:52px}
+.a .date{font-size:14px;color:#4A4A4A;padding-bottom:13px}
+.a .desk{display:flex;height:432px;flex:none}
+.a .sheet{flex:1;padding:14px 16px 0 20px;display:flex;flex-direction:column;border-right:1.5px solid #1A1A1A}
+.a label{font-size:14px;color:#4A4A4A;display:block;padding-bottom:6px}
+.a textarea{flex:1;font-size:19px;line-height:40px;background:repeating-linear-gradient(transparent 0 39px,#D9D3C3 39px 40px);background-attachment:local;margin-bottom:12px}
+.a .index{width:58px;display:flex;flex-direction:column;gap:8px;padding:12px 0}
+.a .index button{flex:1;width:52px;border:1.5px solid #1A1A1A;border-left:0;border-radius:0 10px 10px 0;background:#EFEBE1;font-size:14px;line-height:1.35;color:#333;margin-left:0}
+.a .index button[aria-pressed=true]{width:58px;background:#8C2F1B;border-color:#8C2F1B;color:#FDFBF7;font-weight:700}
+.a .put{margin:0 20px;height:56px;flex:none;border:1.5px solid #1A1A1A;box-shadow:inset 0 0 0 4px #FDFBF7,inset 0 0 0 5px #1A1A1A;font-size:18px;font-weight:700}
+.a .put b{color:#8C2F1B}
+.a .recent{flex:1;padding:14px 20px 0;min-height:0}
+.a h2{font-size:14px;font-weight:700;display:flex;align-items:center;gap:10px}
+.a h2::after{content:"";flex:1;border-top:1px solid #1A1A1A}
+.a .row{display:flex;align-items:baseline;gap:8px;height:44px;line-height:44px;font-size:15px;white-space:nowrap}
+.a .row span{overflow:hidden;text-overflow:ellipsis}
+.a .row i{flex:1;min-width:16px;border-bottom:2px dotted #8A8578}
+.a .row em{font-style:normal;font-size:13px;color:#4A4A4A}
+.a .row button{min-width:60px;height:44px;font-size:14px;font-weight:700;color:#8C2F1B;text-decoration:underline;text-underline-offset:4px}
+.a nav{height:62px;border-top:1.5px solid #1A1A1A}
+.a nav a{font-size:12px;color:#4A4A4A}
+.a nav a[aria-current]{color:#1A1A1A;font-weight:700;box-shadow:inset 0 4px 0 #8C2F1B}
+
+/* ───── 나. 칸에 툭 : 굵은 테두리·분류 칸이 곧 저장 ───── */
+.b{background:#FFF6D6;color:#111;font-family:'Nanum Gothic',sans-serif;font-weight:700}
+.b svg.i{stroke-width:2.6;stroke-linecap:square;stroke-linejoin:miter}
+.b .top{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 0;height:60px;flex:none}
+.b h1{font:400 44px/1 'Black Han Sans',sans-serif}
+.b .spaces{display:flex;border:3px solid #111;background:#fff;box-shadow:4px 4px 0 #111}
+.b .spaces button{width:84px;height:46px;font:400 19px 'Black Han Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px}
+.b .spaces button[aria-pressed=true]{background:#111;color:#FFF6D6}
+.b .spaces svg.i{width:16px;height:16px}
+.b .pad{margin:12px 16px 0;border:3px solid #111;background:#fff;box-shadow:5px 5px 0 #111;padding:10px 14px}
+.b label{font-size:13px;display:block;padding-bottom:6px}
+.b textarea{height:128px;font-size:19px;line-height:1.6;font-weight:400}
+.b .hint{margin:16px 16px 10px;font:400 20px 'Black Han Sans',sans-serif;display:flex;align-items:center;gap:8px}
+.b .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.b .tiles button{height:68px;border:3px solid #111;box-shadow:4px 4px 0 #111;display:flex;align-items:center;gap:10px;padding:0 14px;font:400 21px 'Black Han Sans',sans-serif;text-align:left}
+.b .tiles .wide{grid-column:1/-1;background:#111;color:#FFF6D6;box-shadow:4px 4px 0 #E8590C;justify-content:center}
+.b .tiles .wide small{font:700 14px 'Nanum Gothic',sans-serif}
+.b .t1{background:#FF8A80}.b .t2{background:#8FD3FF}.b .t3{background:#A8E6A1}.b .t4{background:#FFD43B}
+.b .recent{padding:16px 16px 0;flex:1;min-height:0}
+.b h2{font:400 17px 'Black Han Sans',sans-serif;padding-bottom:8px}
+.b .card{border:3px solid #111;background:#fff;height:48px;display:flex;align-items:center;gap:10px;padding-left:10px;margin-bottom:8px;font-size:14px}
+.b .card mark{background:#8FD3FF;color:#111;font-size:12px;padding:3px 6px;border:2px solid #111;white-space:nowrap}
+.b .card mark.r{background:#FF8A80}
+.b .card span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.b .card button{width:70px;height:44px;border-left:3px solid #111;font-weight:800;font-size:13px}
+.b .card time{font-size:12px;padding-right:12px}
+.b nav{height:64px;border-top:3px solid #111;background:#fff}
+.b nav a{font-size:12px;font-weight:800;border-right:3px solid #111}
+.b nav a:last-child{border-right:0}
+.b nav a[aria-current]{background:#FFD43B}
+.b .home{background:#fff;border-top:3px solid #111}
+
+/* ───── 다. 밤 기록장 : 어두움·대화형 흐름·아래 입력 ───── */
+.c{background:#0F172A;color:#F8FAFC;font-family:'IBM Plex Sans KR',sans-serif}
+.c svg.i{stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.c .mono{font-family:'JetBrains Mono','IBM Plex Sans KR',monospace}
+.c .top{flex:none;display:flex;justify-content:space-between;align-items:center;padding:4px 16px 10px;border-bottom:1px solid #334155}
+.c h1{font:700 20px 'JetBrains Mono','IBM Plex Sans KR',monospace}
+.c h1 span{color:#22C55E}
+.c .spaces{display:flex;gap:8px;padding:3px;background:#1B2336;border-radius:999px;border:1px solid #475569}
+.c .spaces button{width:74px;height:44px;border-radius:999px;font-size:15px;color:#CBD5E1}
+.c .spaces button[aria-pressed=true]{background:#F8FAFC;color:#0F172A;font-weight:700}
+.c .feed{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 16px 6px;overflow:hidden}
+.c h2{font-size:13px;font-weight:500;color:#94A3B8;text-align:center;padding-bottom:8px}
+.c ol{list-style:none}
+.c li{display:grid;grid-template-columns:46px 1fr;gap:8px;padding-bottom:12px}
+.c li time{font-size:12px;color:#94A3B8;padding-top:10px}
+.c .msg{background:#1B2336;border-radius:4px 16px 16px 16px;padding:9px 14px 11px;font-size:15px;line-height:1.55}
+.c .tag{display:block;font-size:12px;font-weight:600;color:#7DD3FC;margin-bottom:2px}
+.c .tag.t1{color:#FCA5A5}.c .tag.t2{color:#FCD34D}.c .tag.t3{color:#C4B5FD}
+.c code{font:500 13px 'JetBrains Mono',monospace;background:#0F172A;color:#86EFAC;padding:2px 6px;border-radius:4px}
+.c li.new .msg{border:1px solid #22C55E}
+.c .saved{display:flex;align-items:center;justify-content:space-between;margin-top:2px;font-size:13px;color:#86EFAC}
+.c .saved i{font-style:normal;display:flex;align-items:center;gap:6px}
+.c .saved svg.i{width:16px;height:16px}
+.c .saved button{min-width:72px;height:44px;margin:0 -10px -10px 0;color:#F8FAFC;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.c .dock{flex:none;background:#1B2336;border-top:1px solid #475569;padding:10px 12px 12px}
+.c .lab{font-size:12px;color:#94A3B8;display:block;padding:0 2px 6px}
+.c .folders{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.c .folders button{height:56px;border:1px solid #475569;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:#CBD5E1;white-space:nowrap}
+.c .folders svg.i{width:19px;height:19px}
+.c .folders button[aria-pressed=true]{background:#22C55E;border-color:#22C55E;color:#0F172A;font-weight:700}
+.c .compose{display:flex;gap:8px;align-items:flex-end}
+.c textarea{flex:1;height:76px;background:#0F172A;border:1.5px solid #64748B;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.6;color:#F8FAFC}
+.c .send{width:64px;height:76px;flex:none;border-radius:14px;background:#22C55E;color:#0F172A;font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.c .caret{caret-color:#22C55E}
+.c nav{height:60px;border-top:1px solid #334155}
+.c nav a{font-size:11px;color:#94A3B8}
+.c nav a[aria-current]{color:#22C55E;font-weight:700}
+
+@media (prefers-reduced-motion:no-preference){button,a{transition:background-color .15s ease,opacity .15s ease}}
+button:active,a:active{opacity:.7}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <symbol id="pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol>
+  <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></g></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5l1.5-3h5M5 5h14l2 8v6H3v-6z"/></symbol>
+  <symbol id="todo" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></symbol>
+  <symbol id="term" viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12 18h7"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M5 4h14v16H7a2 2 0 01-2-2zM5 18a2 2 0 012-2h12"/></symbol>
+  <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c1 1 1 2 1 2h6s0-1 1-2A6 6 0 0012 3z"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="sys" viewBox="0 0 46 14"><path d="M0 10h3v4H0zM5 7h3v7H5zM10 4h3v10h-3zM15 1h3v13h-3z"/><rect x="24" y="2" width="18" height="10" rx="2"/><path d="M43 5h2v4h-2z"/></symbol>
+</svg>
+
+<!-- 가 -->
+<figure>
+<figcaption>가 · 서랍 원고</figcaption>
+<div class="phone a">
+  <div class="status"><span>9:41</span><svg><use href="#sys"/></svg></div>
+  <header class="top">
+    <div class="spaces" role="group" aria-label="공간">
+      <button aria-pressed="true">회사</button><button aria-pressed="false">개인</button>
+    </div>
+    <span class="date">12월 14일 월요일</span>
+  </header>
+  <div class="desk">
+    <div class="sheet">
+      <label for="ta">새 쪽지</label>
+      <textarea id="ta">스테이징 서버 인증서가 12월 28일에 만료됨.
+갱신 절차 문서부터 찾아 두고, 자동 갱신이 왜 꺼졌는지 확인하기</textarea>
+    </div>
+    <div class="index" role="group" aria-label="분류철">
+      <button aria-pressed="false">미<br>분류</button>
+      <button aria-pressed="false">할일</button>
+      <button aria-pressed="true">개발<br>환경</button>
+      <button aria-pressed="false">참조<br>사항</button>
+      <button aria-pressed="false">아이<br>디어</button>
+    </div>
+  </div>
+  <button class="put"><b>개발환경</b> 서랍에 저장</button>
+  <section class="recent">
+    <h2>최근 메모</h2>
+    <div class="row"><span>회의실 예약은 10분 전 취소</span><i></i><button>되돌리기</button></div>
+    <div class="row"><span>분기 보고 초안 금요일까지</span><i></i><em>할일 · 11:20</em></div>
+    <div class="row"><span>VPN 접속 주소 변경됨</span><i></i><em>참조 · 어제</em></div>
+  </section>
+  <nav aria-label="하단 메뉴">
+    <a href="#" aria-current="page"><svg class="i"><use href="#pen"/></svg>입력</a>
+    <a href="#"><svg class="i"><use href="#search"/></svg>검색</a>
+    <a href="#"><svg class="i"><use href="#folder"/></svg>분류철</a>
+    <a href="#"><svg class="i"><use href="#done"/></svg>완료</a>
+    <a href="#"><svg class="i"><use href="#more"/></svg>더보기</a>
+  </nav>
+  <div class="home"></div>
+</div>
+</figure>
+
+<!-- 나 -->
+<figure>
+<figcaption>나 · 칸에 툭</figcaption>
+<div class="phone b">
+  <div class="status"><span>9:41</span><svg><use href="#sys"/></svg></div>
+  <header class="top">
+    <h1>툭!</h1>
+    <div class="spaces" role="group" aria-label="공간">
+      <button aria-pressed="true"><svg class="i"><use href="#check"/></svg>회사</button><button aria-pressed="false">개인</button>
+    </div>
+  </header>
+  <div class="pad">
+    <label for="tb">지금 떠오른 것</label>
+    <textarea id="tb">팀 점심은 목요일로 옮기기.
+예약 인원 7명, 창가 자리 요청</textarea>
+  </div>
+  <p class="hint"><svg class="i"><use href="#up"/></svg>칸을 누르면 바로 저장</p>
+  <div class="tiles" role="group" aria-label="분류철에 저장">
+    <button class="wide"><svg class="i"><use href="#inbox"/></svg>그냥 저장 <small>미분류</small></button>
+    <button class="t1"><svg class="i"><use href="#todo"/></svg>할일</button>
+    <button class="t2"><svg class="i"><use href="#term"/></svg>개발환경</button>
+    <button class="t3"><svg class="i"><use href="#book"/></svg>참조사항</button>
+    <button class="t4"><svg class="i"><use href="#bulb"/></svg>아이디어</button>
+  </div>
+  <section class="recent">
+    <h2>최근 메모</h2>
+    <div class="card"><mark>개발환경</mark><span>노드 버전 22로 고정</span><button>되돌리기</button></div>
+    <div class="card"><mark class="r">할일</mark><span>법인카드 영수증 올리기</span><time>11:20</time></div>
+  </section>
+  <nav aria-label="하단 메뉴">
+    <a href="#" aria-current="page"><svg class="i"><use href="#pen"/></svg>입력</a>
+    <a href="#"><svg class="i"><use href="#search"/></svg>검색</a>
+    <a href="#"><svg class="i"><use href="#folder"/></svg>분류철</a>
+    <a href="#"><svg class="i"><use href="#done"/></svg>완료</a>
+    <a href="#"><svg class="i"><use href="#more"/></svg>더보기</a>
+  </nav>
+  <div class="home"></div>
+</div>
+</figure>
+
+<!-- 다 -->
+<figure>
+<figcaption>다 · 밤 기록장</figcaption>
+<div class="phone c">
+  <div class="status"><span>9:41</span><svg><use href="#sys"/></svg></div>
+  <header class="top">
+    <h1><span>&gt;</span> 툭</h1>
+    <div class="spaces" role="group" aria-label="공간">
+      <button aria-pressed="true">회사</button><button aria-pressed="false">개인</button>
+    </div>
+  </header>
+  <section class="feed">
+    <h2>최근 메모</h2>
+    <ol>
+      <li><time class="mono">어제</time><div class="msg"><span class="tag t2">아이디어</span>주간 회고를 메모에서 자동으로 뽑아 보기</div></li>
+      <li><time class="mono">09:05</time><div class="msg"><span class="tag t3">참조사항</span>사내 와이파이 게스트 비밀번호는 매달 1일에 바뀜</div></li>
+      <li><time class="mono">10:48</time><div class="msg"><span class="tag t1">할일</span>분기 보고 초안 금요일까지 공유</div></li>
+      <li class="new"><time class="mono">11:32</time><div class="msg"><span class="tag">개발환경</span>로컬 DB 초기화는 <code>db reset</code> 먼저, 시드는 그다음<div class="saved"><i><svg class="i"><use href="#check"/></svg>저장됨</i><button>되돌리기</button></div></div></li>
+    </ol>
+  </section>
+  <div class="dock">
+    <span class="lab" id="fl">넣을 분류철</span>
+    <div class="folders" role="group" aria-labelledby="fl">
+      <button aria-pressed="true"><svg class="i"><use href="#inbox"/></svg>미분류</button>
+      <button aria-pressed="false"><svg class="i"><use href="#todo"/></svg>할일</button>
+      <button aria-pressed="false"><svg class="i"><use href="#term"/></svg>개발환경</button>
+      <button aria-pressed="false"><svg class="i"><use href="#book"/></svg>참조사항</button>
+      <button aria-pressed="false"><svg class="i"><use href="#bulb"/></svg>아이디어</button>
+    </div>
+    <label class="lab" for="tc">새 메모</label>
+    <div class="compose">
+      <textarea id="tc" class="caret">배포 전에 환경 변수 목록 다시 대조하기</textarea>
+      <button class="send"><svg class="i"><use href="#up"/></svg>저장</button>
+    </div>
+  </div>
+  <nav aria-label="하단 메뉴">
+    <a href="#" aria-current="page"><svg class="i"><use href="#pen"/></svg>입력</a>
+    <a href="#"><svg class="i"><use href="#search"/></svg>검색</a>
+    <a href="#"><svg class="i"><use href="#folder"/></svg>분류철</a>
+    <a href="#"><svg class="i"><use href="#done"/></svg>완료</a>
+    <a href="#"><svg class="i"><use href="#more"/></svg>더보기</a>
+  </nav>
+  <div class="home"></div>
+</div>
+</figure>
+</body>
+</html>

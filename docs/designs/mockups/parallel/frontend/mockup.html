@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>툭 입력 화면 시안 3개</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Jua&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1300px; background: #777c85; padding: 8px 33px 16px; display: flex; gap: 32px; font-family: sans-serif; }
+  figure { width: 390px; }
+  figcaption { height: 32px; font: 700 16px/32px "IBM Plex Sans KR", sans-serif; color: #000; }
+  .phone { width: 390px; height: 844px; overflow: hidden; border-radius: 32px; display: flex; flex-direction: column; position: relative; word-break: keep-all; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-height: 44px; min-width: 44px; }
+  button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  ul { list-style: none; }
+
+  /* ───────── 1. 던지기 ───────── */
+  .a { background: #ff7a4d; color: #2b0a24; font-family: "Gowun Dodum", sans-serif; }
+  .a .head { display: flex; justify-content: space-between; align-items: center; padding: 20px 20px 0; }
+  .a .brand { font: 40px/1 "Jua", sans-serif; }
+  .a .space { display: flex; background: #2b0a24; border-radius: 99px; padding: 4px; }
+  .a .space button { width: 72px; border-radius: 99px; color: #fff; font: 17px "Jua", sans-serif; }
+  .a .space button[aria-pressed="true"] { background: #fff; color: #2b0a24; }
+  .a .write { padding: 34px 24px 0; height: 236px; font: 32px/1.45 "Jua", sans-serif; }
+  .caret { display: inline-block; width: 3px; height: 1em; vertical-align: -0.14em; margin-left: 3px; background: currentColor; }
+  .a .recent { margin: 20px 16px 0; background: #fff; border-radius: 24px; padding: 4px 18px; }
+  .a .recent li { height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; }
+  .a .recent li + li { border-top: 2px dotted #e0b8a8; }
+  .a .recent span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .a .recent span:last-child { flex: none; color: #6b3a5f; font-size: 14px; }
+  .a .fan { position: relative; flex: 1; }
+  .a .fan svg { position: absolute; left: 0; top: 24px; }
+  .a .fan button { position: absolute; border-radius: 50%; }
+  .a .to { width: 80px; height: 80px; background: #fff; font: 17px/1.2 "Jua", sans-serif; }
+  .a .toss { width: 128px; height: 128px; left: 131px; top: 164px; background: #2b0a24; color: #fff; font: 46px/1 "Jua", sans-serif; box-shadow: 0 0 0 10px rgba(43,10,36,.18); }
+  .a .toss small { display: block; font: 14px "Gowun Dodum", sans-serif; margin-top: 6px; }
+  .a .hint { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-size: 15px; }
+  .a nav { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0 10px 12px; background: #fff; border-radius: 99px; padding: 6px; }
+  .a nav button { height: 52px; border-radius: 99px; font: 16px "Jua", sans-serif; }
+  .a nav button[aria-current] { background: #2b0a24; color: #fff; }
+
+  /* ───────── 2. 메모장 ───────── */
+  .b { background: #fbfdfc; color: #14201e; font-family: "Nanum Gothic Coding", monospace; }
+  .b .tabs { display: flex; align-items: flex-end; background: #cfdcd8; padding: 18px 8px 0; gap: 2px; }
+  .b .tabs button { height: 48px; padding: 0 22px; font-size: 16px; font-weight: 700; border-radius: 8px 8px 0 0; color: #2c3d39; }
+  .b .tabs button[aria-pressed="true"] { background: #fbfdfc; color: #14201e; }
+  .b .tabs .name { margin-left: auto; align-self: center; padding-right: 12px; font-size: 18px; font-weight: 700; }
+  .b .now { background: #07544b; color: #fff; padding: 18px 18px 12px 18px; height: 164px; font-size: 20px; line-height: 1.7; }
+  .b .now .caret { width: 10px; background: #ffd94a; }
+  .b .now p.tip { font-size: 13px; color: #c5e5de; margin-top: 8px; }
+  .b .cats { display: grid; grid-template-columns: 62px 56px 1fr 1fr 1fr; background: #07544b; padding: 0 6px; }
+  .b .cats button { height: 46px; color: #e4f3ef; font-size: 14px; white-space: nowrap; border-radius: 8px 8px 0 0; }
+  .b .cats button[aria-pressed="true"] { background: #ffd94a; color: #14201e; font-weight: 700; }
+  .b .save { height: 52px; width: 100%; background: #ffd94a; font-size: 17px; font-weight: 700; }
+  .b .doc { flex: 1; overflow: hidden; }
+  .b .day { font-size: 14px; font-weight: 700; padding: 14px 16px 4px; color: #07544b; }
+  .b .doc li { display: grid; grid-template-columns: 58px 1fr; min-height: 52px; padding: 5px 16px 5px 0; font-size: 15px; line-height: 1.55; }
+  .b .doc time { text-align: right; padding-right: 12px; color: #54645f; font-size: 13px; line-height: 1.8; }
+  .b .doc li p { border-left: 2px solid #cfdcd8; padding-left: 12px; }
+  .b .doc b { color: #07544b; }
+  .b nav { display: grid; grid-template-columns: repeat(5, 1fr); background: #cfdcd8; padding: 0 0 10px; }
+  .b nav button { height: 56px; font-size: 15px; border-top: 4px solid transparent; }
+  .b nav button[aria-current] { border-top-color: #07544b; font-weight: 700; background: #fbfdfc; }
+
+  /* ───────── 3. 서랍 ───────── */
+  .c { background: #3d4a52; color: #16191b; font-family: "IBM Plex Sans KR", sans-serif; }
+  .c .head { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 14px; }
+  .c .head button { height: 58px; background: #59686f; color: #fff; border-radius: 6px; font: 22px "Do Hyeon", sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+  .c .head button::after { content: ""; width: 56px; height: 6px; border-radius: 3px; background: #aab7bd; }
+  .c .head button[aria-pressed="true"] { background: #e9eef0; color: #16191b; }
+  .c .head button[aria-pressed="true"]::after { background: #16191b; }
+  .c .stack { flex: 1; padding: 0 10px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .folder { position: relative; border-radius: 4px 4px 0 0; margin-top: 34px; box-shadow: 0 -3px 8px rgba(0,0,0,.28); }
+  .folder .tab { position: absolute; bottom: 100%; height: 44px; padding: 0 18px; background: inherit; border-radius: 12px 12px 0 0; font: 20px "Do Hyeon", sans-serif; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .folder .tab em { font: 500 13px "IBM Plex Sans KR", sans-serif; font-style: normal; }
+  .p1 .tab { left: 0; } .p2 .tab { left: 118px; } .p3 .tab { right: 0; }
+  .folder > .peek { display: block; width: 100%; height: 44px; text-align: left; padding: 0 16px; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .f1 { background: #c9ced1; } .f2 { background: #ffcf4d; } .f3 { background: #8fd3c4; } .f4 { background: #c3b5f0; } .f5 { background: #ffaaa0; }
+  .folder.open { padding: 12px 12px 14px; }
+  .c .sheet { background: #fff; height: 150px; padding: 16px; font-size: 19px; line-height: 1.65; border-radius: 3px; }
+  .c .put { width: 100%; height: 54px; margin-top: 10px; background: #16191b; color: #fff; border-radius: 6px; font: 21px "Do Hyeon", sans-serif; }
+  .c .inside { margin-top: 6px; }
+  .c .inside li { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+  .c .inside li + li { border-top: 1px solid rgba(22,25,27,.35); }
+  .c .inside time { flex: none; font-size: 13px; }
+  .c nav { display: grid; grid-template-columns: repeat(5, 1fr); background: #1f282d; color: #dbe3e6; padding: 6px 4px 12px; }
+  .c nav button { height: 58px; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .c nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .c nav button[aria-current] { color: #ffcf4d; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<figure>
+  <figcaption>1안 던지기</figcaption>
+  <main class="phone a">
+    <header class="head">
+      <h1 class="brand">툭</h1>
+      <div class="space"><button aria-pressed="true">회사</button><button aria-pressed="false">개인</button></div>
+    </header>
+    <div class="write" role="textbox" aria-label="메모 쓰기">배포 서버 디스크 용량,<br>금요일 회의 전에<br>확인하기<span class="caret"></span></div>
+    <ul class="recent" aria-label="최근 메모">
+      <li><span>VPN 접속 주소가 새 걸로 바뀜</span><span>참조사항</span></li>
+      <li><span>휴가 신청서 올리기</span><span>할일</span></li>
+    </ul>
+    <div class="fan">
+      <p class="hint">분류철을 누르거나 툭을 끌어다 놓으세요</p>
+      <svg viewBox="0 0 390 238" width="390" height="238" aria-hidden="true">
+        <g stroke="#2b0a24" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" fill="none">
+          <path d="M145 178 L72 153"/><path d="M168 150 L134 101"/><path d="M222 150 L256 101"/><path d="M245 178 L318 153"/>
+        </g>
+      </svg>
+      <button class="to" style="left:12px; top:120px">할일</button>
+      <button class="to" style="left:81px; top:64px">개발<br>환경</button>
+      <button class="to" style="left:229px; top:64px">참조<br>사항</button>
+      <button class="to" style="left:298px; top:120px">아이<br>디어</button>
+      <button class="toss">툭<small>미분류 저장</small></button>
+    </div>
+    <nav aria-label="하단 메뉴">
+      <button aria-current="page">입력</button><button>검색</button><button>분류철</button><button>완료</button><button>더보기</button>
+    </nav>
+  </main>
+</figure>
+
+<figure>
+  <figcaption>2안 이어 쓰는 메모장</figcaption>
+  <main class="phone b">
+    <header class="tabs">
+      <button aria-pressed="true">회사</button>
+      <button aria-pressed="false">개인</button>
+      <h1 class="name">툭</h1>
+    </header>
+    <div class="now" role="textbox" aria-label="메모 쓰기">
+      테스트 DB 계정 만료가 12/31.<br>담당자에게 연장 요청<span class="caret"></span>
+      <p class="tip">저장하면 아래 오늘 맨 윗줄에 붙습니다</p>
+    </div>
+    <div class="cats" role="group" aria-label="분류철">
+      <button aria-pressed="false">미분류</button><button aria-pressed="true">할일</button><button aria-pressed="false">개발환경</button><button aria-pressed="false">참조사항</button><button aria-pressed="false">아이디어</button>
+    </div>
+    <button class="save">할일에 저장</button>
+    <section class="doc" aria-label="최근 메모">
+      <h2 class="day">오늘 12월 14일 월요일</h2>
+      <ul>
+        <li><time>11:42</time><p><b>개발환경</b> 로컬 포트 3000이 겹치면 3001로 띄우기</p></li>
+        <li><time>10:05</time><p><b>할일</b> 휴가 신청서 올리기</p></li>
+        <li><time>09:18</time><p><b>참조사항</b> VPN 접속 주소가 새 걸로 바뀜. 메일 확인</p></li>
+      </ul>
+      <h2 class="day">12월 11일 금요일</h2>
+      <ul>
+        <li><time>17:50</time><p><b>아이디어</b> 주간 보고를 메모에서 바로 뽑아 보기</p></li>
+        <li><time>14:30</time><p><b>미분류</b> 3층 회의실 빔프로젝터 리모컨은 서랍 안</p></li>
+        <li><time>11:02</time><p><b>개발환경</b> 빌드가 느리면 캐시 폴더부터 비우기</p></li>
+      </ul>
+    </section>
+    <nav aria-label="하단 메뉴">
+      <button aria-current="page">입력</button><button>검색</button><button>분류철</button><button>완료</button><button>더보기</button>
+    </nav>
+  </main>
+</figure>
+
+<figure>
+  <figcaption>3안 서랍 속 분류철</figcaption>
+  <main class="phone c">
+    <header class="head">
+      <button aria-pressed="true">회사</button>
+      <button aria-pressed="false">개인</button>
+    </header>
+    <div class="stack">
+      <section class="folder f1 p1">
+        <button class="tab">미분류 <em>4장</em></button>
+        <button class="peek">3층 회의실 리모컨은 서랍 안</button>
+      </section>
+      <section class="folder f2 p2 open">
+        <button class="tab" aria-expanded="true">할일 <em>7장</em></button>
+        <div class="sheet" role="textbox" aria-label="메모 쓰기">월요일 오전까지 견적서 검토 의견 보내기. 단가표는 공유 폴더 최신본 기준<span class="caret"></span></div>
+        <button class="put">할일에 넣기</button>
+        <ul class="inside" aria-label="최근 메모">
+          <li><span>휴가 신청서 올리기</span><time>10:05</time></li>
+          <li><span>배포 서버 디스크 용량 확인</span><time>금요일</time></li>
+        </ul>
+      </section>
+      <section class="folder f3 p3">
+        <button class="tab">개발환경 <em>12장</em></button>
+        <button class="peek">로컬 포트가 겹치면 3001로 띄우기</button>
+      </section>
+      <section class="folder f4 p1">
+        <button class="tab">참조사항 <em>23장</em></button>
+        <button class="peek">VPN 접속 주소가 새 걸로 바뀜</button>
+      </section>
+      <section class="folder f5 p2">
+        <button class="tab">아이디어 <em>9장</em></button>
+        <button class="peek">주간 보고를 메모에서 바로 뽑아 보기</button>
+      </section>
+    </div>
+    <nav aria-label="하단 메뉴">
+      <button aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>입력</button>
+      <button><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>검색</button>
+      <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 3h9v10H3z"/></svg>분류철</button>
+      <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg>완료</button>
+      <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>더보기</button>
+    </nav>
+  </main>
+</figure>
+
+</body>
+</html>

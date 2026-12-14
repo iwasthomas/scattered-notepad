@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>툭 P2 시안 (taste-skill): TS1, TS2, TS3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Noto+Sans+KR:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500&family=Figtree:wght@400;500&family=Gothic+A1:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1360px;padding:24px;background:#cfd2d6;color:#15171a;font:400 14px/1.5 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+  h2{font-size:18px;font-weight:500;line-height:1.4}
+  .why{margin:0 0 12px;color:#2d3136}
+  section{margin-bottom:32px}
+  section:last-child{margin-bottom:0}
+  .pair{display:flex;gap:24px;align-items:flex-start}
+  .pc{width:988px;height:600px;overflow:hidden;display:flex}
+  .phone{width:300px;height:600px;overflow:hidden;display:flex;flex-direction:column;border-radius:32px}
+  body{word-break:keep-all}
+  b,strong{font-weight:500}
+  svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  [data-tap]{cursor:pointer;transition:background-color .15s,transform .1s}
+  [data-tap]:active{transform:translateY(1px)}
+  [data-tap]:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  .caret{display:inline-block;width:2px;height:1.15em;vertical-align:-.2em;margin-left:1px;background:currentColor}
+
+  /* ───────── TS1: 선으로만 나눈 흰 장부. 직각에 가까운 모서리, 밑줄 선택, 아이콘 없음 ───────── */
+  .a{--bg:#fff;--soft:#f4f4f4;--ink:#111;--muted:#666;--act:#1a4be0;--line:#dedede;
+     background:var(--bg);color:var(--ink);font-family:"Geist","Noto Sans KR",sans-serif}
+  .a.pc{border-radius:8px}
+  .a .caret{background:var(--act)}
+  .a .tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);flex:none}
+  .a .tabs span{display:flex;align-items:center;justify-content:center;height:36px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .a .tabs .on{color:var(--ink);font-weight:500;border-bottom-color:var(--ink)}
+  .a .side{width:176px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:8px 0 12px}
+  .a .side .tabs{margin:0 16px 16px}
+  .a .head{font-size:13px;font-weight:500;color:var(--muted);padding:0 16px 8px}
+  .a .cat{display:flex;justify-content:space-between;align-items:center;height:36px;padding:0 16px;border-left:2px solid transparent;font-size:14px}
+  .a .cat em{font-style:normal;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .a .cat.on{border-left-color:var(--act);font-weight:500}
+  .a .cat.on em{color:var(--ink)}
+  .a .foot{margin-top:auto;border-top:1px solid var(--line);padding-top:8px}
+  .a .list{width:300px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column}
+  .a .search{height:53px;flex:none;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--line);color:var(--muted)}
+  .a .item{padding:12px 16px 11px;border-bottom:1px solid var(--line)}
+  .a .item p{font-size:15px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .a .item small{display:block;font-size:13px;line-height:1.5;color:var(--muted)}
+  .a .write{flex:1;display:flex;flex-direction:column;padding:16px 24px 24px;gap:16px}
+  .a .write .head{padding:0}
+  .a .pad{flex:1;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:16px 0;font-size:18px;line-height:1.8}
+  .a .seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:4px;flex:none}
+  .a .seg span{display:flex;align-items:center;justify-content:center;height:36px;border-right:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .a .seg span:last-child{border-right:0}
+  .a .seg .on{color:var(--act);font-weight:500;box-shadow:inset 0 -2px 0 var(--act)}
+  .a .act{display:flex;justify-content:flex-end;align-items:center;gap:16px}
+  .a .key{font-size:13px;color:var(--muted)}
+  .a .save{display:flex;align-items:center;justify-content:center;height:40px;padding:0 32px;border-radius:4px;background:var(--act);color:#fff;font-weight:500;font-size:16px;white-space:nowrap}
+  .a .save:hover{background:#1640bf}
+  .a .status{display:flex;justify-content:space-between;padding:16px 20px 8px;font-size:13px;font-weight:500;flex:none}
+  .a .body{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:0 16px 16px}
+  .a.phone .tabs span{height:44px}
+  .a.phone .pad{font-size:18px;border-top:0;padding-top:12px}
+  .a .just{font-size:13px;color:var(--muted)}
+  .a.phone .seg span{height:44px;font-size:13px}
+  .a.phone .save{height:48px}
+  .a .bottom{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);flex:none;padding-bottom:8px}
+  .a .bottom span{display:flex;align-items:center;justify-content:center;height:52px;font-size:13px;color:var(--muted);border-top:2px solid transparent;margin-top:-1px}
+  .a .bottom .on{color:var(--ink);font-weight:500;border-top-color:var(--act)}
+
+  /* ───────── TS2: 검푸른 야간 작업대. 선 없이 명도 층, 선 아이콘, 알약 칩 ───────── */
+  .b{--bg:#0a0d14;--s1:#131824;--s2:#1e2636;--ink:#e9edf3;--muted:#939cac;--act:#5ab9fc;--onact:#0a0d14;
+     background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif}
+  .b.pc{border-radius:12px;padding:8px;gap:8px}
+  .b .caret{background:var(--act)}
+  .b .switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:999px;padding:4px;flex:none}
+  .b .switch span{display:flex;align-items:center;justify-content:center;height:30px;border-radius:999px;color:var(--muted)}
+  .b .switch .on{background:var(--s2);color:var(--ink);font-weight:500}
+  .b .side{width:168px;flex:none;background:var(--s1);border-radius:12px;display:flex;flex-direction:column;padding:8px;gap:2px}
+  .b .side .switch{margin-bottom:12px}
+  .b .head{font-size:13px;font-weight:500;color:var(--muted)}
+  .b .side .head{padding:0 8px 4px}
+  .b .cat{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;border-radius:8px;font-size:14px;white-space:nowrap}
+  .b .cat svg{width:16px;height:16px;color:var(--muted)}
+  .b .cat em{margin-left:auto;font-style:normal;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .b .cat.on{background:var(--s2);font-weight:500}
+  .b .cat.on svg{color:var(--act)}
+  .b .cat.on em{color:var(--ink)}
+  .b .cat:hover{background:var(--s2)}
+  .b .foot{margin-top:auto}
+  .b .list{width:292px;flex:none;display:flex;flex-direction:column;gap:2px;padding-top:0}
+  .b .search{height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:999px;background:var(--s1);color:var(--muted);margin-bottom:6px}
+  .b .item{padding:11px 16px;border-radius:12px}
+  .b .item:hover{background:var(--s1)}
+  .b .item p{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .b .item small{display:block;font-size:13px;color:var(--muted)}
+  .b .write{flex:1;min-width:0;background:var(--s1);border-radius:12px;display:flex;flex-direction:column;padding:16px;gap:16px}
+  .b .pad{flex:1;background:var(--bg);border-radius:12px;box-shadow:inset 0 0 0 2px var(--act);padding:20px;font-size:18px;line-height:1.8}
+  .b .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .b .chip{display:flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border-radius:999px;background:var(--s2);color:var(--ink);white-space:nowrap}
+  .b .chip svg{width:14px;height:14px;stroke-width:2}
+  .b .chip.on{background:var(--ink);color:var(--bg);font-weight:500}
+  .b .act{display:flex;justify-content:flex-end;align-items:center;gap:16px}
+  .b .key{font-size:13px;color:var(--muted)}
+  .b .save{display:flex;align-items:center;justify-content:center;height:44px;padding:0 40px;border-radius:999px;background:var(--act);color:var(--onact);font-weight:500;font-size:16px;white-space:nowrap}
+  .b .save:hover{background:#7cc8fd}
+  .b .status{display:flex;justify-content:space-between;padding:16px 24px 8px;font-size:13px;font-weight:500;flex:none}
+  .b .body{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:0 12px 12px}
+  .b.phone .switch{background:var(--s1)}
+  .b.phone .switch span{height:44px}
+  .b.phone .pad{background:var(--s1);border-radius:20px}
+  .b .just{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+  .b .just svg{width:14px;height:14px;color:var(--act)}
+  .b.phone .chips{gap:6px}
+  .b.phone .chip{height:44px;flex:1 1 auto;padding:0 8px;font-size:13px;gap:4px}
+  .b.phone .save{height:52px}
+  .b .bottom{display:grid;grid-template-columns:repeat(5,1fr);background:var(--s1);flex:none;padding:6px 6px 12px}
+  .b .bottom span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;font-size:13px;color:var(--muted);border-radius:12px}
+  .b .bottom svg{width:20px;height:20px}
+  .b .bottom .on{background:var(--s2);color:var(--act);font-weight:500}
+
+  /* ───────── TS3: 청록 한 가지 잉크. 진한 분류철 기둥, 둥근 카드 목록, 흰 쓰기 종이 ───────── */
+  .c{--bg:#f7f9f8;--s1:#e3ebe8;--paper:#fff;--ink:#06525c;--muted:#2a6a74;--line:#c9d8d5;--onink:#f7f9f8;--onmuted:#b7d5d4;
+     background:var(--bg);color:var(--ink);font-family:"Figtree","Gothic A1",sans-serif}
+  .c.pc{border-radius:16px}
+  .c .two{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:10px;overflow:visible;flex:none}
+  .c .two span{display:flex;align-items:center;justify-content:center;height:34px}
+  .c .two .on{background:var(--ink);color:var(--onink);font-weight:500}
+  .c .two span:first-child{border-radius:7px 0 0 7px}
+  .c .two span:last-child{border-radius:0 7px 7px 0}
+  .c .side{width:176px;flex:none;background:var(--ink);color:var(--onink);display:flex;flex-direction:column;padding:16px 12px;gap:4px}
+  .c .side .two{border:0;background:#033f47;padding:3px;margin-bottom:16px}
+  .c .side .two span,.c .top .two span{border-radius:7px}
+  .c .side .two .on{background:var(--onink);color:var(--ink)}
+  .c .side .head{font-size:13px;color:var(--onmuted);padding:0 8px 4px}
+  .c .cat{display:flex;justify-content:space-between;align-items:center;gap:4px;height:38px;padding:0 4px 0 10px;border-radius:10px;font-size:14px;white-space:nowrap}
+  .c .cat em{font-style:normal;font-size:13px;min-width:26px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:999px;color:var(--onmuted);font-variant-numeric:tabular-nums}
+  .c .cat.on{background:var(--onink);color:var(--ink);font-weight:500}
+  .c .cat.on em{background:var(--ink);color:var(--onink)}
+  .c .cat:not(.on):hover{background:#1a626b}
+  .c .foot{margin-top:auto}
+  .c .foot .cat{justify-content:flex-start;gap:8px;color:var(--onmuted)}
+  .c .list{width:300px;flex:none;background:var(--s1);display:flex;flex-direction:column;padding:12px;gap:6px}
+  .c .search{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:10px;border:1px solid var(--muted);background:var(--paper);color:var(--muted);margin-bottom:4px}
+  .c .item{background:var(--paper);border-radius:10px;padding:8px 12px 7px}
+  .c .item:hover{transform:translateY(-2px)}
+  .c .item p{font-size:15px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .c .item small{display:block;font-size:13px;line-height:1.45;color:var(--muted)}
+  .c .write{flex:1;min-width:0;display:flex;flex-direction:column;padding:16px 20px 20px;gap:12px}
+  .c .head{font-size:13px;font-weight:500;color:var(--muted)}
+  .c .pad{flex:1;background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:24px;font-size:20px;line-height:1.8}
+  .c .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}
+  .c .chip{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:10px;background:var(--s1);white-space:nowrap}
+  .c .chip i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);flex:none}
+  .c .chip.on{background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink);font-weight:500}
+  .c .chip.on i{border-width:4.5px}
+  .c .act{display:flex;justify-content:flex-end;align-items:center;gap:16px}
+  .c .key{font-size:13px;color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 8px}
+  .c .save{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;min-width:176px;padding:0 24px;border-radius:10px;background:var(--ink);color:var(--onink);font-weight:500;font-size:16px;white-space:nowrap}
+  .c .save:hover{background:#04424a}
+  .c .status{display:flex;justify-content:space-between;padding:16px 24px 8px;font-size:13px;font-weight:500;flex:none;background:var(--ink);color:var(--onink)}
+  .c .top{background:var(--ink);padding:4px 16px 16px;border-radius:0 0 24px 24px;flex:none}
+  .c .top .two{border:0;background:#033f47;padding:3px;color:var(--onink)}
+  .c .top .two span{height:44px}
+  .c .top .two .on{background:var(--onink);color:var(--ink)}
+  .c .body{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 16px}
+  .c.phone .pad{padding:14px;font-size:17px}
+  .c.phone .just{background:none;padding:0}
+  .c .just{font-size:13px;color:var(--muted);background:var(--s1);border-radius:10px;padding:6px 12px}
+  .c.phone .chips{grid-template-columns:1fr 1fr}
+  .c.phone .save{height:52px}
+  .c .bottom{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--paper);flex:none;padding:4px 4px 10px}
+  .c .bottom span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;font-size:13px}
+  .c .bottom i{display:flex;align-items:center;justify-content:center;width:44px;height:28px;border-radius:999px;font-style:normal}
+  .c .bottom .on{font-weight:500}
+  .c .bottom .on i{background:var(--ink);color:var(--onink)}
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="i-all" viewBox="0 0 24 24"><path d="M12 4 3 9l9 5 9-5-9-5ZM3 14l9 5 9-5"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3v-6Zm0 0h5l1.500 2.500h5L16 13h5"/></symbol>
+  <symbol id="i-todo" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.500 12 2.500 2.500 4.500-5"/></symbol>
+  <symbol id="i-dev" viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></symbol>
+  <symbol id="i-ref" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3Z"/></symbol>
+  <symbol id="i-idea" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.5.4.5 1 .5 1.600h6c0-.6 0-1.200.5-1.600A6 6 0 0 0 12 3Z"/></symbol>
+  <symbol id="i-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3V6Z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" style="stroke-width:3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+</svg>
+
+<section id="TS1">
+  <h2>TS1. 흰 장부</h2>
+  <p class="why">상자와 채움을 걷고 가는 선으로만 칸을 나눕니다. 고른 것은 밑줄과 옆줄, 파랑은 선택 표시와 저장 버튼에만 씁니다.</p>
+  <div class="pair">
+    <div class="pc a" data-frame="pc">
+      <div class="side">
+        <div class="tabs"><span class="on" data-tap>회사</span><span data-tap>개인</span></div>
+        <div class="head">분류철</div>
+        <div class="cat on" data-tap>전체<em>92</em></div>
+        <div class="cat" data-tap>미분류 (4일째)<em>3</em></div>
+        <div class="cat" data-tap>할일<em>12</em></div>
+        <div class="cat" data-tap>개발환경<em>27</em></div>
+        <div class="cat" data-tap>참조사항<em>41</em></div>
+        <div class="cat" data-tap>아이디어<em>9</em></div>
+        <div class="foot"><div class="cat" data-tap>완료 목록</div><div class="cat" data-tap>설정 · 보관함</div></div>
+      </div>
+      <div class="list">
+        <div class="search" data-tap>검색 (Ctrl+K)</div>
+        <div class="item"><p>견적서 수정본, 수요일 오전까지</p><small>할일 · 09:12</small></div>
+        <div class="item"><p>테스트 서버는 노드 22로 맞춰야</p><small>개발환경 · 09:30</small></div>
+        <div class="item"><p>검색 결과에 분류철 이름도</p><small>아이디어 · 08:55</small></div>
+        <div class="item"><p>회의실 예약은 총무팀 공유 캘린더</p><small>참조사항 · 12/11</small></div>
+        <div class="item"><p>리포트클립 개발 방법</p><small>미분류 · 12/11</small></div>
+        <div class="item"><p>법인카드 영수증 올리기</p><small>할일 · 12/10</small></div>
+        <div class="item"><p>VPN 접속 주소 변경됨</p><small>참조사항 · 12/10</small></div>
+      </div>
+      <div class="write">
+        <div class="head">새 메모 (열면 커서가 여기에 있음)</div>
+        <div class="pad">배포 전에 환경 변수 두 개 확인.<br>미리보기 주소에서 로그인까지 눌러 보기<i class="caret"></i></div>
+        <div class="seg"><span class="on" data-tap>미분류</span><span data-tap>할일</span><span data-tap>개발환경</span><span data-tap>참조</span></div>
+        <div class="act"><span class="key">Ctrl+Enter</span><span class="save" data-tap>저장</span></div>
+      </div>
+    </div>
+    <div class="phone a" data-frame="phone">
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <div class="tabs"><span class="on" data-tap>회사</span><span data-tap>개인</span></div>
+        <div class="pad" data-tap>배포 전에 환경 변수 두 개 확인<i class="caret"></i></div>
+        <div class="just">방금 저장: 테스트 서버는 노드 22 (개발환경)</div>
+        <div class="seg"><span class="on" data-tap>미분류</span><span data-tap>할일</span><span data-tap>개발환경</span><span data-tap>참조사항</span></div>
+        <div class="save" data-tap>저장</div>
+      </div>
+      <div class="bottom"><span class="on" data-tap>입력</span><span data-tap>검색</span><span data-tap>분류철</span><span data-tap>완료</span><span data-tap>더보기</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="TS2">
+  <h2>TS2. 야간 작업대</h2>
+  <p class="why">검푸른 바탕에서 선 대신 밝기 층으로 칸을 띄웁니다. 선 아이콘, 알약 모양 칩, 고른 칩은 밝게 뒤집고 체크를 붙입니다.</p>
+  <div class="pair">
+    <div class="pc b" data-frame="pc">
+      <div class="side">
+        <div class="switch"><span class="on" data-tap>회사</span><span data-tap>개인</span></div>
+        <div class="head">분류철</div>
+        <div class="cat on" data-tap><svg><use href="#i-all"/></svg>전체<em>92</em></div>
+        <div class="cat" data-tap><svg><use href="#i-inbox"/></svg>미분류 (4일째)<em>3</em></div>
+        <div class="cat" data-tap><svg><use href="#i-todo"/></svg>할일<em>12</em></div>
+        <div class="cat" data-tap><svg><use href="#i-dev"/></svg>개발환경<em>27</em></div>
+        <div class="cat" data-tap><svg><use href="#i-ref"/></svg>참조사항<em>41</em></div>
+        <div class="cat" data-tap><svg><use href="#i-idea"/></svg>아이디어<em>9</em></div>
+        <div class="foot">
+          <div class="cat" data-tap><svg><use href="#i-done"/></svg>완료 목록</div>
+          <div class="cat" data-tap><svg><use href="#i-set"/></svg>설정 · 보관함</div>
+        </div>
+      </div>
+      <div class="list">
+        <div class="search" data-tap><svg><use href="#i-search"/></svg>검색 (Ctrl+K)</div>
+        <div class="item"><p>견적서 수정본, 수요일 오전까지</p><small>할일 · 09:12</small></div>
+        <div class="item"><p>테스트 서버는 노드 22로 맞춰야</p><small>개발환경 · 09:30</small></div>
+        <div class="item"><p>검색 결과에 분류철 이름도</p><small>아이디어 · 08:55</small></div>
+        <div class="item"><p>회의실 예약은 총무팀 공유 캘린더</p><small>참조사항 · 12/11</small></div>
+        <div class="item"><p>리포트클립 개발 방법</p><small>미분류 · 12/11</small></div>
+        <div class="item"><p>법인카드 영수증 올리기</p><small>할일 · 12/10</small></div>
+        <div class="item"><p>VPN 접속 주소 변경됨</p><small>참조사항 · 12/10</small></div>
+      </div>
+      <div class="write">
+        <div class="head">새 메모 (열면 커서가 여기에 있음)</div>
+        <div class="pad">배포 전에 환경 변수 두 개 확인.<br>미리보기 주소에서 로그인까지 눌러 보기<i class="caret"></i></div>
+        <div class="chips"><span class="chip on" data-tap><svg><use href="#i-check"/></svg>미분류</span><span class="chip" data-tap>할일</span><span class="chip" data-tap>개발환경</span><span class="chip" data-tap>참조</span></div>
+        <div class="act"><span class="key">Ctrl+Enter</span><span class="save" data-tap>저장</span></div>
+      </div>
+    </div>
+    <div class="phone b" data-frame="phone">
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <div class="switch"><span class="on" data-tap>회사</span><span data-tap>개인</span></div>
+        <div class="pad" data-tap>배포 전에 환경 변수 두 개 확인<i class="caret"></i></div>
+        <div class="just"><svg><use href="#i-check"/></svg>방금 저장: 테스트 서버는 노드 22 (개발환경)</div>
+        <div class="chips"><span class="chip on" data-tap><svg><use href="#i-check"/></svg>미분류</span><span class="chip" data-tap>할일</span><span class="chip" data-tap>개발환경</span><span class="chip" data-tap>참조사항</span></div>
+        <div class="save" data-tap>저장</div>
+      </div>
+      <div class="bottom">
+        <span class="on" data-tap><svg><use href="#i-pen"/></svg>입력</span><span data-tap><svg><use href="#i-search"/></svg>검색</span><span data-tap><svg><use href="#i-folder"/></svg>분류철</span><span data-tap><svg><use href="#i-done"/></svg>완료</span><span data-tap><svg><use href="#i-more"/></svg>더보기</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="TS3">
+  <h2>TS3. 청록 서류함</h2>
+  <p class="why">청록 잉크 하나로 그립니다. 분류철은 진한 기둥, 메모는 둥근 종이 카드, 칩은 라디오 모양이라 '미리 고르는 것'임이 보입니다.</p>
+  <div class="pair">
+    <div class="pc c" data-frame="pc">
+      <div class="side">
+        <div class="two"><span class="on" data-tap>회사</span><span data-tap>개인</span></div>
+        <div class="head">분류철</div>
+        <div class="cat on" data-tap>전체<em>92</em></div>
+        <div class="cat" data-tap>미분류 (4일째)<em>3</em></div>
+        <div class="cat" data-tap>할일<em>12</em></div>
+        <div class="cat" data-tap>개발환경<em>27</em></div>
+        <div class="cat" data-tap>참조사항<em>41</em></div>
+        <div class="cat" data-tap>아이디어<em>9</em></div>
+        <div class="foot">
+          <div class="cat" data-tap><svg><use href="#i-done"/></svg>완료 목록</div>
+          <div class="cat" data-tap><svg><use href="#i-set"/></svg>설정 · 보관함</div>
+        </div>
+      </div>
+      <div class="list">
+        <div class="search" data-tap><svg><use href="#i-search"/></svg>검색 (Ctrl+K)</div>
+        <div class="item"><p>견적서 수정본, 수요일 오전까지</p><small>할일 · 09:12</small></div>
+        <div class="item"><p>테스트 서버는 노드 22로 맞춰야</p><small>개발환경 · 09:30</small></div>
+        <div class="item"><p>검색 결과에 분류철 이름도</p><small>아이디어 · 08:55</small></div>
+        <div class="item"><p>회의실 예약은 총무팀 공유 캘린더</p><small>참조사항 · 12/11</small></div>
+        <div class="item"><p>리포트클립 개발 방법</p><small>미분류 · 12/11</small></div>
+        <div class="item"><p>법인카드 영수증 올리기</p><small>할일 · 12/10</small></div>
+        <div class="item"><p>VPN 접속 주소 변경됨</p><small>참조사항 · 12/10</small></div>
+      </div>
+      <div class="write">
+        <div class="head">새 메모 (열면 커서가 여기에 있음)</div>
+        <div class="pad">배포 전에 환경 변수 두 개 확인.<br>미리보기 주소에서 로그인까지 눌러 보기<i class="caret"></i></div>
+        <div class="chips"><span class="chip on" data-tap><i></i>미분류</span><span class="chip" data-tap><i></i>할일</span><span class="chip" data-tap><i></i>개발환경</span><span class="chip" data-tap><i></i>참조</span></div>
+        <div class="act"><span class="key">Ctrl+Enter</span><span class="save" data-tap>저장</span></div>
+      </div>
+    </div>
+    <div class="phone c" data-frame="phone">
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="top"><div class="two"><span class="on" data-tap>회사</span><span data-tap>개인</span></div></div>
+      <div class="body">
+        <div class="pad" data-tap>배포 전에 환경 변수 두 개 확인<i class="caret"></i></div>
+        <div class="just">방금 저장: 테스트 서버는 노드 22 (개발환경)</div>
+        <div class="chips"><span class="chip on" data-tap><i></i>미분류</span><span class="chip" data-tap><i></i>할일</span><span class="chip" data-tap><i></i>개발환경</span><span class="chip" data-tap><i></i>참조사항</span></div>
+        <div class="save" data-tap>저장</div>
+      </div>
+      <div class="bottom">
+        <span class="on" data-tap><i><svg><use href="#i-pen"/></svg></i>입력</span><span data-tap><i><svg><use href="#i-search"/></svg></i>검색</span><span data-tap><i><svg><use href="#i-folder"/></svg></i>분류철</span><span data-tap><i><svg><use href="#i-done"/></svg></i>완료</span><span data-tap><i><svg><use href="#i-more"/></svg></i>더보기</span>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

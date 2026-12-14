@@ -1,0 +1,70 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>툭 시안 (ui-ux-pro-max)</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;700&family=Caveat:wght@700&family=Quicksand:wght@400;500;700&display=swap"><style>#p1{--bg:#FFFFFF;--card:#FFFFFF;--fg:#0F172A;--sub:#475569;--line:#FAE4E4;--pri:#DC2626;--onpri:#FFFFFF;--acc:#2563EB;--muted:#FCF1F1;--head:Poppins;--body:'Open Sans';}
+#p2{--bg:#F0FDFA;--card:#FFFFFF;--fg:#134E4A;--sub:#475569;--line:#99F6E4;--pri:#0D9488;--onpri:#000000;--acc:#EA580C;--muted:#E8F1F4;--head:'Plus Jakarta Sans';--body:'Plus Jakarta Sans';}
+#p3{--bg:#FFFBEB;--card:#FFFFFF;--fg:#0F172A;--sub:#475569;--line:#F1E8E2;--pri:#92400E;--onpri:#FFFFFF;--acc:#6366F1;--muted:#F8F3F0;--head:Caveat;--body:Quicksand;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#777c85;padding:24px;display:flex;gap:24px;justify-content:center;flex-wrap:wrap}
+.phone{width:390px;height:844px;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--body),'Malgun Gothic',sans-serif}
+main{flex:1;min-height:0;overflow:hidden;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+h1{font-family:var(--head),'Malgun Gothic',sans-serif;font-size:30px;font-weight:700}
+h2{font-size:14px;color:var(--sub);margin-top:6px}
+.tabs{display:grid;grid-template-columns:1fr 1fr}
+.tabs span,.chips span{display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tabs span{height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{height:36px;padding:0 13px;font-size:14px;background:var(--card);border:1px solid var(--line)}
+.box{min-height:132px;background:var(--card);padding:14px;font-size:16px;line-height:1.6;border:1px solid var(--sub)}
+.save{display:flex;justify-content:space-between;align-items:center}
+.save small{color:var(--sub);font-size:13px}
+button{font:inherit;font-weight:700;border:0;height:46px;padding:0 30px;background:var(--pri);color:var(--onpri)}
+article{background:var(--card);padding:12px 14px;border:1px solid var(--line);font-size:15px;line-height:1.55}
+article small{display:flex;gap:8px;color:var(--sub);font-size:12px;margin-top:4px}
+article b{color:var(--acc)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);height:62px;background:var(--card);border-top:1px solid var(--line);color:var(--sub)}
+nav span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px}
+nav .on{color:var(--pri);font-weight:700}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 1. Minimalism & Swiss: 여백, 격자, 각진 작은 모서리 */
+#p1 .tabs{border-bottom:2px solid var(--line)}
+#p1 .tabs span{color:var(--sub)}
+#p1 .tabs .on{color:var(--fg);font-weight:700;box-shadow:0 2px 0 var(--pri)}
+#p1 .chips span,#p1 .box,#p1 button{border-radius:4px}
+#p1 .chips .on{background:var(--fg);border-color:var(--fg);color:#fff}
+#p1 article{border-width:0 0 1px;padding:12px 0}
+
+/* 2. Brutalism: 모서리 0, 굵은 테두리, 큰 덩어리, 전환 없음 */
+#p2 h1{font-size:44px;line-height:1}
+#p2 .tabs,#p2 .box,#p2 button,#p2 article{border:3px solid var(--fg)}
+#p2 .tabs .on{background:var(--pri);color:var(--onpri);font-weight:700}
+#p2 .chips span{border:2px solid var(--fg);font-weight:700}
+#p2 .chips .on{background:var(--fg);color:#fff}
+#p2 button{background:var(--acc);color:#000;width:150px;height:52px;font-size:18px}
+#p2 article b{color:var(--fg);background:var(--line);padding:0 6px}
+
+/* 3. Soft UI Evolution: 부드러운 그림자, 둥근 모서리 */
+#p3 h1{font-size:38px}
+#p3 .tabs{background:var(--muted);border-radius:14px;padding:4px}
+#p3 .tabs .on{background:var(--card);border-radius:11px;font-weight:700;box-shadow:0 2px 6px rgba(146,64,14,.16)}
+#p3 .chips span{border-radius:12px;box-shadow:0 2px 6px rgba(146,64,14,.10)}
+#p3 .chips .on{background:var(--pri);color:#fff;border-color:var(--pri)}
+#p3 .box,#p3 article{border-radius:16px;box-shadow:0 4px 14px rgba(146,64,14,.10)}
+#p3 button{border-radius:14px;box-shadow:0 4px 10px rgba(146,64,14,.28)}
+</style></head><body><section class="phone" id="p1"><main>
+<h1>메모</h1>
+<div class="tabs"><span class="on">회사</span><span>개인</span></div>
+<div class="chips"><span class="on">미분류</span><span>할일</span><span>개발환경</span><span>참조사항</span><span>아이디어</span></div>
+<div class="box">금요일 배포 전에 접속 유지 로그 한 번 더 확인</div>
+<div class="save"><small>전송 대기 0건</small><button>저장</button></div>
+<h2>최근 메모</h2><article><p>분류철 순서 바꾸는 기능 있으면 좋겠음</p><small><b>미분류</b>오후 2:26</small></article><article><p>금요일까지 주간 보고 올리기</p><small><b>할일</b>오전 11:40</small></article><article><p>리포트클립 개발 방법 문서 위치 확인</p><small><b>참조사항</b>오전 9:14</small></article></main><nav><span class="on"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L20 7l-3-3L5 16z"/></svg>입력</span><span class=""><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>검색</span><span class=""><svg viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3z"/></svg>분류철</span><span class=""><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>완료</span><span class=""><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>더보기</span></nav></section><section class="phone" id="p2"><main>
+<h1>메모</h1>
+<div class="tabs"><span class="on">회사</span><span>개인</span></div>
+<div class="chips"><span class="on">미분류</span><span>할일</span><span>개발환경</span><span>참조사항</span><span>아이디어</span></div>
+<div class="box">금요일 배포 전에 접속 유지 로그 한 번 더 확인</div>
+<div class="save"><small>전송 대기 0건</small><button>저장</button></div>
+<h2>최근 메모</h2><article><p>분류철 순서 바꾸는 기능 있으면 좋겠음</p><small><b>미분류</b>오후 2:26</small></article><article><p>금요일까지 주간 보고 올리기</p><small><b>할일</b>오전 11:40</small></article><article><p>리포트클립 개발 방법 문서 위치 확인</p><small><b>참조사항</b>오전 9:14</small></article></main><nav><span class="on"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L20 7l-3-3L5 16z"/></svg>입력</span><span class=""><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>검색</span><span class=""><svg viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3z"/></svg>분류철</span><span class=""><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>완료</span><span class=""><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>더보기</span></nav></section><section class="phone" id="p3"><main>
+<h1>메모</h1>
+<div class="tabs"><span class="on">회사</span><span>개인</span></div>
+<div class="chips"><span class="on">미분류</span><span>할일</span><span>개발환경</span><span>참조사항</span><span>아이디어</span></div>
+<div class="box">금요일 배포 전에 접속 유지 로그 한 번 더 확인</div>
+<div class="save"><small>전송 대기 0건</small><button>저장</button></div>
+<h2>최근 메모</h2><article><p>분류철 순서 바꾸는 기능 있으면 좋겠음</p><small><b>미분류</b>오후 2:26</small></article><article><p>금요일까지 주간 보고 올리기</p><small><b>할일</b>오전 11:40</small></article><article><p>리포트클립 개발 방법 문서 위치 확인</p><small><b>참조사항</b>오전 9:14</small></article></main><nav><span class="on"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L20 7l-3-3L5 16z"/></svg>입력</span><span class=""><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>검색</span><span class=""><svg viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3z"/></svg>분류철</span><span class=""><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>완료</span><span class=""><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>더보기</span></nav></section></body></html>

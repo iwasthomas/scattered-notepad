@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>툭 배치 시안 (PC + 휴대폰)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1360px; padding: 24px; background: #8b8f94; color: #1d1f22; font: 14px/1.5 "Pretendard", "Malgun Gothic", system-ui, sans-serif; }
+  h2 { font-size: 18px; color: #fff; margin-bottom: 4px; }
+  p.why { color: #fff; margin-bottom: 10px; }
+  section { margin-bottom: 32px; }
+  .pair { display: flex; gap: 24px; align-items: flex-start; }
+  .pc { width: 988px; height: 600px; background: #fff; border-radius: 10px; overflow: hidden; display: flex; }
+  .phone { width: 300px; height: 600px; background: #fff; border-radius: 32px; overflow: hidden; display: flex; flex-direction: column; }
+  .nav { width: 132px; flex: none; background: #f1f2f3; border-right: 1px solid #d9dbde; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .nav b { font-size: 16px; padding: 0 10px 10px; }
+  .nav span { padding: 8px 10px; border-radius: 8px; }
+  .nav .on { background: #dfe1e4; font-weight: 700; }
+  .tabs { display: flex; background: #eceef0; border-radius: 9px; padding: 3px; width: 168px; flex: none; }
+  .tabs span { flex: 1; text-align: center; padding: 5px 0; border-radius: 7px; }
+  .tabs .on { background: #1d1f22; color: #fff; font-weight: 700; }
+  .box { border: 1.5px solid #8b9096; border-radius: 10px; padding: 12px 14px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip { border: 1px solid #c3c7cb; border-radius: 999px; padding: 5px 11px; font-size: 13px; }
+  .chip.on { background: #1d1f22; border-color: #1d1f22; color: #fff; }
+  .save { background: #1d1f22; color: #fff; border-radius: 9px; padding: 8px 18px; font-weight: 700; text-align: center; white-space: nowrap; }
+  .key { color: #5c6167; font-size: 12px; }
+  .label { font-size: 12px; color: #5c6167; font-weight: 700; margin-bottom: 4px; }
+  .row { display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #e3e5e8; padding: 9px 4px; }
+  .row .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .m { color: #5c6167; font-size: 12px; white-space: nowrap; }
+  .check { width: 16px; height: 16px; border: 1.5px solid #6b7076; border-radius: 4px; flex: none; }
+  .nocheck { width: 16px; flex: none; }
+  .tag { border: 1px solid #c3c7cb; border-radius: 6px; padding: 1px 8px; font-size: 12px; width: 84px; text-align: center; flex: none; }
+  .tag.none { border-style: dashed; }
+  .status { padding: 12px 16px 6px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; flex: none; }
+  .body { flex: 1; min-height: 0; overflow: hidden; padding: 6px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .bottom { display: flex; border-top: 1px solid #d9dbde; flex: none; }
+  .bottom span { flex: 1; text-align: center; font-size: 11px; padding: 13px 0 15px; }
+  .bottom .on { font-weight: 700; box-shadow: inset 0 2px 0 #1d1f22; }
+  .col { display: flex; flex-direction: column; min-width: 0; }
+  .card { border: 1px solid #d0d3d7; border-radius: 9px; padding: 8px 10px; background: #fff; font-size: 13px; }
+  .card small { display: block; color: #5c6167; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- P1 -->
+<section>
+  <h2>P1. 적고 바로 아래를 훑기</h2>
+  <p class="why">PC는 넓은 한 줄 목록, 휴대폰은 같은 순서를 세로로 좁힌 것. 지금 앱과 가장 가깝습니다.</p>
+  <div class="pair">
+    <div class="pc">
+      <div class="nav"><b>툭</b><span class="on">입력</span><span>검색</span><span>분류철</span><span>완료</span><span>더보기</span></div>
+      <div class="col" style="flex:1; padding:16px 24px; gap:12px">
+        <div class="tabs"><span class="on">회사</span><span>개인</span></div>
+        <div class="box" style="height:110px">배포 전에 환경 변수 두 개 확인. 미리보기 주소에서 로그인까지 눌러 보기|</div>
+        <div class="chips">
+          <span class="chip on">미분류</span><span class="chip">할일</span><span class="chip">개발환경</span><span class="chip">참조사항</span><span class="chip">아이디어</span>
+          <span style="flex:1"></span><span class="key">Ctrl+Enter</span><span class="save">저장</span>
+        </div>
+        <div class="label" style="margin-top:8px">최근 메모</div>
+        <div>
+          <div class="row"><span class="check"></span><span class="t">견적서 수정본, 수요일 오전까지 보내기</span><span class="tag">할일</span><span class="m">09:12</span></div>
+          <div class="row"><span class="nocheck"></span><span class="t">테스트 서버는 노드 22로 맞춰야 빌드가 통과함</span><span class="tag">개발환경</span><span class="m">09:30</span></div>
+          <div class="row"><span class="nocheck"></span><span class="t">검색 결과에 분류철 이름도 같이 보이면 좋겠다</span><span class="tag">아이디어</span><span class="m">08:55</span></div>
+          <div class="row"><span class="nocheck"></span><span class="t">회의실 예약은 총무팀 공유 캘린더에서 하기</span><span class="tag">참조사항</span><span class="m">12/11</span></div>
+          <div class="row"><span class="nocheck"></span><span class="t">리포트클립 개발 방법: 빌드 스크립트 먼저 실행</span><span class="tag none">미분류</span><span class="m">12/11</span></div>
+          <div class="row"><span class="check"></span><span class="t">법인카드 영수증 올리기</span><span class="tag">할일</span><span class="m">12/10</span></div>
+          <div class="row"><span class="nocheck"></span><span class="t">VPN 접속 주소 변경됨</span><span class="tag">참조사항</span><span class="m">12/10</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <div class="tabs"><span class="on">회사</span><span>개인</span></div>
+        <div class="box" style="height:96px">배포 전에 환경 변수 두 개 확인|</div>
+        <div class="chips"><span class="chip on">미분류</span><span class="chip">할일</span><span class="chip">개발환경</span><span class="chip">참조사항</span></div>
+        <div class="save">저장</div>
+        <div>
+          <div class="row"><span class="check"></span><span class="t">견적서 수정본 보내기</span><span class="m">할일</span></div>
+          <div class="row"><span class="nocheck"></span><span class="t">테스트 서버는 노드 22</span><span class="m">개발환경</span></div>
+          <div class="row"><span class="nocheck"></span><span class="t">검색 결과에 분류철 표시</span><span class="m">아이디어</span></div>
+          <div class="row"><span class="nocheck"></span><span class="t">회의실 예약은 공유 캘린더</span><span class="m">참조</span></div>
+        </div>
+      </div>
+      <div class="bottom"><span class="on">입력</span><span>검색</span><span>분류철</span><span>완료</span><span>더보기</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- P2 -->
+<section>
+  <h2>P2. 세 칸 (Notepad++처럼 왼쪽에서 고르고 오른쪽에서 쓰기)</h2>
+  <p class="why">PC는 분류철, 목록, 쓰는 칸이 한 화면에 있습니다. 휴대폰은 쓰는 칸만 크게 두고 목록은 분류철에서 봅니다.</p>
+  <div class="pair">
+    <div class="pc">
+      <div class="col" style="width:176px; flex:none; background:#f1f2f3; border-right:1px solid #d9dbde; padding:14px 10px; gap:2px">
+        <div class="tabs" style="width:100%; background:#dfe1e4; margin-bottom:12px"><span class="on">회사</span><span>개인</span></div>
+        <div class="label" style="padding:0 8px">분류철</div>
+        <div class="row" style="border:0; padding:7px 8px; background:#dfe1e4; border-radius:8px"><span class="t"><b>전체</b></span><span class="m">92</span></div>
+        <div class="row" style="border:0; padding:7px 8px"><span class="t">미분류 (4일째)</span><span class="m">3</span></div>
+        <div class="row" style="border:0; padding:7px 8px"><span class="t">할일</span><span class="m">12</span></div>
+        <div class="row" style="border:0; padding:7px 8px"><span class="t">개발환경</span><span class="m">27</span></div>
+        <div class="row" style="border:0; padding:7px 8px"><span class="t">참조사항</span><span class="m">41</span></div>
+        <div class="row" style="border:0; padding:7px 8px"><span class="t">아이디어</span><span class="m">9</span></div>
+        <div style="flex:1"></div>
+        <div style="padding:6px 8px">완료 목록</div>
+        <div style="padding:6px 8px">설정 · 보관함</div>
+      </div>
+      <div class="col" style="width:300px; flex:none; border-right:1px solid #d9dbde; padding:14px 12px">
+        <div class="box" style="padding:7px 10px; color:#5c6167">검색 (Ctrl+K)</div>
+        <div class="row" style="margin-top:6px"><span class="t">견적서 수정본, 수요일 오전까지<br><span class="m">할일 · 09:12</span></span></div>
+        <div class="row"><span class="t">테스트 서버는 노드 22로 맞춰야<br><span class="m">개발환경 · 09:30</span></span></div>
+        <div class="row"><span class="t">검색 결과에 분류철 이름도<br><span class="m">아이디어 · 08:55</span></span></div>
+        <div class="row"><span class="t">회의실 예약은 총무팀 공유 캘린더<br><span class="m">참조사항 · 12/11</span></span></div>
+        <div class="row"><span class="t">리포트클립 개발 방법<br><span class="m">미분류 · 12/11</span></span></div>
+        <div class="row"><span class="t">법인카드 영수증 올리기<br><span class="m">할일 · 12/10</span></span></div>
+        <div class="row"><span class="t">VPN 접속 주소 변경됨<br><span class="m">참조사항 · 12/10</span></span></div>
+      </div>
+      <div class="col" style="flex:1; padding:14px 18px; gap:10px">
+        <div class="label">새 메모 (열면 커서가 여기에 있음)</div>
+        <div class="box" style="flex:1">배포 전에 환경 변수 두 개 확인.<br>미리보기 주소에서 로그인까지 눌러 보기|</div>
+        <div class="chips"><span class="chip on">미분류</span><span class="chip">할일</span><span class="chip">개발환경</span><span class="chip">참조</span></div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; align-items:center"><span class="key">Ctrl+Enter</span><span class="save">저장</span></div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <div class="tabs"><span class="on">회사</span><span>개인</span></div>
+        <div class="box" style="flex:1">배포 전에 환경 변수 두 개 확인|</div>
+        <div class="key">방금 저장: 테스트 서버는 노드 22 (개발환경)</div>
+        <div class="chips"><span class="chip on">미분류</span><span class="chip">할일</span><span class="chip">개발환경</span><span class="chip">참조사항</span></div>
+        <div class="save">저장</div>
+      </div>
+      <div class="bottom"><span class="on">입력</span><span>검색</span><span>분류철</span><span>완료</span><span>더보기</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- P3 -->
+<section>
+  <h2>P3. 분류철 판 (적어 두고 끌어서 정리)</h2>
+  <p class="why">PC는 분류철이 세로 줄로 펼쳐지고 미분류를 끌어다 놓습니다. 휴대폰은 끌기 대신 "분류" 버튼을 씁니다.</p>
+  <div class="pair">
+    <div class="pc">
+      <div class="nav"><b>툭</b><span class="on">입력</span><span>검색</span><span>분류철</span><span>완료</span><span>더보기</span></div>
+      <div class="col" style="flex:1; padding:16px; gap:14px">
+        <div style="display:flex; gap:10px; align-items:center">
+          <div class="tabs"><span class="on">회사</span><span>개인</span></div>
+          <div class="box" style="flex:1; padding:8px 12px">배포 전에 환경 변수 두 개 확인|</div>
+          <span class="key">Enter</span><span class="save">저장</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; flex:1">
+          <div class="col" style="background:#fff; border:1.5px dashed #6b7076; border-radius:10px; padding:8px; gap:8px">
+            <b>미분류 3 · 4일째</b>
+            <div class="card">리포트클립 개발 방법: 빌드 스크립트 먼저 실행<small>12/11</small></div>
+            <div class="card" style="box-shadow:0 6px 14px rgba(0,0,0,.22); transform:rotate(2deg) translateX(24px)">배포 서버 인증서 12/28 만료<small>끌어서 옮기는 중</small></div>
+            <div class="card">다음 회의 안건 정리<small>12/10</small></div>
+          </div>
+          <div class="col" style="background:#f1f2f3; border-radius:10px; padding:8px; gap:8px">
+            <b>할일 12</b>
+            <div class="card">☐ 견적서 수정본 보내기<small>09:12</small></div>
+            <div class="card">☐ 법인카드 영수증 올리기<small>12/10</small></div>
+          </div>
+          <div class="col" style="background:#e2e4e7; border-radius:10px; padding:8px; gap:8px; outline:2px solid #1d1f22">
+            <b>개발환경 27</b>
+            <div class="card">테스트 서버는 노드 22로 맞춰야 빌드가 통과함<small>09:30</small></div>
+            <div class="card">로컬 DB 초기화 후 시드 실행<small>12/09</small></div>
+          </div>
+          <div class="col" style="background:#f1f2f3; border-radius:10px; padding:8px; gap:8px">
+            <b>참조사항 41</b>
+            <div class="card">회의실 예약은 총무팀 공유 캘린더<small>12/11</small></div>
+            <div class="card">VPN 접속 주소 변경됨<small>12/10</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+      <div class="body">
+        <div class="tabs"><span class="on">회사</span><span>개인</span></div>
+        <div style="display:flex; gap:8px"><div class="box" style="flex:1; padding:8px 10px">환경 변수 확인|</div><span class="save">저장</span></div>
+        <b>미분류 3 · 4일째</b>
+        <div class="card" style="display:flex; gap:8px; align-items:center"><span style="flex:1">리포트클립 개발 방법</span><span class="chip">분류</span></div>
+        <div class="card" style="display:flex; gap:8px; align-items:center"><span style="flex:1">배포 서버 인증서 만료</span><span class="chip">분류</span></div>
+        <div class="card" style="display:flex; gap:8px; align-items:center"><span style="flex:1">다음 회의 안건 정리</span><span class="chip">분류</span></div>
+        <div>
+          <div class="row"><span class="t">할일</span><span class="m">12 ›</span></div>
+          <div class="row"><span class="t">개발환경</span><span class="m">27 ›</span></div>
+          <div class="row"><span class="t">참조사항</span><span class="m">41 ›</span></div>
+        </div>
+      </div>
+      <div class="bottom"><span class="on">입력</span><span>검색</span><span>분류철</span><span>완료</span><span>더보기</span></div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>툭 P2 배치 · 시각 양식 시안 UX1~UX3 (ui-ux-pro-max)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700&family=Nanum+Gothic+Coding:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1360px; padding: 24px; background: #d6d8da; color: #111418; font: 14px/1.5 "Noto Sans KR", "Malgun Gothic", sans-serif; }
+section { margin-bottom: 40px; }
+section:last-of-type { margin-bottom: 0; }
+h2 { font-size: 19px; font-weight: 800; }
+.why { margin: 2px 0 12px; color: #26292d; }
+.pair { display: flex; gap: 24px; align-items: flex-start; }
+.pc { width: 988px; height: 600px; overflow: hidden; display: flex; flex: none; }
+.phone { width: 300px; height: 600px; overflow: hidden; display: flex; flex-direction: column; flex: none; border-radius: 32px; }
+.col { display: flex; flex-direction: column; min-width: 0; }
+.grow { flex: 1; min-height: 0; }
+.status { display: flex; justify-content: space-between; align-items: center; padding: 12px 22px 6px; font-size: 12px; font-weight: 700; flex: none; }
+.status svg { width: 18px; height: 12px; fill: currentColor; }
+.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.caret { display: inline-block; width: 2px; height: 1.15em; vertical-align: -0.18em; margin-left: 1px; }
+.ph .tab, .ph .chip, .ph .save, .ph .nav > div { min-height: 44px; }
+
+/* ───────── UX1 색면 (Flat Design) ───────── */
+.u1 { color: #134e4a; font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; }
+.u1.pc { background: #fff; border-radius: 18px; }
+.u1 .side { width: 176px; flex: none; background: #134e4a; color: #fff; padding: 14px 10px; gap: 4px; }
+.u1 .tabs { display: flex; gap: 4px; background: #0b3b38; border-radius: 999px; padding: 4px; margin-bottom: 12px; }
+.u1 .tab { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 999px; height: 30px; color: #fff; font-weight: 500; }
+.u1 .tab.on { background: #fff; color: #134e4a; font-weight: 800; }
+.u1 .head { font-size: 12px; font-weight: 700; color: #99f6e4; padding: 0 10px 4px; }
+.u1 .folder { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 12px; }
+.u1 .folder .t { flex: 1; white-space: nowrap; }
+.u1 .folder .n { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.u1 .folder.on { background: #14b8a6; color: #04211f; font-weight: 800; }
+.u1 .foot { display: flex; gap: 8px; align-items: center; padding: 6px 10px; }
+.u1 .mid { width: 300px; flex: none; background: #e3f6f3; padding: 14px 12px; gap: 6px; }
+.u1 .search { display: flex; gap: 8px; align-items: center; background: #fff; border-radius: 999px; padding: 8px 14px; color: #475569; margin-bottom: 4px; }
+.u1 .item { background: #fff; border-radius: 12px; padding: 6px 12px; line-height: 1.45; }
+.u1 .item b { display: block; font-weight: 500; font-size: 13.5px; white-space: nowrap; }
+.u1 .item small { font-size: 12px; color: #475569; }
+.u1 .edit { flex: 1; padding: 16px 20px; gap: 12px; background: #fff; }
+.u1 .lab { font-size: 13px; font-weight: 800; }
+.u1 .write { flex: 1; background: #e8f1f4; border-radius: 16px; padding: 18px 20px; font-size: 16px; line-height: 1.8; color: #0f3a37; border: 3px solid #0d9488; }
+.u1 .caret { background: #c2410c; }
+.u1 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.u1 .chip { display: flex; align-items: center; justify-content: center; gap: 5px; background: #e8f1f4; border-radius: 999px; padding: 6px 14px; font-weight: 500; white-space: nowrap; }
+.u1 .chip.on { background: #0d9488; color: #000; font-weight: 800; }
+.u1 .chip .i { width: 15px; height: 15px; stroke-width: 2.8; }
+.u1 .act { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+.u1 .key { font-size: 12px; color: #475569; background: #e8f1f4; border-radius: 6px; padding: 2px 8px; }
+.u1 .save { display: flex; align-items: center; justify-content: center; gap: 8px; background: #ea580c; color: #000; border-radius: 999px; padding: 0 30px; height: 44px; font-weight: 800; font-size: 15px; }
+.u1.phone { background: #fff; }
+.u1 .top { background: #134e4a; color: #fff; flex: none; padding-bottom: 12px; border-radius: 0 0 22px 22px; }
+.u1 .top .tabs { margin: 4px 14px 0; }
+.u1 .top .tab { height: 44px; }
+.u1 .body { flex: 1; min-height: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.u1 .just { font-size: 12px; background: #e3f6f3; border-radius: 10px; padding: 6px 10px; display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.u1 .just .i { width: 14px; height: 14px; }
+.u1.ph .chips { display: grid; grid-template-columns: 1fr 1fr; }
+.u1.ph .save { height: 52px; }
+.u1 .nav { display: flex; padding: 6px 4px 14px; background: #e3f6f3; flex: none; }
+.u1 .nav > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; gap: 2px; height: 50px; }
+.u1 .nav .ic { width: 44px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
+.u1 .nav .on { font-weight: 800; }
+.u1 .nav .on .ic { background: #0d9488; color: #000; }
+
+/* ───────── UX2 터미널 (Dark OLED) ───────── */
+.u2 { color: #f8fafc; background: #020617; font-family: "JetBrains Mono", "Nanum Gothic Coding", monospace; border: 1px solid #334155; }
+.u2 .plex { font-family: "IBM Plex Sans KR", "Malgun Gothic", sans-serif; }
+.u2.pc { border-radius: 6px; }
+.u2 .side { width: 176px; flex: none; border-right: 1px solid #334155; padding: 14px 0 10px; }
+.u2 .tabs { display: flex; border: 1px solid #475569; border-radius: 4px; margin: 0 10px 14px; }
+.u2 .tab { flex: 1; display: flex; align-items: center; justify-content: center; height: 30px; color: #94a3b8; }
+.u2 .tab.on { background: #f8fafc; color: #020617; font-weight: 700; }
+.u2 .head { font-size: 11px; color: #94a3b8; padding: 0 12px 6px; border-bottom: 1px solid #1e293b; letter-spacing: .12em; }
+.u2 .folder { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 9px; border-left: 3px solid transparent; font-size: 13px; color: #cbd5e1; }
+.u2 .folder .t { flex: 1; white-space: nowrap; }
+.u2 .folder .n { color: #94a3b8; font-size: 12px; }
+.u2 .folder.on { border-left-color: #22c55e; background: #1a1e2f; color: #fff; font-weight: 700; }
+.u2 .folder.on .n { color: #4ade80; }
+.u2 .foot { display: flex; gap: 8px; align-items: center; padding: 6px 12px; font-size: 13px; color: #cbd5e1; }
+.u2 .foot .i { width: 15px; height: 15px; }
+.u2 .mid { width: 300px; flex: none; border-right: 1px solid #334155; background: #0e1223; }
+.u2 .search { display: flex; gap: 8px; align-items: center; padding: 0 12px; height: 46px; border-bottom: 1px solid #334155; color: #94a3b8; font-size: 13px; }
+.u2 .item { padding: 8px 12px; border-bottom: 1px solid #1e293b; line-height: 1.5; }
+.u2 .item b { display: block; font-weight: 400; font-size: 13.5px; white-space: nowrap; }
+.u2 .item small { font-size: 11.5px; color: #94a3b8; }
+.u2 .edit { flex: 1; }
+.u2 .lab { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-bottom: 1px solid #334155; font-size: 12px; color: #94a3b8; }
+.u2 .lab i { width: 7px; height: 7px; background: #22c55e; }
+.u2 .write { flex: 1; padding: 18px 20px; font-size: 16px; line-height: 2; color: #f8fafc; }
+.u2 .caret { width: .55em; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+.u2 .dock { border-top: 1px solid #334155; background: #0e1223; padding: 12px 18px 14px; display: flex; flex-direction: column; gap: 12px; }
+.u2 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.u2 .chip { display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #475569; border-radius: 4px; padding: 4px 11px; font-size: 13px; color: #cbd5e1; white-space: nowrap; }
+.u2 .chip.on { border-color: #22c55e; color: #4ade80; font-weight: 700; box-shadow: inset 0 0 0 1px #22c55e; background: #052e16; }
+.u2 .chip.on::before { content: ""; width: 6px; height: 6px; background: currentColor; flex: none; }
+.u2 .act { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+.u2 .key { font-size: 11.5px; color: #94a3b8; border: 1px solid #475569; border-bottom-width: 3px; border-radius: 4px; padding: 1px 7px; }
+.u2 .save { display: flex; align-items: center; justify-content: center; gap: 8px; background: #22c55e; color: #0f172a; border-radius: 4px; padding: 0 28px; height: 38px; font-weight: 700; }
+.u2.phone { border: 3px solid #334155; }
+.u2.ph .status { padding-top: 10px; }
+.u2.ph .tabs { margin: 4px 12px 0; }
+.u2.ph .tab { height: 44px; }
+.u2 .body { flex: 1; min-height: 0; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.u2.ph .write { border: 1px solid #475569; border-radius: 4px; background: #0e1223; padding: 12px; font-size: 16px; }
+.u2 .just { font-size: 11px; color: #94a3b8; white-space: nowrap; border-left: 2px solid #22c55e; padding-left: 7px; }
+.u2.ph .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.u2.ph .save { height: 48px; }
+.u2 .nav { display: flex; border-top: 1px solid #334155; background: #0e1223; flex: none; padding-bottom: 8px; }
+.u2 .nav > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 56px; font-size: 11px; color: #94a3b8; border-top: 2px solid transparent; }
+.u2 .nav .on { color: #4ade80; font-weight: 700; border-top-color: #22c55e; }
+
+/* ───────── UX3 종이 수첩 (E-Ink / Paper) ───────── */
+.u3 { color: #1a1a1a; background: #fdfbf7; font-family: "Nanum Myeongjo", "Noto Serif KR", serif; border: 1px solid #1a1a1a; }
+.u3.pc { border-radius: 2px; }
+.u3 .side { width: 176px; flex: none; background: #f8f3f0; border-right: 3px double #92400e; padding: 14px 12px; }
+.u3 .tabs { display: flex; border-bottom: 1px solid #1a1a1a; margin-bottom: 18px; }
+.u3 .tab { flex: 1; display: flex; align-items: center; justify-content: center; height: 34px; color: #475569; border: 1px solid transparent; border-bottom: 0; }
+.u3 .tab.on { border-color: #1a1a1a; border-top: 4px solid #92400e; background: #fdfbf7; color: #1a1a1a; font-weight: 800; margin-bottom: -1px; height: 35px; }
+.u3 .head { font-size: 12px; font-weight: 800; color: #92400e; padding: 0 2px 6px; border-bottom: 1px solid #1a1a1a; margin-bottom: 4px; }
+.u3 .folder { display: flex; align-items: baseline; gap: 4px; padding: 7px 2px; position: relative; font-size: 14px; }
+.u3 .folder .t { white-space: nowrap; }
+.u3 .folder::after { content: ""; order: 2; flex: 1; border-bottom: 2px dotted #a8a29e; }
+.u3 .folder .n { order: 3; font-size: 13px; }
+.u3 .folder.on { font-weight: 800; color: #92400e; }
+.u3 .folder.on::before { content: ""; position: absolute; left: -12px; top: 7px; width: 7px; height: 20px; background: #92400e; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
+.u3 .foot { display: flex; gap: 8px; align-items: center; padding: 6px 2px; font-size: 13.5px; }
+.u3 .foot .i { width: 15px; height: 15px; stroke-width: 1.4; }
+.u3 .mid { width: 300px; flex: none; border-right: 1px solid #1a1a1a; padding: 14px 16px; }
+.u3 .search { display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #1a1a1a; padding: 6px 0 8px; color: #475569; }
+.u3 .item { padding: 8px 0 7px; border-bottom: 1px solid #d9cfc6; line-height: 1.5; }
+.u3 .item b { display: block; font-weight: 400; font-size: 14.5px; white-space: nowrap; }
+.u3 .item small { font-size: 12.5px; color: #4a3526; }
+.u3 .edit { flex: 1; padding: 14px 24px 16px; gap: 12px; }
+.u3 .lab { font-size: 13px; font-weight: 800; border-bottom: 3px double #1a1a1a; padding-bottom: 7px; }
+.u3 .write { flex: 1; font-size: 18px; line-height: 36px; padding: 0 2px; background: repeating-linear-gradient(to bottom, transparent 0 35px, #ddd0c3 35px 36px) #fdfbf7; }
+.u3 .caret { background: #1a1a1a; }
+.u3 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.u3 .chip { display: flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid #a8a29e; border-radius: 2px; padding: 4px 13px; white-space: nowrap; }
+.u3 .chip.on { border: 3px double #92400e; color: #92400e; font-weight: 800; padding: 2px 11px; }
+.u3 .chip .i { width: 14px; height: 14px; stroke-width: 2.4; }
+.u3 .act { display: flex; justify-content: flex-end; align-items: center; gap: 14px; border-top: 1px solid #1a1a1a; padding-top: 12px; }
+.u3 .key { font-size: 12.5px; color: #334155; font-style: normal; }
+.u3 .save { display: flex; align-items: center; justify-content: center; gap: 8px; background: #1a1a1a; color: #fdfbf7; border-radius: 2px; padding: 0 34px; height: 40px; font-weight: 800; letter-spacing: .2em; }
+.u3.phone { border-width: 2px; }
+.u3.ph .tabs { margin: 2px 16px 0; }
+.u3.ph .tab { height: 44px; }
+.u3.ph .tab.on { height: 45px; }
+.u3 .body { flex: 1; min-height: 0; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+.u3.ph .write { line-height: 36px; }
+.u3 .just { font-size: 12.5px; letter-spacing: -.02em; color: #4a3526; white-space: nowrap; border-top: 1px solid #d9cfc6; border-bottom: 1px solid #d9cfc6; padding: 4px 0; }
+.u3.ph .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.u3.ph .save { height: 48px; }
+.u3 .nav { display: flex; border-top: 3px double #1a1a1a; flex: none; padding: 0 4px 10px; }
+.u3 .nav > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 56px; font-size: 12px; color: #334155; border-top: 4px solid transparent; }
+.u3 .nav .i { stroke-width: 1.4; }
+.u3 .nav .on { color: #92400e; font-weight: 800; border-top-color: #92400e; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="write" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1zM14.5 6.5l3 3"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3.5 6.5h6l2 2.5h9v10h-17z"/></symbol>
+  <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.7L16 9.5"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="sig" viewBox="0 0 18 12"><path d="M0 8h4v4H0zM7 4h4v8H7zM14 0h4v12h-4z"/></symbol>
+</svg>
+
+<!-- ═════════ UX1 ═════════ -->
+<section id="ux1">
+  <h2>UX1. 색면</h2>
+  <p class="why">선과 그림자 없이 진한 청록·민트·흰색 면으로 세 칸을 가르고, 저장만 주황 알약 버튼으로 띄웁니다.</p>
+  <div class="pair">
+    <div class="pc u1">
+      <div class="col side">
+        <div class="tabs"><div class="tab on">회사</div><div class="tab">개인</div></div>
+        <div class="head">분류철</div>
+        <div class="folder on"><span class="t">전체</span><span class="n">92</span></div>
+        <div class="folder"><span class="t">미분류 (4일째)</span><span class="n">3</span></div>
+        <div class="folder"><span class="t">할일</span><span class="n">12</span></div>
+        <div class="folder"><span class="t">개발환경</span><span class="n">27</span></div>
+        <div class="folder"><span class="t">참조사항</span><span class="n">41</span></div>
+        <div class="folder"><span class="t">아이디어</span><span class="n">9</span></div>
+        <div class="grow"></div>
+        <div class="foot"><svg class="i"><use href="#done"/></svg>완료 목록</div>
+        <div class="foot"><svg class="i"><use href="#gear"/></svg>설정 · 보관함</div>
+      </div>
+      <div class="col mid">
+        <div class="search"><svg class="i"><use href="#search"/></svg>검색 (Ctrl+K)</div>
+        <div class="item"><b>견적서 수정본, 수요일 오전까지</b><small>할일 · 09:12</small></div>
+        <div class="item"><b>테스트 서버는 노드 22로 맞춰야</b><small>개발환경 · 09:30</small></div>
+        <div class="item"><b>검색 결과에 분류철 이름도</b><small>아이디어 · 08:55</small></div>
+        <div class="item"><b>회의실 예약은 총무팀 공유 캘린더</b><small>참조사항 · 12/11</small></div>
+        <div class="item"><b>리포트클립 개발 방법</b><small>미분류 · 12/11</small></div>
+        <div class="item"><b>법인카드 영수증 올리기</b><small>할일 · 12/10</small></div>
+        <div class="item"><b>VPN 접속 주소 변경됨</b><small>참조사항 · 12/10</small></div>
+      </div>
+      <div class="col edit">
+        <div class="lab">새 메모 (열면 커서가 여기에 있음)</div>
+        <div class="write">배포 전에 환경 변수 두 개 확인.<br>미리보기 주소에서 로그인까지 눌러 보기<span class="caret"></span></div>
+        <div class="chips"><div class="chip on"><svg class="i"><use href="#check"/></svg>미분류</div><div class="chip">할일</div><div class="chip">개발환경</div><div class="chip">참조</div></div>
+        <div class="act"><span class="key">Ctrl+Enter</span><div class="save">저장</div></div>
+      </div>
+    </div>
+    <div class="phone u1 ph">
+      <div class="top">
+        <div class="status"><span>9:41</span><svg><use href="#sig"/></svg></div>
+        <div class="tabs"><div class="tab on">회사</div><div class="tab">개인</div></div>
+      </div>
+      <div class="body">
+        <div class="write">배포 전에 환경 변수 두 개 확인<span class="caret"></span></div>
+        <div class="just"><svg class="i"><use href="#done"/></svg>방금 저장: 테스트 서버는 노드 22 (개발환경)</div>
+        <div class="chips"><div class="chip on"><svg class="i"><use href="#check"/></svg>미분류</div><div class="chip">할일</div><div class="chip">개발환경</div><div class="chip">참조사항</div></div>
+        <div class="save">저장</div>
+      </div>
+      <div class="nav">
+        <div class="on"><span class="ic"><svg class="i"><use href="#write"/></svg></span>입력</div>
+        <div><span class="ic"><svg class="i"><use href="#search"/></svg></span>검색</div>
+        <div><span class="ic"><svg class="i"><use href="#folder"/></svg></span>분류철</div>
+        <div><span class="ic"><svg class="i"><use href="#done"/></svg></span>완료</div>
+        <div><span class="ic"><svg class="i"><use href="#more"/></svg></span>더보기</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ UX2 ═════════ -->
+<section id="ux2">
+  <h2>UX2. 야간 터미널</h2>
+  <p class="why">검은 바탕에 1px 칸막이와 고정폭 글꼴, 고른 곳과 저장에만 초록을 켜는 빽빽한 편집기형입니다.</p>
+  <div class="pair">
+    <div class="pc u2">
+      <div class="col side">
+        <div class="tabs"><div class="tab on">회사</div><div class="tab">개인</div></div>
+        <div class="head">분류철</div>
+        <div class="folder on"><span class="t">전체</span><span class="n">92</span></div>
+        <div class="folder"><span class="t">미분류 (4일째)</span><span class="n">3</span></div>
+        <div class="folder"><span class="t">할일</span><span class="n">12</span></div>
+        <div class="folder"><span class="t">개발환경</span><span class="n">27</span></div>
+        <div class="folder"><span class="t">참조사항</span><span class="n">41</span></div>
+        <div class="folder"><span class="t">아이디어</span><span class="n">9</span></div>
+        <div class="grow"></div>
+        <div class="foot"><svg class="i"><use href="#done"/></svg>완료 목록</div>
+        <div class="foot"><svg class="i"><use href="#gear"/></svg>설정 · 보관함</div>
+      </div>
+      <div class="col mid">
+        <div class="search"><svg class="i"><use href="#search"/></svg>검색 (Ctrl+K)</div>
+        <div class="item"><b class="plex">견적서 수정본, 수요일 오전까지</b><small>할일 · 09:12</small></div>
+        <div class="item"><b class="plex">테스트 서버는 노드 22로 맞춰야</b><small>개발환경 · 09:30</small></div>
+        <div class="item"><b class="plex">검색 결과에 분류철 이름도</b><small>아이디어 · 08:55</small></div>
+        <div class="item"><b class="plex">회의실 예약은 총무팀 공유 캘린더</b><small>참조사항 · 12/11</small></div>
+        <div class="item"><b class="plex">리포트클립 개발 방법</b><small>미분류 · 12/11</small></div>
+        <div class="item"><b class="plex">법인카드 영수증 올리기</b><small>할일 · 12/10</small></div>
+        <div class="item"><b class="plex">VPN 접속 주소 변경됨</b><small>참조사항 · 12/10</small></div>
+      </div>
+      <div class="col edit">
+        <div class="lab"><i></i>새 메모 (열면 커서가 여기에 있음)</div>
+        <div class="write plex">배포 전에 환경 변수 두 개 확인.<br>미리보기 주소에서 로그인까지 눌러 보기<span class="caret"></span></div>
+        <div class="dock">
+          <div class="chips"><div class="chip on">미분류</div><div class="chip">할일</div><div class="chip">개발환경</div><div class="chip">참조</div></div>
+          <div class="act"><span class="key">Ctrl+Enter</span><div class="save">저장</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone u2 ph">
+      <div class="status"><span>9:41</span><svg><use href="#sig"/></svg></div>
+      <div class="tabs"><div class="tab on">회사</div><div class="tab">개인</div></div>
+      <div class="body">
+        <div class="write grow plex">배포 전에 환경 변수 두 개 확인<span class="caret"></span></div>
+        <div class="just">방금 저장: 테스트 서버는 노드 22 (개발환경)</div>
+        <div class="chips"><div class="chip on">미분류</div><div class="chip">할일</div><div class="chip">개발환경</div><div class="chip">참조사항</div></div>
+        <div class="save">저장</div>
+      </div>
+      <div class="nav">
+        <div class="on"><svg class="i"><use href="#write"/></svg>입력</div>
+        <div><svg class="i"><use href="#search"/></svg>검색</div>
+        <div><svg class="i"><use href="#folder"/></svg>분류철</div>
+        <div><svg class="i"><use href="#done"/></svg>완료</div>
+        <div><svg class="i"><use href="#more"/></svg>더보기</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ UX3 ═════════ -->
+<section id="ux3">
+  <h2>UX3. 종이 수첩</h2>
+  <p class="why">미색 종이에 명조체, 겹줄과 점선 목차, 괘선 쓰기 칸. 그림자와 둥근 모서리 없이 갈색 책갈피로 고른 곳을 표시합니다.</p>
+  <div class="pair">
+    <div class="pc u3">
+      <div class="col side">
+        <div class="tabs"><div class="tab on">회사</div><div class="tab">개인</div></div>
+        <div class="head">분류철</div>
+        <div class="folder on"><span class="t">전체</span><span class="n">92</span></div>
+        <div class="folder"><span class="t">미분류 (4일째)</span><span class="n">3</span></div>
+        <div class="folder"><span class="t">할일</span><span class="n">12</span></div>
+        <div class="folder"><span class="t">개발환경</span><span class="n">27</span></div>
+        <div class="folder"><span class="t">참조사항</span><span class="n">41</span></div>
+        <div class="folder"><span class="t">아이디어</span><span class="n">9</span></div>
+        <div class="grow"></div>
+        <div class="foot"><svg class="i"><use href="#done"/></svg>완료 목록</div>
+        <div class="foot"><svg class="i"><use href="#gear"/></svg>설정 · 보관함</div>
+      </div>
+      <div class="col mid">
+        <div class="search"><svg class="i"><use href="#search"/></svg>검색 (Ctrl+K)</div>
+        <div class="item"><b>견적서 수정본, 수요일 오전까지</b><small>할일 · 09:12</small></div>
+        <div class="item"><b>테스트 서버는 노드 22로 맞춰야</b><small>개발환경 · 09:30</small></div>
+        <div class="item"><b>검색 결과에 분류철 이름도</b><small>아이디어 · 08:55</small></div>
+        <div class="item"><b>회의실 예약은 총무팀 공유 캘린더</b><small>참조사항 · 12/11</small></div>
+        <div class="item"><b>리포트클립 개발 방법</b><small>미분류 · 12/11</small></div>
+        <div class="item"><b>법인카드 영수증 올리기</b><small>할일 · 12/10</small></div>
+        <div class="item"><b>VPN 접속 주소 변경됨</b><small>참조사항 · 12/10</small></div>
+      </div>
+      <div class="col edit">
+        <div class="lab">새 메모 (열면 커서가 여기에 있음)</div>
+        <div class="write">배포 전에 환경 변수 두 개 확인.<br>미리보기 주소에서 로그인까지 눌러 보기<span class="caret"></span></div>
+        <div class="chips"><div class="chip on"><svg class="i"><use href="#check"/></svg>미분류</div><div class="chip">할일</div><div class="chip">개발환경</div><div class="chip">참조</div></div>
+        <div class="act"><span class="key">Ctrl+Enter</span><div class="save">저장</div></div>
+      </div>
+    </div>
+    <div class="phone u3 ph">
+      <div class="status"><span>9:41</span><svg><use href="#sig"/></svg></div>
+      <div class="tabs"><div class="tab on">회사</div><div class="tab">개인</div></div>
+      <div class="body">
+        <div class="write grow">배포 전에 환경 변수 두 개 확인<span class="caret"></span></div>
+        <div class="just">방금 저장: 테스트 서버는 노드 22 (개발환경)</div>
+        <div class="chips"><div class="chip on"><svg class="i"><use href="#check"/></svg>미분류</div><div class="chip">할일</div><div class="chip">개발환경</div><div class="chip">참조사항</div></div>
+        <div class="save">저장</div>
+      </div>
+      <div class="nav">
+        <div class="on"><svg class="i"><use href="#write"/></svg>입력</div>
+        <div><svg class="i"><use href="#search"/></svg>검색</div>
+        <div><svg class="i"><use href="#folder"/></svg>분류철</div>
+        <div><svg class="i"><use href="#done"/></svg>완료</div>
+        <div><svg class="i"><use href="#more"/></svg>더보기</div>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

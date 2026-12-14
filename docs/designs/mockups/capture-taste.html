@@ -1,0 +1,42 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>툭 시안 (taste-skill)</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;500&family=Chivo+Mono&family=Funnel+Display:wght@500&family=Funnel+Sans:wght@400;500&family=Gabarito:wght@500&family=Figtree:wght@400;500&family=DM+Mono&family=Noto+Sans+KR:wght@400;500&display=swap"><style>#t1{--bg:#ffffff;--surface:#f4f4f4;--ink:#111111;--muted:#6b6b6b;--accent:#1a4be0;--accent-ink:#ffffff;--display:'Chivo';--text:'Chivo';--mono:'Chivo Mono'}#t2{--bg:#0f0f0f;--surface:#1a1a1a;--ink:#ffffff;--muted:#8f8f8f;--accent:#dafa9c;--accent-ink:#0f0f0f;--display:'Funnel Display';--text:'Funnel Sans';--mono:'DM Mono'}#t3{--bg:#0a0d14;--surface:#131824;--ink:#e9edf3;--muted:#8891a1;--accent:#5ab9fc;--accent-ink:#0a0d14;--display:'Gabarito';--text:'Figtree';--mono:'DM Mono'}*{box-sizing:border-box;margin:0;padding:0}
+body{background:#777c85;padding:24px;display:flex;gap:24px;justify-content:center;flex-wrap:wrap}
+.phone{width:390px;height:844px;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--text),'Noto Sans KR',sans-serif;
+  --line:color-mix(in srgb,var(--ink) 14%,transparent)}
+main{flex:1;min-height:0;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-family:var(--display),'Noto Sans KR',sans-serif;font-weight:500;font-size:32px;letter-spacing:-.03em}
+.space{display:flex;gap:2px;padding:3px;background:var(--surface);border-radius:12px}
+.space span{min-width:64px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:9px;color:var(--muted);font-weight:500}
+.space .on{background:var(--ink);color:var(--bg)}
+.composer{background:var(--surface);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.text{min-height:150px;font-size:20px;line-height:1.55}
+.text i{display:inline-block;width:2px;height:22px;background:var(--accent);vertical-align:-4px;margin-left:2px}
+.folders{display:flex;flex-wrap:wrap;gap:8px}
+.folders span{height:44px;padding:0 14px;display:flex;align-items:center;border-radius:8px;border:1px solid var(--line);font-size:14px;font-weight:500}
+.folders .on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+button{height:52px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:17px;font-weight:500}
+h2{font-size:14px;font-weight:500;display:flex;justify-content:space-between;padding:0 0 8px;border-bottom:1px solid var(--line)}
+h2 small{font-size:12px;color:var(--muted);font-weight:400}
+ul{list-style:none}
+li{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}
+li small{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px}
+li time{font-family:var(--mono),'Noto Sans KR',monospace}
+nav{display:grid;grid-template-columns:repeat(5,1fr);height:62px;flex:none;border-top:1px solid var(--line);color:var(--muted)}
+nav span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px}
+nav .on{color:var(--accent);font-weight:500}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style></head><body><section class="phone" id="t1"><main>
+<header><h1>메모</h1><div class="space"><span class="on">회사</span><span>개인</span></div></header>
+<div class="composer"><div class="text">금요일 배포 전에 접속 유지 로그 한 번 더 확인<i></i></div>
+<div class="folders"><span class="on">미분류</span><span>할일</span><span>개발환경</span><span>참조사항</span><span>아이디어</span></div>
+<button>메모 저장</button></div>
+<div class="list"><h2>최근 메모<small>전송 대기 0건</small></h2><ul><li><p>분류철 순서 바꾸는 기능 있으면 좋겠음</p><small><span>미분류</span><time>14:26</time></small></li><li><p>금요일까지 주간 보고 올리기</p><small><span>할일</span><time>11:40</time></small></li><li><p>리포트클립 개발 방법 문서 위치 확인</p><small><span>참조사항</span><time>09:14</time></small></li><li><p>빌드 서버 포트 3000 겹치면 끄기</p><small><span>개발환경</span><time>어제</time></small></li></ul></div></main><nav><span class="on"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L20 7l-3-3L5 16z"/></svg>입력</span><span class=""><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>검색</span><span class=""><svg viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3z"/></svg>분류철</span><span class=""><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>완료</span><span class=""><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>더보기</span></nav></section><section class="phone" id="t2"><main>
+<header><h1>메모</h1><div class="space"><span class="on">회사</span><span>개인</span></div></header>
+<div class="composer"><div class="text">금요일 배포 전에 접속 유지 로그 한 번 더 확인<i></i></div>
+<div class="folders"><span class="on">미분류</span><span>할일</span><span>개발환경</span><span>참조사항</span><span>아이디어</span></div>
+<button>메모 저장</button></div>
+<div class="list"><h2>최근 메모<small>전송 대기 0건</small></h2><ul><li><p>분류철 순서 바꾸는 기능 있으면 좋겠음</p><small><span>미분류</span><time>14:26</time></small></li><li><p>금요일까지 주간 보고 올리기</p><small><span>할일</span><time>11:40</time></small></li><li><p>리포트클립 개발 방법 문서 위치 확인</p><small><span>참조사항</span><time>09:14</time></small></li><li><p>빌드 서버 포트 3000 겹치면 끄기</p><small><span>개발환경</span><time>어제</time></small></li></ul></div></main><nav><span class="on"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L20 7l-3-3L5 16z"/></svg>입력</span><span class=""><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>검색</span><span class=""><svg viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3z"/></svg>분류철</span><span class=""><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>완료</span><span class=""><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>더보기</span></nav></section><section class="phone" id="t3"><main>
+<header><h1>메모</h1><div class="space"><span class="on">회사</span><span>개인</span></div></header>
+<div class="composer"><div class="text">금요일 배포 전에 접속 유지 로그 한 번 더 확인<i></i></div>
+<div class="folders"><span class="on">미분류</span><span>할일</span><span>개발환경</span><span>참조사항</span><span>아이디어</span></div>
+<button>메모 저장</button></div>
+<div class="list"><h2>최근 메모<small>전송 대기 0건</small></h2><ul><li><p>분류철 순서 바꾸는 기능 있으면 좋겠음</p><small><span>미분류</span><time>14:26</time></small></li><li><p>금요일까지 주간 보고 올리기</p><small><span>할일</span><time>11:40</time></small></li><li><p>리포트클립 개발 방법 문서 위치 확인</p><small><span>참조사항</span><time>09:14</time></small></li><li><p>빌드 서버 포트 3000 겹치면 끄기</p><small><span>개발환경</span><time>어제</time></small></li></ul></div></main><nav><span class="on"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L20 7l-3-3L5 16z"/></svg>입력</span><span class=""><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>검색</span><span class=""><svg viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3z"/></svg>분류철</span><span class=""><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>완료</span><span class=""><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>더보기</span></nav></section></body></html>
