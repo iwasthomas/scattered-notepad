@@ -1,6 +1,6 @@
 {
-  "name": "흩어진 메모장",
-  "short_name": "흩어진 메모장",
+  "name": "툭",
+  "short_name": "툭",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

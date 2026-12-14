@@ -11,7 +11,7 @@ const serif = Noto_Serif_KR({
 });
 
 export const metadata: Metadata = {
-  title: "흩어진 메모장",
+  title: "툭",
   manifest: "/manifest.webmanifest",
   icons: { apple: "/apple-touch-icon.png" },
 };
