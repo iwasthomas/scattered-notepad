@@ -27,7 +27,7 @@ export function FolderOverview({
 
   return (
     <div className="flex flex-col gap-2">
-      <Link href="/folders/unclassified" className={`${CARD} cursor-pointer bg-brand-surface`}>
+      <Link href="/folders/unclassified" className={`${CARD} cursor-pointer bg-brand-surface hover:border-border-strong`}>
         <span className="flex-1 font-medium">미분류함</span>
         <span className="text-sm text-on-brand-surface">
           {unclassified.count}건{unclassified.oldest && ` · ${daysSince(unclassified.oldest)}일 방치`}
@@ -37,7 +37,7 @@ export function FolderOverview({
       <ul className="flex flex-col gap-2">
         {active.map((folder) => (
           <li key={folder.id}>
-            <Link href={`/folders/${folder.id}`} className={`${CARD} cursor-pointer bg-surface`}>
+            <Link href={`/folders/${folder.id}`} className={`${CARD} cursor-pointer bg-surface hover:border-border-strong`}>
               <span className="flex-1 [overflow-wrap:anywhere]">
                 {folder.name}
                 {folder.is_todo && <TodoBadge />}
@@ -166,7 +166,7 @@ function ArchivedFolders({ folders }: { folders: FolderListItem[] }) {
 
   return (
     <details className="mt-4">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm text-muted-foreground">
+      <summary className="min-h-11 cursor-pointer py-2 text-sm text-muted-foreground hover:text-foreground">
         보관된 분류철 ({folders.length})
       </summary>
       <ul className="flex flex-col gap-2">

@@ -15,7 +15,7 @@ export function DoneScreen({ state, children }: { state: DoneState; children: Re
     startTransition(() => router.push(doneHref(next, todayKst())));
   }
 
-  const arrow = "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full";
+  const arrow = "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-surface-sunken";
 
   return (
     <div className="flex flex-col gap-4">
@@ -30,7 +30,7 @@ export function DoneScreen({ state, children }: { state: DoneState; children: Re
                 aria-pressed={selected}
                 onClick={() => !selected && go(switchPeriod(state, period, todayKst()))}
                 className={`min-h-11 flex-1 cursor-pointer rounded-full transition-colors duration-150 ease-out ${
-                  selected ? "bg-surface font-medium text-foreground" : "text-muted-foreground"
+                  selected ? "bg-surface font-medium text-foreground" : "text-muted-foreground hover:bg-surface-raised"
                 }`}
               >
                 {PERIOD_LABEL[period]}

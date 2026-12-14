@@ -7,7 +7,7 @@ export function BackToFolders() {
     <Link
       href="/folders"
       aria-label="분류철 목록으로"
-      className="-mb-4 inline-flex min-h-11 cursor-pointer items-center gap-1 pr-3 text-sm text-muted-foreground"
+      className="-mb-4 inline-flex min-h-11 cursor-pointer items-center gap-1 pr-3 text-sm text-muted-foreground hover:text-foreground hover:underline"
     >
       <ChevronLeft aria-hidden="true" size={18} strokeWidth={1.75} />
       분류철

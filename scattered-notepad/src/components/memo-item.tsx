@@ -64,7 +64,7 @@ export function MemoItem({
     <div className={`min-w-0 flex-1 p-3 ${check ? "pl-0" : ""}`}>{content}</div>
   );
   return (
-    <li className="rounded-[var(--radius-card)] border border-border bg-surface">
+    <li className="rounded-[var(--radius-card)] border border-border bg-surface has-[button:hover]:border-border-strong">
       {check ? (
         <div className="flex items-start">
           <div className="py-0.5 pl-1">{check}</div>

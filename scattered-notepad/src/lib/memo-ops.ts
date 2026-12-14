@@ -13,21 +13,24 @@ async function userId(client: Client): Promise<string | null> {
 }
 
 // 생성 전용. 같은 id가 이미 있으면 바꾸지 않고 성공으로 봅니다(재전송이 와도 분류철을 되돌리지 않음).
-// 새 메모는 항상 미분류입니다.
+// 분류철은 입력 화면에서 고른 것이고 없으면 미분류입니다. 그 분류철이 그사이 지워졌으면 미분류로 저장합니다(메모가 대기 목록에 갇히지 않게).
 export async function createMemo(
   client: Client,
-  input: { id: string; space: Space; body: string },
+  input: { id: string; space: Space; body: string; folderId?: string | null },
 ): Promise<Result> {
   if (input.body.trim() === "") return { ok: false, error: "메모가 비어 있습니다" };
   const uid = await userId(client);
   if (!uid) return { ok: false, error: "unauthorized" };
 
-  const { error } = await client
-    .from("memos")
-    .upsert(
-      { id: input.id, user_id: uid, space: input.space, body: input.body },
-      { onConflict: "id", ignoreDuplicates: true },
-    );
+  const insert = (folderId: string | null) =>
+    client
+      .from("memos")
+      .upsert(
+        { id: input.id, user_id: uid, space: input.space, body: input.body, folder_id: folderId },
+        { onConflict: "id", ignoreDuplicates: true },
+      );
+  let { error } = await insert(input.folderId ?? null);
+  if (error?.code === "23503" && input.folderId) ({ error } = await insert(null)); // 23503: 외래 키 위반
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 

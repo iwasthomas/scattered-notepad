@@ -167,3 +167,44 @@ test("PC에서 한글 마지막 글자를 조합하는 중에 Enter를 눌러도
   await expect(page.locator("#memo-error")).toHaveCount(0);
   expect(await countInDb(body)).toBe(1);
 });
+
+test("고른 분류철은 저장한 뒤와 다시 연 뒤에도 유지되고, 탭마다 따로다", async ({ page }) => {
+  const id = randomUUID();
+  const name = `${PREFIX} 고정 ${id.slice(0, 8)}`;
+  const { data: user } = await db.auth.getUser();
+  const folder = await db.from("folders").insert({ user_id: user.user!.id, space: "company", name }).select("id").single();
+  expect(folder.error).toBeNull();
+
+  const chips = page.getByRole("group", { name: "저장할 분류철" });
+  const chip = (label: string) => chips.getByRole("button", { name: label, exact: true });
+  const tab = (label: string) => page.getByRole("button", { name: label, exact: true });
+  const save = async (body: string) => {
+    await memoBox(page).fill(body);
+    await page.getByRole("button", { name: "저장", exact: true }).click();
+    await expect.poll(() => countInDb(body)).toBe(1);
+  };
+  const folderOf = async (body: string) =>
+    (await db.from("memos").select("folder_id").eq("body", body).single()).data?.folder_id;
+
+  await tab("회사").click();
+  await page.reload(); // 화면을 연 뒤에 만든 분류철은 다시 읽어야 보입니다.
+  await chip(name).click();
+  await expect(chip(name)).toHaveAttribute("aria-pressed", "true");
+
+  const first = `${PREFIX} 분류 첫째 ${id}`;
+  const second = `${PREFIX} 분류 둘째 ${id}`;
+  await save(first);
+  await page.reload();
+  await expect(chip(name)).toHaveAttribute("aria-pressed", "true");
+  await save(second);
+  expect(await folderOf(first)).toBe(folder.data!.id);
+  expect(await folderOf(second)).toBe(folder.data!.id);
+
+  await tab("개인").click();
+  await expect(chip("미분류")).toHaveAttribute("aria-pressed", "true");
+
+  // 분류철을 보관하면 미분류로 돌아갑니다.
+  await db.from("folders").update({ archived_at: new Date().toISOString() }).eq("id", folder.data!.id);
+  await tab("회사").click();
+  await expect(chip("미분류")).toHaveAttribute("aria-pressed", "true");
+});

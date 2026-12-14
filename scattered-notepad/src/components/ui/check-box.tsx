@@ -21,7 +21,7 @@ export function CheckBox({
       aria-label={label}
       aria-describedby={describedBy}
       onClick={onClick}
-      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full"
+      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-surface-sunken"
     >
       <span
         aria-hidden="true"

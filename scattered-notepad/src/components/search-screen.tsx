@@ -75,7 +75,7 @@ function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () =>
       aria-pressed={pressed}
       onClick={onClick}
       className={`relative inline-flex h-8 cursor-pointer items-center rounded-full border bg-surface px-3 text-sm transition-colors duration-150 ease-out before:absolute before:-inset-y-1.5 before:inset-x-0 ${
-        pressed ? "border-border-strong font-medium text-foreground" : "border-border text-muted-foreground"
+        pressed ? "border-border-strong font-medium text-foreground" : "border-border text-muted-foreground hover:border-border-strong hover:bg-surface-raised"
       }`}
     >
       {children}

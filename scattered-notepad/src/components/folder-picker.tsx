@@ -69,7 +69,7 @@ export function FolderPicker({
           type="button"
           aria-label="닫기"
           onClick={() => ref.current!.close()}
-          className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-surface"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-surface hover:bg-surface-sunken"
         >
           <X aria-hidden="true" size={20} strokeWidth={1.75} />
         </button>
@@ -92,7 +92,7 @@ export function FolderPicker({
                   type="button"
                   aria-current={current ? "true" : undefined}
                   onClick={() => void pick(row.id === null ? null : { id: row.id, name: row.name })}
-                  className={`flex min-h-12 w-full cursor-pointer items-center gap-3 text-left ${current ? "font-medium" : ""}`}
+                  className={`flex min-h-12 w-full cursor-pointer items-center gap-3 text-left hover:bg-surface ${current ? "font-medium" : ""}`}
                 >
                   <Icon aria-hidden="true" size={20} strokeWidth={1.75} className="shrink-0 text-muted-foreground" />
                   <span className="flex-1 [overflow-wrap:anywhere]">

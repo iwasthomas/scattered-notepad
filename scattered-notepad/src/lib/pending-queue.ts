@@ -5,7 +5,7 @@ import { del, entries, set } from "idb-keyval";
 import type { Space } from "./space";
 import type { Result } from "./types";
 
-export type PendingMemo = { id: string; space: Space; body: string; createdAt: string };
+export type PendingMemo = { id: string; space: Space; body: string; folderId?: string | null; createdAt: string };
 
 const PREFIX = "pending:";
 
@@ -27,12 +27,13 @@ async function refreshCount() {
   listeners.forEach((listener) => listener());
 }
 
-export async function enqueue(input: { space: Space; body: string }): Promise<{ id: string }> {
+export async function enqueue(input: { space: Space; body: string; folderId?: string | null }): Promise<{ id: string }> {
   if (input.body.trim() === "") throw new Error("메모가 비어 있습니다");
   const item: PendingMemo = {
     id: crypto.randomUUID(),
     space: input.space,
     body: input.body,
+    folderId: input.folderId ?? null,
     createdAt: new Date().toISOString(),
   };
   await set(PREFIX + item.id, item);

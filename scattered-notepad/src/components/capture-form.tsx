@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { CaptureFolderChips, useCaptureFolder } from "@/components/capture-folder";
 import { PendingCount, flushPending } from "@/components/pending-sync";
 import { Button } from "@/components/ui/button";
 import { enqueue } from "@/lib/pending-queue";
@@ -11,6 +12,7 @@ export function CaptureForm({ space }: { space: Space }) {
   const [error, setError] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
   const saving = useRef(false);
+  const folder = useCaptureFolder(space);
 
   async function save() {
     const box = ref.current!;
@@ -23,7 +25,7 @@ export function CaptureForm({ space }: { space: Space }) {
     saving.current = true;
     box.readOnly = true;
     try {
-      await enqueue({ space, body: box.value });
+      await enqueue({ space, body: box.value, folderId: folder?.id });
       box.value = "";
       box.style.height = "";
       setError("");
@@ -58,6 +60,7 @@ export function CaptureForm({ space }: { space: Space }) {
         void save();
       }}
     >
+      <CaptureFolderChips space={space} folder={folder} />
       <label htmlFor="memo" className="sr-only">
         메모
       </label>

@@ -18,11 +18,11 @@ type Item = { href: string; label: string; Icon: typeof PencilLine };
 
 function NavItem({ item, current, vertical }: { item: Item; current: boolean; vertical: boolean }) {
   const layout = vertical
-    ? "min-h-11 flex-row gap-3 rounded-full px-4"
+    ? "min-h-11 flex-row gap-3 rounded-full px-4 hover:bg-surface-sunken"
     : "min-h-14 flex-1 flex-col justify-center gap-0.5 text-[13px]";
   const tone = current ? "font-medium text-foreground" : "text-muted-foreground";
   const pill = current ? "bg-surface-sunken" : "";
-  const className = `flex items-center ${layout} ${tone} ${vertical ? pill : ""}`;
+  const className = `flex items-center hover:text-foreground ${layout} ${tone} ${vertical ? pill : ""}`;
 
   return (
     <Link href={item.href} aria-current={current ? "page" : undefined} className={`${className} cursor-pointer`}>
@@ -66,7 +66,7 @@ function MoreMenu({ current, isCurrent }: { current: boolean; isCurrent: (href: 
       <button
         type="button"
         popoverTarget="more-menu"
-        className={`flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 text-[13px] ${tone}`}
+        className={`flex min-h-14 flex-1 cursor-pointer hover:text-foreground flex-col items-center justify-center gap-0.5 text-[13px] ${tone}`}
       >
         <span className={`rounded-full px-4 py-0.5 ${current ? "bg-surface-sunken" : ""}`}>
           <Ellipsis aria-hidden="true" size={20} strokeWidth={1.75} />

@@ -89,7 +89,7 @@ export function MemoEditDialog({
             type="button"
             aria-label="닫기"
             onClick={() => ref.current!.close()}
-            className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-surface"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-surface hover:bg-surface-sunken"
           >
             <X aria-hidden="true" size={20} strokeWidth={1.75} />
           </button>
@@ -113,7 +113,7 @@ export function MemoEditDialog({
             type="button"
             aria-label={`분류철: ${folder.name}`}
             onClick={() => setPicking(true)}
-            className="relative inline-flex h-8 max-w-[60%] cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-3 text-sm before:absolute before:-inset-y-1.5 before:inset-x-0"
+            className="relative inline-flex h-8 max-w-[60%] cursor-pointer items-center gap-1 rounded-full border border-border bg-surface hover:border-border-strong px-3 text-sm before:absolute before:-inset-y-1.5 before:inset-x-0"
           >
             <span className="truncate">{folder.name}</span>
             <ChevronDown aria-hidden="true" size={16} strokeWidth={1.75} className="shrink-0" />
@@ -121,7 +121,7 @@ export function MemoEditDialog({
           <button
             type="button"
             onClick={() => void act("archive", () => setArchived(memo.id, true))}
-            className="relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-3 text-sm before:absolute before:-inset-y-1.5 before:inset-x-0"
+            className="relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface hover:border-border-strong px-3 text-sm before:absolute before:-inset-y-1.5 before:inset-x-0"
           >
             <Archive aria-hidden="true" size={16} strokeWidth={1.75} />
             {busy === "archive" ? "보관 중…" : "보관"}
