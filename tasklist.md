@@ -89,8 +89,17 @@
 - [x] **입력 화면 시안 선택**: 배치는 P2(세 칸), 모양은 TS1(흰 바탕, 가는 선, 파랑은 선택 표시·커서·저장에만). 시안: `docs/designs/mockups/p2/taste/mockup.png`(원본 `mockup.html`), 배치 원본 `docs/designs/mockups/pc-layouts/mockup.html`. 기존의 "세리프 시안 유지" 판단을 대신함
 - [ ] **TS1을 앱에 구현**: PC는 분류철 칸·목록(검색)·쓰기 칸의 세 칸, 휴대폰은 쓰기 칸을 크게 두고 하단 5칸. 저장은 분류철을 미리 고른 뒤 저장 버튼 한 번(지금과 같음)
   - 시안에서 빠진 '아이디어' 칩을 넣음(분류철은 사용자가 만든 것을 모두 보여 줌)
-  - 먼저 고칠 문서: `design-system/MASTER.md`(지금 양식과 다름), 설계 문서의 PC 메뉴 구성
+  - [x] 먼저 고칠 문서: `design-system/MASTER.md`(TS1로 전면 개정), 설계 문서의 PC 메뉴 구성 (2026-12-15). `design-system/pages/*.md` 8개도 TS1로 고침(2026-12-15). 남은 것: 구현 때 정할 점(PC에서 분류철을 누르면 목록이 같은 화면에서 바뀌는지, 주소를 따로 두는지)
   - 시안에서 확인하지 않은 것: 올림·누름·키보드 초점 상태, 옅은 구분선의 3:1 대비, 실제 휴대폰과 화면 키보드
+
+### Claude Code 설정·자동화 (2026-12-15 /doctor, claude-automation-recommender 결과)
+- [x] **훅 1: `.env*`와 `src/lib/database.types.ts` 편집 막기**: `.claude/settings.json`의 PreToolUse(Edit|Write). 비밀 키 파일과 `gen:types`가 덮어쓰는 생성 파일을 보호. 가장 먼저 만들기로 권함 → **2026-12-15 완료: `.claude/hooks/block-protected-files.mjs`, 두 경로 모두 종료 코드 2로 막힘 확인**
+- [x] **훅 2: 코드 수정 뒤 타입 검사**: PostToolUse로 `npm run typecheck`. `src/**/*.ts(x)` 수정에만 걸고, 오래 걸리면 `async` → **2026-12-15 완료: `.claude/hooks/typecheck.mjs`, 약 3초라 동기 실행(`async` 아님), 타입 오류 파일로 실패 확인**
+- [x] **스킬 1: `deploy-and-measure`**(사용자만 호출, `disable-model-invocation: true`): `npx vercel deploy --prod --yes` → `npm run measure:prod` → 숫자 보고. 위치 `.claude/skills/deploy-and-measure/SKILL.md` → **2026-12-15 완료: `.claude/skills/deploy-and-measure/SKILL.md` 작성, 아직 실제 배포로 실행해 보지 않음**
+- [x] **스킬 2: `screen-check`**(사용자만 호출): `MASTER.md` 7절 점검표를 375/768/1024/1360px 캡처와 함께 확인. TS1 구현 때 사용 → **2026-12-15 완료: `.claude/skills/screen-check/SKILL.md` 작성, TS1 구현 때 처음 씀**
+- [x] **서브에이전트: `rls-reviewer`**(읽기 전용): `../supabase/migrations` 수정 때 RLS 정책이 빠지거나 넓어지지 않았는지 검토. 위치 `.claude/agents/rls-reviewer.md` → **2026-12-15 완료: `.claude/agents/rls-reviewer.md` 작성, 다음 마이그레이션 수정 때 처음 씀**
+- [ ] **연결 서비스 정리 결정**: Vercel 연결(도구 308개), Claude Docs, 중복된 Context7 연결을 끌지 정하기. 계정 설정이라 Claude Duet 등 다른 곳에도 적용되므로 Duet이 쓰는 연결인지 확인 뒤에 끔. 절감은 상주 약 4k 토큰(전체의 1%)으로 작음. `claude-code-setup` 플러그인은 12-15에 써서 유지
+- [ ] **긴 세션 정리**: 작업이 바뀔 때 `/clear`(대화가 전체의 약 46%였음). 이번 세션은 디자인·문서·점검이 섞여 길어짐
 
 ### 설계를 다시 고칠 계기 (2026-11-29 리뷰 반영 시 정리)
 결과가 나오면 설계 문서의 해당 부분을 갱신합니다.
