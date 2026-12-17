@@ -1,18 +1,28 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CaptureFolderChips, useCaptureFolder, type CaptureFolders } from "@/components/capture-folder";
 import { PendingCount, flushPending } from "@/components/pending-sync";
 import { Button } from "@/components/ui/button";
-import { enqueue } from "@/lib/pending-queue";
+import { enqueue, pendingItems, type PendingMemo } from "@/lib/pending-queue";
 import type { Space } from "@/lib/space";
 
-// 저장하면 전송 대기 목록에 먼저 쓰고, 쓰기에 성공하면 서버 응답을 기다리지 않고 입력창을 비웁니다.
+const none: PendingMemo[] = [];
+
+// 쓰기 칸(MASTER 4절 "쓰기 칸", pages/capture.md).
+// 저장하면 전송 대기 목록에 먼저 쓰고, 쓰기에 성공하면 서버 응답을 기다리지 않고 쓰기 영역을 비웁니다.
 export function CaptureForm({ space, folders }: { space: Space; folders: CaptureFolders | null }) {
   const [error, setError] = useState("");
+  const [last, setLast] = useState<{ id: string; text: string } | null>(null);
   const ref = useRef<HTMLTextAreaElement>(null);
   const saving = useRef(false);
   const folder = useCaptureFolder(space);
+  const pending = useSyncExternalStore(pendingItems.subscribe, pendingItems.get, () => none);
+
+  // PC(마우스·넓은 화면)는 화면이 열리면 커서가 쓰기 영역에 있습니다. 휴대폰은 키보드가 갑자기 올라오지 않게 두지 않습니다.
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 48rem) and (pointer: fine)").matches) ref.current?.focus();
+  }, []);
 
   async function save() {
     const box = ref.current!;
@@ -25,9 +35,10 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
     saving.current = true;
     box.readOnly = true;
     try {
-      await enqueue({ space, body: box.value, folderId: folder?.id });
+      const body = box.value;
+      const { id } = await enqueue({ space, body, folderId: folder?.id });
+      setLast({ id, text: `${body.trim().split("\n", 1)[0].slice(0, 24)} (${folder?.name ?? "미분류"})` });
       box.value = "";
-      box.style.height = "";
       setError("");
       void flushPending();
     } catch {
@@ -40,40 +51,34 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
 
   const enterWhileComposing = useRef(false);
 
-  // Enter 저장. 빈 입력창에서는 오류를 띄우지 않고 무시합니다(버튼으로 저장할 때만 이유를 보여 줌).
+  // Enter 저장. 빈 쓰기 영역에서는 오류를 띄우지 않고 무시합니다(버튼으로 저장할 때만 이유를 보여 줌).
   function saveByKey() {
     if (ref.current!.value.trim() === "") return;
     void save();
   }
 
-  // 내용에 맞춰 커지되 화면의 40%까지만(design-system/pages/capture.md).
-  function grow(box: HTMLTextAreaElement) {
-    box.style.height = "";
-    box.style.height = `${Math.min(box.scrollHeight + 2, window.innerHeight * 0.4)}px`;
-  }
+  const lastWaiting = last !== null && pending.some((item) => item.id === last.id);
 
   return (
     <form
-      className="flex flex-col gap-2"
+      className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
-      <CaptureFolderChips space={space} folder={folder} folders={folders} />
-      <label htmlFor="memo" className="sr-only">
-        메모
+      <label htmlFor="memo" className="sr-only md:not-sr-only md:mb-3 md:text-[13px] md:text-muted-foreground">
+        새 메모
       </label>
       <textarea
         id="memo"
         ref={ref}
-        rows={4}
         placeholder="메모를 적으세요"
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? "memo-error" : undefined}
-        // 카카오톡 PC처럼 Enter는 저장, Shift+Enter는 줄바꿈. 휴대폰(손가락 입력)에서는 Enter가 줄바꿈이고 버튼으로 저장합니다.
+        // 카카오톡 PC처럼 Enter는 저장, Shift+Enter는 줄바꿈(Ctrl+Enter도 저장). 휴대폰(손가락 입력)에서는 Enter가 줄바꿈이고 버튼으로 저장합니다.
         // 한글은 마지막 글자가 조합 중일 때 Enter를 누르게 되므로, 그때는 조합이 끝난(글자가 확정된) 뒤에 저장합니다.
-        // 브라우저에 따라 조합을 끝낸 Enter가 한 번 더 오는데, 그때는 입력창이 이미 비어 있으므로 조용히 무시합니다.
+        // 브라우저에 따라 조합을 끝낸 Enter가 한 번 더 오는데, 그때는 쓰기 영역이 이미 비어 있으므로 조용히 무시합니다.
         onKeyDown={(event) => {
           if (event.key !== "Enter" || event.shiftKey) return;
           if (!window.matchMedia("(pointer: fine)").matches) return;
@@ -84,22 +89,30 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
         onCompositionEnd={() => {
           if (!enterWhileComposing.current) return;
           enterWhileComposing.current = false;
-          setTimeout(saveByKey, 0); // 확정된 글자가 입력창 값에 들어간 뒤
+          setTimeout(saveByKey, 0); // 확정된 글자가 쓰기 영역 값에 들어간 뒤
         }}
-        onInput={(event) => {
-          grow(event.currentTarget);
+        onInput={() => {
           if (error) setError("");
         }}
-        className="min-h-[calc(4lh+1.5rem)] w-full resize-none rounded-[var(--radius-card)] border border-border-strong bg-surface p-3 text-base leading-[1.7] whitespace-pre-wrap placeholder:text-subtle"
+        // 상자로 두르지 않고 위 굵은 선·아래 옅은 선 사이에 씁니다. 초점은 파랑 커서로 보입니다.
+        className="mt-3 min-h-[calc(4lh+2rem)] w-full flex-1 resize-none border-b border-b-border md:border-t md:border-t-foreground bg-transparent py-4 text-lg leading-[1.8] whitespace-pre-wrap caret-accent placeholder:text-muted-foreground focus-visible:outline-none md:mt-0"
       />
       {error && (
-        <p id="memo-error" role="alert" className="text-sm text-danger">
+        <p id="memo-error" role="alert" className="mt-2 text-sm text-danger">
           {error}
         </p>
       )}
-      <div className="flex items-center justify-between gap-4">
+      {/* 휴대폰은 목록이 없으므로 방금 저장한 메모를 한 줄로 알립니다. */}
+      <p aria-live="polite" className="mt-2 min-h-5 truncate text-[13px] text-muted-foreground md:hidden">
+        {last && `방금 저장: ${last.text}${lastWaiting ? " (전송 대기)" : ""}`}
+      </p>
+      <div className="mt-3 md:mt-4">
+        <CaptureFolderChips space={space} folder={folder} folders={folders} />
+      </div>
+      <div className="mt-3 flex items-center gap-4 md:mt-4 md:justify-end">
         <PendingCount />
-        <Button variant="primary" type="submit">
+        <kbd className="hidden font-sans text-[13px] text-muted-foreground md:inline">Enter</kbd>
+        <Button variant="primary" type="submit" className="flex-1 md:flex-none">
           저장
         </Button>
       </div>

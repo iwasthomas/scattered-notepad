@@ -22,19 +22,6 @@ export type MemoListItem = {
 const MEMO_FIELDS = "id, space, body, created_at, written_at, archived_at, completed_at, folder_id";
 const MEMO_COLUMNS = `${MEMO_FIELDS}, folder:folders(name)`;
 
-// 보관하지 않은 최근 메모. 전송 대기 중인 메모는 화면(recent-memo-list.tsx)이 위에 얹습니다.
-export async function recentMemos(client: Client, space: Space, limit = 10): Promise<MemoListItem[]> {
-  const { data, error } = await client
-    .from("memos")
-    .select(MEMO_COLUMNS)
-    .eq("space", space)
-    .is("archived_at", null)
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  if (error) throw new Error(error.message);
-  return data;
-}
-
 export type MemoCursor = { created_at: string; id: string };
 export type MemoPage = { items: MemoListItem[]; next: MemoCursor | null };
 
@@ -61,6 +48,11 @@ async function memoPage(
   const items = rows.slice(0, PAGE);
   const last = items.at(-1);
   return { items, next: rows.length > PAGE && last ? { created_at: last.created_at, id: last.id } : null };
+}
+
+// 탭의 모든 메모(보관한 메모 제외). 입력 화면 목록 칸의 "전체".
+export function spaceMemos(client: Client, space: Space, cursor?: MemoCursor) {
+  return memoPage(client, (q) => q.eq("space", space).is("archived_at", null), cursor);
 }
 
 // 보관한 메모.

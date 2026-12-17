@@ -22,6 +22,18 @@ test.beforeEach(async ({ page }) => {
 });
 
 const memoBox = (page: Page) => page.getByRole("textbox", { name: "메모" });
+// PC는 목록 칸의 행, 휴대폰은 목록이 없으므로 "방금 저장: 본문 앞 24자 (분류철)" 줄로 확인합니다(pages/capture.md).
+const row = (page: Page, body: string) => page.getByRole("listitem").filter({ hasText: body.split("\n")[0] });
+const justSaved = (page: Page) => page.getByText(/^방금 저장:/);
+async function expectShown(page: Page, isMobile: boolean, body: string) {
+  if (isMobile) await expect(justSaved(page)).toContainText(body.slice(0, 24));
+  else await expect(row(page, body)).toBeVisible();
+}
+// 탭 전환이 끝나고(aria-busy) 목록 칸의 새 목록까지 도착한 상태.
+async function settle(page: Page) {
+  await expect(page.locator("#capture[aria-busy='false']")).toBeVisible();
+  await expect(page.getByText("불러오는 중…")).toBeHidden();
+}
 
 async function countInDb(body: string) {
   const { count, error } = await db.from("memos").select("id", { count: "exact", head: true }).eq("body", body);
@@ -29,14 +41,15 @@ async function countInDb(body: string) {
   return count;
 }
 
-test("저장하면 입력창이 비고 최근 메모에 나온다", async ({ page }) => {
+test("저장하면 입력창이 비고 목록(휴대폰은 방금 저장 줄)에 나온다", async ({ page, isMobile }) => {
   const body = `${PREFIX} 저장 ${randomUUID()}\n둘째 줄`;
   await memoBox(page).fill(body);
   await page.getByRole("button", { name: "저장", exact: true }).click();
 
   await expect(memoBox(page)).toHaveValue("");
   await expect(page.getByText("전송 대기 0건")).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: body.split("\n")[0] })).toBeVisible();
+  await expectShown(page, isMobile, body);
+  if (isMobile) await expect(justSaved(page)).toContainText("(미분류)");
   expect(await countInDb(body)).toBe(1);
 });
 
@@ -67,7 +80,7 @@ test("빈 메모는 저장하지 않고 이유를 보여 준다", async ({ page 
   await expect(page.getByText("전송 대기 0건")).toBeVisible();
 });
 
-test("⑤ 서버에 보내지 못하면 전송 대기로 남고, 복구 후 한 번만 저장된다", async ({ page }) => {
+test("⑤ 서버에 보내지 못하면 전송 대기로 남고, 복구 후 한 번만 저장된다", async ({ page, isMobile }) => {
   // 서버 액션 요청(Next-Action 헤더가 붙은 POST)만 끊습니다.
   await page.route("**/*", (route) =>
     route.request().method() === "POST" && route.request().headers()["next-action"]
@@ -80,16 +93,25 @@ test("⑤ 서버에 보내지 못하면 전송 대기로 남고, 복구 후 한 
   await page.getByRole("button", { name: "저장", exact: true }).click();
   await expect(memoBox(page)).toHaveValue(""); // 서버 응답을 기다리지 않고 비움
   await expect(page.getByText("전송 대기 1건")).toBeVisible();
-  // 서버에 닿기 전에도 최근 메모 맨 위에 "전송 대기"로 보입니다(카카오톡 나에게 보내기처럼).
-  await expect(page.getByRole("listitem").first()).toContainText(body);
-  await expect(page.getByRole("listitem").first()).toContainText("전송 대기");
+  // 서버에 닿기 전에도 바로 "전송 대기"로 보입니다(카카오톡 나에게 보내기처럼). PC는 목록 맨 위, 휴대폰은 방금 저장 줄 끝.
+  if (isMobile) {
+    await expect(justSaved(page)).toContainText(body.slice(0, 24));
+    await expect(justSaved(page)).toContainText("(전송 대기)");
+  } else {
+    await expect(page.getByRole("listitem").first()).toContainText(body);
+    await expect(page.getByRole("listitem").first()).toContainText("전송 대기");
+  }
   expect(await countInDb(body)).toBe(0);
 
   await page.unrouteAll();
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(page.getByText("전송 대기 0건")).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: body })).toHaveCount(1);
-  await expect(page.getByRole("listitem").filter({ hasText: body })).toContainText("미분류");
+  if (isMobile) {
+    await expect(justSaved(page)).not.toContainText("(전송 대기)");
+  } else {
+    await expect(row(page, body)).toHaveCount(1);
+    await expect(row(page, body)).toContainText("미분류");
+  }
 
   // 다시 열어도(화면 열릴 때 flush) 두 번 저장되지 않음
   await page.reload();
@@ -97,7 +119,7 @@ test("⑤ 서버에 보내지 못하면 전송 대기로 남고, 복구 후 한 
   expect(await countInDb(body)).toBe(1);
 });
 
-test("탭을 바꾸면 그 탭의 메모만 보이고, 고른 탭은 다시 열어도 유지된다", async ({ page }) => {
+test("탭을 바꾸면 그 탭의 메모만 보이고, 고른 탭은 다시 열어도 유지된다", async ({ page, isMobile }) => {
   const id = randomUUID();
   const tab = (name: string) => page.getByRole("button", { name, exact: true });
   const company = `${PREFIX} 회사 탭 ${id}`;
@@ -106,27 +128,34 @@ test("탭을 바꾸면 그 탭의 메모만 보이고, 고른 탭은 다시 열�
   await tab("회사").click();
   await memoBox(page).fill(company);
   await page.getByRole("button", { name: "저장", exact: true }).click();
-  await expect(page.getByRole("listitem").filter({ hasText: company })).toBeVisible();
+  await expectShown(page, isMobile, company);
 
   await tab("개인").click();
   await expect(tab("개인")).toHaveAttribute("aria-current", "true");
-  await expect(page.locator("section[aria-busy='false']")).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: company })).toHaveCount(0);
+  await settle(page);
+  if (!isMobile) await expect(row(page, company)).toHaveCount(0);
   await memoBox(page).fill(personal);
   await page.getByRole("button", { name: "저장", exact: true }).click();
-  await expect(page.getByRole("listitem").filter({ hasText: personal })).toBeVisible();
+  await expectShown(page, isMobile, personal);
   await expect(page.getByText("전송 대기 0건")).toBeVisible();
 
   await page.reload();
   await expect(tab("개인")).toHaveAttribute("aria-current", "true");
-  await expect(page.getByRole("listitem").filter({ hasText: personal })).toBeVisible();
+  if (!isMobile) await expect(row(page, personal)).toBeVisible();
 
   await tab("회사").click();
-  await expect(page.locator("section[aria-busy='false']")).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: company })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: personal })).toHaveCount(0);
-  expect(await countInDb(company)).toBe(1);
-  expect(await countInDb(personal)).toBe(1);
+  await settle(page);
+  if (!isMobile) {
+    await expect(row(page, company)).toBeVisible();
+    await expect(row(page, personal)).toHaveCount(0);
+  }
+  await expect.poll(() => countInDb(company)).toBe(1);
+  await expect.poll(() => countInDb(personal)).toBe(1);
+  const { data } = await db.from("memos").select("body, space").in("body", [company, personal]);
+  expect(Object.fromEntries((data ?? []).map((m) => [m.body, m.space]))).toEqual({
+    [company]: "company",
+    [personal]: "personal",
+  });
 });
 
 test("PC에서는 Enter로 저장하고 Shift+Enter는 줄바꿈이다", async ({ page, isMobile }) => {
@@ -207,4 +236,21 @@ test("고른 분류철은 저장한 뒤와 다시 연 뒤에도 유지되고, �
   await db.from("folders").update({ archived_at: new Date().toISOString() }).eq("id", folder.data!.id);
   await tab("회사").click();
   await expect(chip("미분류")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("PC에서 탭을 누르자마자 Enter로 저장해도 새 탭에 들어간다", async ({ page, isMobile }) => {
+  // 2026-12-17 검토에서 발견: 탭이 분류철 칸으로 옮겨 간 뒤 서버 응답 전에는 쓰기 칸이 앞 탭이었음.
+  test.skip(isMobile, "PC 분류철 칸의 탭");
+  const tab = (name: string) => page.getByRole("button", { name, exact: true });
+  await tab("회사").click();
+  await settle(page);
+  const body = `${PREFIX} 전환 중 ${randomUUID()}`;
+  await tab("개인").click();
+  await memoBox(page).fill(body);
+  await memoBox(page).press("Enter");
+  await expect.poll(async () => (await db.from("memos").select("space").eq("body", body).maybeSingle()).data?.space).toBe(
+    "personal",
+  );
+  await tab("회사").click();
+  await settle(page);
 });

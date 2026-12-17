@@ -61,12 +61,17 @@ function LoadedChips({ space, folder, folders }: ChipsProps & { folders: Capture
   return <Chips space={space} folder={folder} folders={loaded} />;
 }
 
-// 미분류와 그 탭의 분류철을 한 줄에 늘어놓습니다(넘치면 다음 줄). 한 번 누르면 바뀝니다.
+// 분류철 세그먼트 줄(MASTER 4절): 미분류와 그 탭의 분류철을 같은 폭 칸으로 전부 늘어놓습니다(넘치면 다음 줄).
+// 칸 사이는 1px 선, 고른 칸은 파랑 글자 + 굵은 글씨 + 아래 2px 파랑 줄. 한 번 누르면 바뀝니다.
 function Chips({ space, folder, folders }: ChipsProps & { folders: { id: string; name: string }[] | null }) {
   const rows = [{ id: null, name: "미분류" }, ...(folders ?? (folder ? [folder] : []))];
 
   return (
-    <div role="group" aria-label="저장할 분류철" className="flex flex-wrap gap-x-2">
+    <div
+      role="group"
+      aria-label="저장할 분류철"
+      className="flex flex-wrap overflow-hidden rounded-box border-t border-l border-border"
+    >
       {rows.map((row) => {
         const selected = row.id === (folder?.id ?? null);
         return (
@@ -75,17 +80,13 @@ function Chips({ space, folder, folders }: ChipsProps & { folders: { id: string;
             type="button"
             aria-pressed={selected}
             onClick={() => remember(space, row.id === null ? null : { id: row.id, name: row.name })}
-            className="group flex min-h-11 max-w-full cursor-pointer items-center"
+            className={`min-h-11 min-w-0 flex-1 basis-20 cursor-pointer truncate border-r border-b border-border px-2 text-[13px] transition-colors duration-150 ease-out md:min-h-9 md:basis-28 md:text-sm ${
+              selected
+                ? "font-medium text-accent shadow-[inset_0_-2px_0_var(--color-accent)]"
+                : "text-muted-foreground hover:bg-surface-sunken hover:text-foreground"
+            }`}
           >
-            <span
-              className={`flex h-8 min-w-0 items-center rounded-full px-3 text-sm transition-colors duration-150 ease-out ${
-                selected
-                  ? "border-2 border-foreground bg-surface font-medium"
-                  : "border border-border bg-surface group-hover:border-border-strong group-hover:bg-surface-raised"
-              }`}
-            >
-              <span className="truncate">{row.name}</span>
-            </span>
+            {row.name}
           </button>
         );
       })}

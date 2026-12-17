@@ -62,7 +62,7 @@ export function FolderPicker({
     >
       <div aria-hidden="true" className="mx-auto mb-3 h-1 w-9 rounded-full bg-border-strong md:hidden" />
       <div className="flex items-center justify-between gap-2">
-        <h2 id="picker-title" className="font-serif text-lg font-medium">
+        <h2 id="picker-title" className="text-lg font-medium">
           분류철 옮기기
         </h2>
         <button

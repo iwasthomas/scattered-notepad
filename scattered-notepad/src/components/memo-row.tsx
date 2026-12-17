@@ -1,0 +1,39 @@
+import { formatListTime } from "@/lib/format";
+import type { MemoListItem } from "@/lib/queries";
+
+// 입력 화면 목록 칸의 메모 행(MASTER 4절): 첫 줄 15px 본문 한 줄(넘치면 말줄임), 둘째 줄 13px `분류철 · 시각`.
+// 행 사이 1px 선, 마우스를 올리면 옅은 면. waiting: 아직 서버에 닿지 않은 메모라 분류철 자리에 "전송 대기".
+export function MemoRow({
+  memo,
+  waiting = false,
+  onOpen,
+}: {
+  memo: Omit<MemoListItem, "completed_at">;
+  waiting?: boolean;
+  onOpen?: () => void;
+}) {
+  const folder = waiting ? "전송 대기" : (memo.folder?.name ?? "미분류");
+  const content = (
+    <>
+      <span className="block truncate text-[15px]">{memo.body.split("\n", 1)[0]}</span>
+      <span className="block truncate text-[13px] text-muted-foreground tabular-nums">
+        {folder} · {formatListTime(memo.written_at ?? memo.created_at)}
+      </span>
+    </>
+  );
+  return (
+    <li className="border-b border-border">
+      {onOpen ? (
+        <button
+          type="button"
+          onClick={onOpen}
+          className="block w-full cursor-pointer px-4 py-3 text-left transition-colors duration-150 ease-out hover:bg-surface-sunken"
+        >
+          {content}
+        </button>
+      ) : (
+        <div className="px-4 py-3">{content}</div>
+      )}
+    </li>
+  );
+}

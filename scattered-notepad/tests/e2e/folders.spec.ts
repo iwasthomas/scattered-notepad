@@ -70,7 +70,8 @@ test("분류철을 만들고, 같은 이름은 거부하고, 이름을 바꾼다
   await page.getByRole("button", { name: "만들기", exact: true }).click();
   await expect(page.locator("#folder-error")).toHaveText("같은 이름의 분류철이 이미 있습니다.");
 
-  await page.getByRole("link", { name: new RegExp(name.slice(-8)) }).click();
+  // PC는 왼쪽 분류철 칸에도 같은 이름의 링크가 있으므로 화면 본문에서 고릅니다.
+  await page.getByRole("main").getByRole("link", { name: new RegExp(name.slice(-8)) }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
   await expect(page.getByText("이 분류철에는 메모가 없습니다.")).toBeVisible();
   await page.getByRole("button", { name: "이름 바꾸기" }).click();

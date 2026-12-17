@@ -14,7 +14,7 @@ export default async function FoldersPage() {
   return (
     <>
       <PageTitle>분류철</PageTitle>
-      <SpaceScreen space={space}>
+      <SpaceScreen>
         <Suspense fallback={<p className="text-sm text-muted-foreground">불러오는 중…</p>}>
           <Folders space={space} />
         </Suspense>

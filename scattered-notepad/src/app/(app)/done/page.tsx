@@ -20,7 +20,7 @@ export default async function DonePage({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageTitle>완료</PageTitle>
-      <SpaceScreen space={space}>
+      <SpaceScreen>
         <DoneScreen state={state}>
           <Suspense fallback={<p className="text-sm text-muted-foreground">불러오는 중…</p>}>
             <Done state={state} space={space} />

@@ -15,6 +15,7 @@ import {
   completedMemos,
   folderMemos,
   listFolders,
+  spaceMemos,
   unclassifiedMemos,
   type DoneCursor,
   type DonePage,
@@ -64,6 +65,7 @@ async function load<T>(read: (client: Awaited<ReturnType<typeof createClient>>) 
 
 // 목록의 "더 보기". 어떤 목록인지는 source로 고릅니다.
 export type MemoSource =
+  | { kind: "all"; space: string }
   | { kind: "archived"; space: string }
   | { kind: "folder"; folderId: string }
   | { kind: "unclassified"; space: string };
@@ -72,6 +74,7 @@ export async function moreMemos(source: MemoSource, cursor: MemoCursor): Promise
   return load((client) => {
     if (source.kind === "folder") return folderMemos(client, source.folderId, cursor);
     const space = toSpace(source.space);
+    if (source.kind === "all") return spaceMemos(client, space, cursor);
     return source.kind === "archived" ? archivedMemos(client, space, cursor) : unclassifiedMemos(client, space, cursor);
   });
 }

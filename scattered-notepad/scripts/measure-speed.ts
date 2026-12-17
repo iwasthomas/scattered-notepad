@@ -44,6 +44,8 @@ async function measureTabs(page: Page) {
     await button.and(page.locator("[aria-current=true]")).waitFor();
     tab.push(Date.now() - start);
     await page.locator("section[aria-busy='false']").waitFor();
+    // 탭 값이 맞춰진 뒤에도 목록 칸은 새 목록을 따로 받으므로 "불러오는 중…"이 사라질 때까지 잽니다(2026-12-17 TS1).
+    await page.getByText("불러오는 중…").waitFor({ state: "hidden" });
     tabList.push(Date.now() - start);
   }
   return { tab, tabList };

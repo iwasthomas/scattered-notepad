@@ -42,3 +42,11 @@ export function formatMonthDay(iso: string): string {
   const d = kst(new Date(iso));
   return `${d.month}/${d.day}`;
 }
+
+// 입력 화면 목록 칸의 시각(MASTER 4절): 오늘(한국 시간)이면 "09:12", 그 전이면 "12/11".
+export function formatListTime(iso: string, now: Date = new Date()): string {
+  const d = kst(new Date(iso));
+  const today = kst(now);
+  const same = d.year === today.year && d.month === today.month && d.day === today.day;
+  return same ? `${d.hour}:${d.minute}` : `${d.month}/${d.day}`;
+}

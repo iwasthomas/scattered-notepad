@@ -43,6 +43,12 @@ async function row(id: string) {
 
 const card = (page: Page, body: string) => page.getByRole("listitem").filter({ hasText: body });
 
+// 메모 목록을 엽니다. PC는 입력 화면 목록 칸, 휴대폰은 입력 화면에 목록이 없으므로 검색 화면(보관 제외)에서 찾습니다.
+async function openList(page: Page, isMobile: boolean, memo: { id: string }) {
+  if (isMobile) await page.goto(`/search?q=${memo.id}&archived=0`);
+  else await page.reload();
+}
+
 async function openArchive(page: Page) {
   const more = page.getByRole("button", { name: "더보기" });
   if (await more.isVisible()) await more.click(); // 모바일은 "더보기" 안에 있음
@@ -50,9 +56,9 @@ async function openArchive(page: Page) {
   await expect(page.getByRole("heading", { name: "보관함" })).toBeVisible();
 }
 
-test("최근 메모를 눌러 본문을 고치고 저장한다", async ({ page }) => {
+test("목록의 메모를 눌러 본문을 고치고 저장한다", async ({ page, isMobile }) => {
   const memo = await seed("수정");
-  await page.reload();
+  await openList(page, isMobile, memo);
   await card(page, memo.body).click();
 
   const dialog = page.getByRole("dialog");
@@ -65,9 +71,9 @@ test("최근 메모를 눌러 본문을 고치고 저장한다", async ({ page }
   expect((await row(memo.id))?.body).toBe(changed);
 });
 
-test("빈 본문은 저장하지 않고 이유를 보여 준다", async ({ page }) => {
+test("빈 본문은 저장하지 않고 이유를 보여 준다", async ({ page, isMobile }) => {
   const memo = await seed("빈 본문");
-  await page.reload();
+  await openList(page, isMobile, memo);
   await card(page, memo.body).click();
 
   const dialog = page.getByRole("dialog");
@@ -77,9 +83,9 @@ test("빈 본문은 저장하지 않고 이유를 보여 준다", async ({ page 
   expect((await row(memo.id))?.body).toBe(memo.body);
 });
 
-test("보관하면 최근 메모에서 빠지고 보관함에 나오며, 보관 해제하면 돌아온다", async ({ page }) => {
+test("보관하면 목록에서 빠지고 보관함에 나오며, 보관 해제하면 돌아온다", async ({ page, isMobile }) => {
   const memo = await seed("보관");
-  await page.reload();
+  await openList(page, isMobile, memo);
   await card(page, memo.body).click();
   await page.getByRole("dialog").getByRole("button", { name: "보관" }).click();
 

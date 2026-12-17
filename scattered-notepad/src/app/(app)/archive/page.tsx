@@ -14,7 +14,7 @@ export default async function ArchivePage() {
   return (
     <>
       <PageTitle>보관함</PageTitle>
-      <SpaceScreen space={space}>
+      <SpaceScreen>
         <Suspense fallback={<p className="text-sm text-muted-foreground">불러오는 중…</p>}>
           <Archived space={space} />
         </Suspense>

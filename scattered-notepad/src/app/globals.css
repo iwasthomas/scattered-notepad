@@ -1,49 +1,61 @@
 @import "tailwindcss";
 
-/* 값의 기준은 design-system/MASTER.md. 컴포넌트에서는 이 변수 이름만 씁니다. 슬라이스 0은 라이트만. */
+/* 값의 기준은 design-system/MASTER.md(TS1 "흰 장부"). 컴포넌트에서는 이 변수 이름만 씁니다. 슬라이스 0은 라이트만. */
 @theme {
-  --color-background: #f4f2ec;
-  --color-surface: #ffffff;
-  --color-surface-sunken: #e9e6dd;
-  --color-surface-raised: #edebe5;
-  --color-foreground: #26231f;
-  --color-muted-foreground: #6b665d;
-  --color-subtle: #7a756b;
-  --color-primary: #1f1d1a;
-  --color-primary-hover: #3d3933;
-  --color-on-primary: #ffffff;
-  --color-brand: #ecbe32;
-  --color-brand-surface: #fbf3d6;
-  --color-on-brand-surface: #6b5410;
-  --color-accent: #92400e;
-  --color-border: #e3e0d6;
-  --color-border-strong: #7a756b;
+  --color-background: #ffffff;
+  --color-surface-sunken: #f4f4f4;
+  --color-foreground: #111111;
+  --color-muted-foreground: #666666;
+  --color-accent: #1a4be0;
+  --color-accent-hover: #1640bf;
+  --color-on-accent: #ffffff;
+  --color-border: #dedede;
+  --color-border-strong: #8a8a8a;
   --color-danger: #b91c1c;
   --color-danger-surface: #fef2f2;
   --color-warning-surface: #fef3c7;
+  --color-warning: #92400e;
   --color-success: #166534;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
-    "Malgun Gothic", "Segoe UI", sans-serif;
-  /* --font-serif는 layout.tsx의 next/font가 html에 넣는 변수(--font-noto-serif)를 씁니다. */
-  --font-serif: var(--font-noto-serif), "AppleMyungjo", "Batang", serif;
+  /* 이전 양식(세리프 시안)의 이름. 아직 TS1로 고치지 않은 화면(검색·분류철·완료·보관·설정·수정 카드)이 쓰므로
+     TS1 값에 맞춰 두고, 그 화면들을 고칠 때(TS1 2단계) 지웁니다. */
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-subtle: #666666;
+  --color-primary: #111111;
+  --color-primary-hover: #333333;
+  --color-on-primary: #ffffff;
+  --color-brand: #666666;
+  --color-brand-surface: #f4f4f4;
+  --color-on-brand-surface: #666666;
+  --radius-card: 4px;
+  --radius-dialog: 8px;
 
-  --radius-card: 14px;
-  --radius-dialog: 22px;
+  /* layout.tsx의 next/font가 html에 넣는 변수. 영문·숫자는 Geist, 한글은 Noto Sans KR. */
+  --font-sans: var(--font-geist), var(--font-noto-sans-kr), -apple-system, "Apple SD Gothic Neo", "Malgun Gothic",
+    sans-serif;
+
+  --radius-box: 4px; /* 칸·세그먼트·버튼·입력창 (MASTER 3절) */
+  --radius-frame: 8px; /* 대화상자, 떠 있는 메뉴 */
   --radius-check: 4px; /* 완료 체크 상자(design-system/pages/done.md) */
   --shadow-dialog: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-body {
-  background: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-sans);
-  line-height: 1.6;
-}
+/* 계층(base) 안에 두어야 컴포넌트의 유틸리티 클래스(예: 쓰기 영역의 focus-visible:outline-none)가 이깁니다. */
+@layer base {
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

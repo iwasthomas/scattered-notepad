@@ -16,7 +16,7 @@ export default async function UnclassifiedPage() {
     <>
       <BackToFolders />
       <PageTitle>미분류함</PageTitle>
-      <SpaceScreen space={space}>
+      <SpaceScreen>
         <Suspense fallback={<p className="text-sm text-muted-foreground">불러오는 중…</p>}>
           <Unclassified space={space} />
         </Suspense>

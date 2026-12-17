@@ -17,12 +17,11 @@ export function PendingSync() {
   return null;
 }
 
-// "전송 대기 N건". 0건이어도 보여 줍니다(design-system/pages/capture.md).
+// "전송 대기 N건". 0건이어도 보여 주고, 점이나 색 표시는 두지 않습니다(design-system/pages/capture.md).
 export function PendingCount() {
   const count = useSyncExternalStore(pendingCount.subscribe, pendingCount.get, () => 0);
   return (
-    <span className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
-      <span aria-hidden="true" className="size-2 rounded-full bg-brand" />
+    <span className="text-[13px] text-muted-foreground tabular-nums" aria-live="polite">
       전송 대기 {count}건
     </span>
   );

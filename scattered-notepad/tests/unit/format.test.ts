@@ -1,6 +1,6 @@
 // 파일 24: 날짜를 한국 시간으로 표시.
 import { describe, expect, it } from "vitest";
-import { daysSince, formatDateTime, formatDay } from "../../src/lib/format";
+import { daysSince, formatDateTime, formatDay, formatListTime } from "../../src/lib/format";
 
 const now = new Date("2026-12-08T03:00:00Z");
 
@@ -24,5 +24,11 @@ describe("format", () => {
     expect(daysSince("2026-12-07T15:00:00Z", now)).toBe(0); // 12월 8일 00:00 KST
     expect(daysSince("2026-12-07T14:59:59Z", now)).toBe(1); // 12월 7일 23:59 KST
     expect(daysSince("2026-11-08T03:00:00Z", now)).toBe(30);
+  });
+
+  it("목록 칸 시각은 오늘(한국 날짜)이면 시:분, 그 전이면 월/일", () => {
+    expect(formatListTime("2026-12-07T15:00:00Z", now)).toBe("00:00"); // 12월 8일 00:00 KST
+    expect(formatListTime("2026-12-08T00:12:00Z", now)).toBe("09:12");
+    expect(formatListTime("2026-12-07T14:59:59Z", now)).toBe("12/7");
   });
 });

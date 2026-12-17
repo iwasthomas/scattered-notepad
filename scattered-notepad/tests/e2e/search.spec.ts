@@ -46,7 +46,28 @@ async function search(page: Page, query: string) {
 const card = (page: Page, body: string) => page.getByRole("listitem").filter({ hasText: body });
 const chip = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
-test("메뉴에서 검색 화면을 연다", async ({ page }) => {
+test("PC는 목록 칸 검색 줄(Ctrl+K)에서 찾고, 지우면 전체 목록으로 돌아온다", async ({ page, isMobile }) => {
+  test.skip(isMobile, "휴대폰은 하단 메뉴의 검색 화면");
+  const mark = newMark();
+  const body = await seed(`목록 칸 검색 ${mark}`);
+  await page.reload();
+  // 화면이 준비되면(하이드레이션 뒤) 쓰기 칸에 초점이 갑니다. 그 전에 누른 단축키는 받지 못합니다.
+  await expect(page.getByRole("textbox", { name: "메모" })).toBeFocused();
+  await page.keyboard.press("Control+k");
+  const box = page.getByRole("searchbox", { name: "메모 검색" });
+  await expect(box).toBeFocused();
+  await box.fill(mark);
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/\?q=/);
+  await expect(page.getByText("검색 결과 1건")).toBeVisible();
+  await expect(card(page, body)).toBeVisible();
+  await page.getByRole("button", { name: "검색 지우기" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByText(/^검색 결과/)).toBeHidden();
+});
+
+test("휴대폰은 메뉴에서 검색 화면을 연다", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "PC는 목록 칸 검색 줄");
   await page.getByRole("link", { name: "검색" }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { name: "검색" })).toBeVisible();
   await expect(chip(page, "현재 탭")).toHaveAttribute("aria-pressed", "true");

@@ -75,7 +75,8 @@ const card = (page: Page, text: string) => page.getByRole("listitem").filter({ h
 const period = (page: Page) => page.locator("#done-period");
 
 test("메뉴에서 완료 화면을 열면 이번 주가 보인다", async ({ page }) => {
-  await page.getByRole("link", { name: "완료", exact: true }).filter({ visible: true }).click();
+  // 휴대폰 하단 메뉴는 "완료", PC 분류철 칸은 "완료 목록"
+  await page.getByRole("link", { name: /^완료( 목록)?$/ }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { name: "완료", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "주", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(period(page)).toHaveText(/^\d+\/\d+ ~ \d+\/\d+$/);
