@@ -11,7 +11,7 @@ export function SearchResults({ items, limited }: { items: MemoListItem[]; limit
   const [open, setOpen] = useState<MemoListItem | null>(null);
 
   if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">찾는 메모가 없습니다. 다른 검색어를 입력해 보세요.</p>;
+    return <p className="text-sm text-muted-foreground">찾는 메모가 없어요. 다른 검색어로 찾아 주세요.</p>;
   }
   return (
     <div className="flex flex-col gap-2">
@@ -25,7 +25,7 @@ export function SearchResults({ items, limited }: { items: MemoListItem[]; limit
       </ul>
       {limited && (
         <p id="search-limited" className="text-sm text-muted-foreground">
-          결과가 많아요. 검색어를 더 구체적으로 적어 보세요.
+          결과가 많아요. 검색어를 더 구체적으로 적으면 정확해져요.
         </p>
       )}
       {open && <MemoEditDialog key={open.id} memo={open} onClose={() => setOpen(null)} />}

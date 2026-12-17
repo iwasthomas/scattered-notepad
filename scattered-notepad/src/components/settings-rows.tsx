@@ -65,10 +65,10 @@ export function ExportRow() {
       description={
         failed ? (
           <span role="alert" className="text-danger">
-            내려받지 못했습니다. 다시 시도해 주세요.
+            내려받지 못했어요. 다시 해 주세요.
           </span>
         ) : (
-          "모든 메모를 JSON 파일 하나로 받습니다."
+          "모든 메모를 JSON 파일 하나로 받아요."
         )
       }
     >
@@ -97,16 +97,16 @@ export function LogoutRow() {
       description={
         ask ? (
           <span role="alert" className="text-danger">
-            전송하지 않은 메모 {count}건이 이 기기에 남아 있습니다. 다시 로그인하면 전송됩니다.
+            전송하지 않은 메모 {count}건이 이 기기에 남아 있어요. 다시 로그인하면 전송해요.
           </span>
         ) : (
-          "이 기기에서만 로그아웃합니다."
+          "이 기기에서만 로그아웃해요."
         )
       }
     >
       {ask ? (
         <div className="flex gap-2">
-          <Button onClick={() => setConfirming(false)}>취소</Button>
+          <Button onClick={() => setConfirming(false)}>닫기</Button>
           <Button variant="danger" onClick={() => void signOut()}>
             그래도 로그아웃
           </Button>

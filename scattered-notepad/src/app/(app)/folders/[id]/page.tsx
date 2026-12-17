@@ -25,9 +25,9 @@ async function FolderContent({ id }: { id: string }) {
     const client = await createClient();
     [folder, page] = await Promise.all([getFolder(client, id), folderMemos(client, id)]);
   } catch {
-    return <p className="mt-4 text-sm text-danger">분류철을 불러오지 못했습니다. 새로고침해 보세요.</p>;
+    return <p className="mt-4 text-sm text-danger">분류철을 불러오지 못했어요. 새로고침해 주세요.</p>;
   }
-  if (!folder) return <p className="mt-4 text-sm text-muted-foreground">없는 분류철입니다.</p>;
+  if (!folder) return <p className="mt-4 text-sm text-muted-foreground">찾을 수 없는 분류철이에요.</p>;
   return (
     <>
       <FolderHeader folder={folder} />
@@ -35,7 +35,7 @@ async function FolderContent({ id }: { id: string }) {
         first={page}
         source={{ kind: "folder", folderId: id }}
         todo={folder.is_todo}
-        empty="이 분류철에는 메모가 없습니다."
+        empty="이 분류철에는 아직 메모가 없어요."
       />
     </>
   );

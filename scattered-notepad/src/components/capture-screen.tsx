@@ -34,7 +34,7 @@ export function CaptureScreen({ space, query, folders, children }: Props) {
         <MemoSearchLine query={query} />
         {children}
       </section>
-      <div className="flex min-h-0 flex-1 flex-col px-4 md:px-6 md:pt-4 md:pb-6">
+      <div className="flex min-h-0 flex-1 flex-col px-4 md:px-6 md:pb-6">
         <div className="md:hidden">
           <SpaceTabs space={shown} onSelect={select} />
         </div>

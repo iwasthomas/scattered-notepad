@@ -37,7 +37,7 @@ async function Results({ state, space }: { state: SearchState; space: Space }) {
   } catch {
     return (
       <p id="search-error" className="text-sm text-danger">
-        검색하지 못했습니다. 연결을 확인하고 다시 해 보세요.
+        검색하지 못했어요. 연결을 확인하고 다시 해 주세요.
       </p>
     );
   }

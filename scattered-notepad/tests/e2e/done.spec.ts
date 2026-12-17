@@ -158,7 +158,7 @@ test("일·주·월을 바꾸고 이전·다음으로 옮겨 다닌다", async (
   await expect(period(page)).toHaveText("2026년 11월");
 
   await page.goto("/done?period=day&date=2031-01-01");
-  await expect(page.getByText("이 기간에 완료한 메모가 없습니다.")).toBeVisible();
+  await expect(page.getByText("이 기간에 완료한 메모가 없어요.")).toBeVisible();
 });
 
 test("50건이 넘으면 더 보기로 나머지를 읽는다", async ({ page }) => {

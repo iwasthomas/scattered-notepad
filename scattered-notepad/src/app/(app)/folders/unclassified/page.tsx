@@ -30,9 +30,9 @@ async function Unclassified({ space }: { space: Space }) {
   try {
     page = await unclassifiedMemos(await createClient(), space);
   } catch {
-    return <p className="text-sm text-danger">미분류 메모를 불러오지 못했습니다. 새로고침해 보세요.</p>;
+    return <p className="text-sm text-danger">미분류 메모를 불러오지 못했어요. 새로고침해 주세요.</p>;
   }
   return (
-    <MemoList key={space} first={page} source={{ kind: "unclassified", space }} pick empty="미분류 메모가 없습니다." />
+    <MemoList key={space} first={page} source={{ kind: "unclassified", space }} pick empty="모든 메모를 분류했어요." />
   );
 }

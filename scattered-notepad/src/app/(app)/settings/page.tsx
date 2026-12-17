@@ -29,14 +29,14 @@ async function Keepalive() {
     .select("last_ok_at")
     .eq("key", "keepalive")
     .maybeSingle();
-  if (error) return <SettingsRow title="접속 유지 상태" description="상태를 불러오지 못했습니다." warn />;
+  if (error) return <SettingsRow title="접속 유지 상태" description="상태를 불러오지 못했어요." warn />;
 
   const lastOkAt = data?.last_ok_at ?? null;
   const status = keepaliveStatus(lastOkAt);
   return (
     <SettingsRow
       title="접속 유지 상태"
-      description={lastOkAt ? `마지막 성공 ${formatDateTime(lastOkAt)}` : "마지막 성공 시각이 없습니다."}
+      description={lastOkAt ? `마지막 성공 ${formatDateTime(lastOkAt)}` : "아직 성공한 기록이 없어요."}
       warn={status.warn}
     >
       <span className={status.warn ? "font-medium" : "font-medium text-success"}>{status.message}</span>

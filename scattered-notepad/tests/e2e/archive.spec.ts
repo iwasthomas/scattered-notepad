@@ -79,7 +79,7 @@ test("빈 본문은 저장하지 않고 이유를 보여 준다", async ({ page,
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: "메모 본문" }).fill("  ");
   await dialog.getByRole("button", { name: "저장", exact: true }).click();
-  await expect(page.locator("#edit-error")).toHaveText("본문이 비어 있어 저장할 수 없습니다.");
+  await expect(page.locator("#edit-error")).toHaveText("본문을 적으면 저장할 수 있어요.");
   expect((await row(memo.id))?.body).toBe(memo.body);
 });
 
@@ -105,9 +105,9 @@ test("영구 삭제는 확인 문구에서 한 번 더 눌러야 지워진다", 
 
   const item = card(page, memo.body);
   await item.getByRole("button", { name: "영구 삭제" }).click();
-  await expect(item.getByText("이 메모를 영구 삭제할까요? 되돌릴 수 없습니다.")).toBeVisible();
-  await item.getByRole("button", { name: "취소" }).click();
-  await expect(item.getByText("되돌릴 수 없습니다", { exact: false })).toBeHidden();
+  await expect(item.getByText("이 메모를 영구 삭제할까요? 삭제하면 되돌릴 수 없어요.")).toBeVisible();
+  await item.getByRole("button", { name: "닫기" }).click();
+  await expect(item.getByText("되돌릴 수 없어요", { exact: false })).toBeHidden();
   expect(await row(memo.id)).not.toBeNull();
 
   await item.getByRole("button", { name: "영구 삭제" }).click();

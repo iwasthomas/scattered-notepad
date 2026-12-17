@@ -26,14 +26,14 @@ export function FolderHeader({ folder }: { folder: Folder }) {
       if (!result.ok) return setError(result.error);
       if (kind === "rename") setRenaming(false);
     } catch {
-      setError("처리하지 못했습니다. 연결을 확인하고 다시 해 보세요.");
+      setError("처리하지 못했어요. 연결을 확인하고 다시 해 주세요.");
     } finally {
       setBusy("");
     }
   }
 
   function submit() {
-    if (name.trim() === "") return setError("분류철 이름을 적으세요.");
+    if (name.trim() === "") return setError("분류철 이름을 적어 주세요.");
     if (name.trim() === folder.name) return setRenaming(false);
     void act("rename", () => renameFolder(folder.id, name));
   }
@@ -78,7 +78,7 @@ export function FolderHeader({ folder }: { folder: Folder }) {
                 setError("");
               }}
             >
-              취소
+              닫기
             </Button>
             <Button variant="primary" type="submit">
               {busy === "rename" ? "바꾸는 중…" : "바꾸기"}

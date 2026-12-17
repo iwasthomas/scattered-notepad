@@ -52,7 +52,7 @@ async function Column({ space, filter, query }: { space: Space; filter: string; 
     loaded = await readColumn(space, source, query);
   } catch {
     return (
-      <p className="px-4 py-3 text-sm text-danger">메모를 불러오지 못했습니다. 새로고침해 보세요.</p>
+      <p className="px-4 py-3 text-sm text-danger">메모를 불러오지 못했어요. 새로고침해 주세요.</p>
     );
   }
   return (

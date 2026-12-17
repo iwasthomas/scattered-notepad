@@ -546,7 +546,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 *   **Proposed Changes**:
     *   `auth.ts`: `signIn(email, password)`은 `signInWithPassword`, `signOut()`. 가입 함수는 만들지 않습니다.
     *   `memos.ts`: `saveMemo({id, space, body})`는 생성 전용이며 새 메모는 항상 미분류로 만듭니다. `insert ... on conflict (id) do nothing`(supabase-js의 `upsert(..., { ignoreDuplicates: true })`)이고, 이미 있으면 바꾸지 않고 성공으로 돌려줍니다. 본문이 비어 있으면 거부합니다. `setCompleted(id, done)`은 `completed_at`을 서버 액션이 만든 현재 시각(`new Date().toISOString()`, 서버 시계) 또는 `null`로. `moveMemo(id, folderId|null)`은 `folder_id`만 바꿉니다. 분류 이력은 DB 트리거가 기록합니다(파일 1). `updateMemoBody(id, body)`(본문 수정, 빈 본문 거부, `updated_at`만 갱신), `setArchived(id, archived)`, `deleteMemoPermanently(id)`(보관된 메모만 허용).
-    *   `folders.ts`: `createFolder(space, name, isTodo)`, `renameFolder`, `setFolderArchived`(할일 분류철이면 DB check가 거부하고 그 이유를 돌려줌), `deleteFolderPermanently(id)`(안에 메모가 있으면 외래 키가 거부하고 "메모를 먼저 옮기세요"를 돌려줌).
+    *   `folders.ts`: `createFolder(space, name, isTodo)`(만든 분류철의 `{id, name}`을 돌려줌, 2026-12-18), `renameFolder`, `setFolderArchived`(할일 분류철이면 DB check가 거부하고 그 이유를 돌려줌), `deleteFolderPermanently(id)`(안에 메모가 있으면 외래 키가 거부하고 "메모를 먼저 옮기세요"를 돌려줌).
     *   모든 액션은 결과를 `{ ok: true } | { ok: false, error }`로 돌려주고, 던지지 않습니다.
 
 ##### 11. `src/lib/pending-queue.ts` (Create)
@@ -577,7 +577,7 @@ A4는 바닐라 JS 시험 페이지라서, Next.js 앱의 클라이언트 세션
 ##### 16. `src/app/(app)/search/page.tsx`, `folders/page.tsx`, `folders/unclassified/page.tsx`, `folders/[id]/page.tsx`, `done/page.tsx`, `archive/page.tsx`, `settings/page.tsx` (Create)
 
 *   **Type / Scope**: 나머지 화면.
-*   **Proposed Changes**: 검색은 입력할 때마다가 아니라 제출 시 `searchMemos`를 부르고, 탭 필터(현재 탭 기본, "전체" 선택 가능)와 보관 포함 여부 필터를 둡니다. 결과가 200건이면 "검색어를 더 구체적으로" 안내를 보여 줍니다. 분류철·완료·보관 화면은 현재 탭만 보여 줍니다. 분류철 화면은 분류철 목록(미분류함 포함, 미분류 개수와 방치 일수)과 만들기("할일 분류철" 체크 포함, 그 탭에 이미 있으면 체크 불가)·이름 바꾸기·보관을 제공하고, 아래쪽에 보관된 분류철 목록(열어 보기, 보관 해제, 빈 분류철만 영구 삭제)을 둡니다. 목록의 미분류함을 누르면 `/folders/unclassified`로 갑니다. 이 화면은 쿠키 `space`의 탭에 대해 `unclassifiedMemos(space)`를 보여 주고, 메모의 분류철 변경은 다른 목록과 같이 `folder-picker`로 합니다. 완료 화면은 일·주·월 전환과 이전·다음 이동(`anchor`)으로 `completedMemos`를 읽기만 합니다. 설정 화면은 내보내기 링크(`/api/export`), 접속 유지 상태(`keepalive-status`), 로그아웃을 둡니다.
+*   **Proposed Changes**: 검색은 입력할 때마다가 아니라 제출 시 `searchMemos`를 부르고, 탭 필터(현재 탭 기본, "전체" 선택 가능)와 보관 포함 여부 필터를 둡니다. 결과가 200건이면 "검색어를 더 구체적으로" 안내를 보여 줍니다. 분류철·완료·보관 화면은 현재 탭만 보여 줍니다. 분류철 화면은 분류철 목록(미분류함 포함, 미분류 개수와 방치 일수)과 만들기("할일 분류철" 체크 포함, 그 탭에 이미 있으면 체크 불가)·이름 바꾸기·보관을 제공하고, 아래쪽에 보관된 분류철 목록(열어 보기, 보관 해제, 빈 분류철만 영구 삭제)을 둡니다. 일반 분류철은 이 화면 밖에서도 만들 수 있습니다(2026-12-18, 토스 UX 원칙): 입력 화면의 저장할 분류철 줄, PC 왼쪽 분류철 칸, 분류철 선택창 끝의 "+ 새 분류철"에서 이름만 적으면 만들어지고 바로 골라집니다(`design-system/pages/capture.md`). 할일 분류철은 이 화면에서만 만듭니다. 목록의 미분류함을 누르면 `/folders/unclassified`로 갑니다. 이 화면은 쿠키 `space`의 탭에 대해 `unclassifiedMemos(space)`를 보여 주고, 메모의 분류철 변경은 다른 목록과 같이 `folder-picker`로 합니다. 완료 화면은 일·주·월 전환과 이전·다음 이동(`anchor`)으로 `completedMemos`를 읽기만 합니다. 설정 화면은 내보내기 링크(`/api/export`), 접속 유지 상태(`keepalive-status`), 로그아웃을 둡니다.
 
 ##### 17. `src/app/api/export/route.ts` (Create)
 

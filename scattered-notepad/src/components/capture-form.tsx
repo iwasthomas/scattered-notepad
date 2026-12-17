@@ -28,7 +28,7 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
     const box = ref.current!;
     if (saving.current) return; // 저장 중에 다시 누르면 같은 메모가 두 번 들어감
     if (box.value.trim() === "") {
-      setError("메모를 적은 뒤 저장하세요.");
+      setError("메모를 적은 뒤 저장해 주세요.");
       return;
     }
     // 기기 저장소에 쓰는 동안 입력을 막습니다. 막지 않으면 그사이 새로 적은 내용을 아래에서 비워 버립니다.
@@ -42,7 +42,7 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
       setError("");
       void flushPending();
     } catch {
-      setError("이 기기에 임시 저장하지 못했습니다. 입력한 내용은 그대로 있습니다.");
+      setError("이 기기에 임시 저장하지 못했어요. 적은 내용은 그대로 있어요.");
     } finally {
       box.readOnly = false;
       saving.current = false;
@@ -67,13 +67,14 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
         void save();
       }}
     >
-      <label htmlFor="memo" className="sr-only md:not-sr-only md:mb-3 md:text-[13px] md:text-muted-foreground">
+      {/* 화면에는 보이지 않고 화면 읽기 프로그램만 읽는 이름입니다(안내 문구와 뜻이 겹쳐서 화면에서는 뺌). */}
+      <label htmlFor="memo" className="sr-only">
         새 메모
       </label>
       <textarea
         id="memo"
         ref={ref}
-        placeholder="메모를 적으세요"
+        placeholder="메모를 적어 주세요"
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? "memo-error" : undefined}
         // 카카오톡 PC처럼 Enter는 저장, Shift+Enter는 줄바꿈(Ctrl+Enter도 저장). 휴대폰(손가락 입력)에서는 Enter가 줄바꿈이고 버튼으로 저장합니다.
@@ -95,7 +96,8 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
           if (error) setError("");
         }}
         // 상자로 두르지 않고 위 굵은 선·아래 옅은 선 사이에 씁니다. 초점은 파랑 커서로 보입니다.
-        className="mt-3 min-h-[calc(4lh+2rem)] w-full flex-1 resize-none border-b border-b-border md:border-t md:border-t-foreground bg-transparent py-4 text-lg leading-[1.8] whitespace-pre-wrap caret-accent placeholder:text-muted-foreground focus-visible:outline-none md:mt-0"
+        // PC는 위 굵은 선을 목록 칸 검색 줄(53px)의 아래 선과 같은 높이에 둡니다(52px 내려 1px 선).
+        className="mt-3 min-h-[calc(4lh+2rem)] w-full flex-1 resize-none border-b border-b-border md:border-t md:border-t-foreground bg-transparent py-4 text-lg leading-[1.8] whitespace-pre-wrap caret-accent placeholder:text-muted-foreground focus-visible:outline-none md:mt-[52px]"
       />
       {error && (
         <p id="memo-error" role="alert" className="mt-2 text-sm text-danger">

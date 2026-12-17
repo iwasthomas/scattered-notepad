@@ -28,7 +28,7 @@ async function Archived({ space }: { space: Space }) {
   try {
     page = await archivedMemos(await createClient(), space);
   } catch {
-    return <p className="text-sm text-danger">보관한 메모를 불러오지 못했습니다. 새로고침해 보세요.</p>;
+    return <p className="text-sm text-danger">보관한 메모를 불러오지 못했어요. 새로고침해 주세요.</p>;
   }
   return <ArchiveList key={space} space={space} first={page} />;
 }

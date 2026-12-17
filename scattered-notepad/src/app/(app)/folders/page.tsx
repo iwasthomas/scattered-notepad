@@ -29,7 +29,7 @@ async function Folders({ space }: { space: Space }) {
     const client = await createClient();
     [folders, unclassified] = await Promise.all([listFolders(client, space), unclassifiedSummary(client, space)]);
   } catch {
-    return <p className="text-sm text-danger">분류철을 불러오지 못했습니다. 새로고침해 보세요.</p>;
+    return <p className="text-sm text-danger">분류철을 불러오지 못했어요. 새로고침해 주세요.</p>;
   }
   return <FolderOverview key={space} space={space} folders={folders} unclassified={unclassified} />;
 }

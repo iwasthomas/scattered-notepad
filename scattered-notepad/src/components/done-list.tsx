@@ -11,7 +11,7 @@ import type { DoneState } from "@/lib/period";
 import type { DonePage } from "@/lib/queries";
 import type { Space } from "@/lib/space";
 
-const FAILED = "처리하지 못했습니다. 연결을 확인하고 다시 해 보세요.";
+const FAILED = "처리하지 못했어요. 연결을 확인하고 다시 해 주세요.";
 
 // 완료 목록(design-system/pages/done.md). 읽기 전용이고 메모를 눌러도 열리지 않습니다.
 // 체크 상자는 할일 분류철 안의 메모만 풀 수 있고(취소하면 목록에서 빠짐), 할일 밖으로 옮긴 메모는 이유만 보여 줍니다.
@@ -54,7 +54,7 @@ export function DoneList({ state, space, first }: { state: DoneState; space: Spa
   }
 
   if (items.length === 0 && !next) {
-    return <p className="text-sm text-muted-foreground">이 기간에 완료한 메모가 없습니다.</p>;
+    return <p className="text-sm text-muted-foreground">이 기간에 완료한 메모가 없어요.</p>;
   }
   return (
     <div className="flex flex-col gap-2">

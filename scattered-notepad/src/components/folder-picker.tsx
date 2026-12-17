@@ -2,11 +2,13 @@
 
 import { Check, Folder, Inbox, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { NewFolderInline, type NewFolder } from "@/components/new-folder-inline";
 import { moveMemo, pickerFolders } from "@/lib/actions/memos";
 import type { FolderListItem } from "@/lib/queries";
 import { SPACE_LABEL, toSpace } from "@/lib/space";
 
-const FAILED = "옮기지 못했습니다. 다시 시도하세요.";
+const FAILED = "옮기지 못했어요. 다시 해 주세요.";
+const CREATED_NOT_MOVED = "분류철은 만들었는데 옮기지 못했어요. 다시 눌러 주세요.";
 
 // 분류철 선택창(design-system/pages/folder-picker.md). 행을 누르면 바로 옮기고 닫습니다.
 export function FolderPicker({
@@ -26,25 +28,31 @@ export function FolderPicker({
   useEffect(() => {
     ref.current!.showModal();
     pickerFolders(memo.space)
-      .then((result) => (result.ok ? setFolders(result.data) : setError("분류철을 불러오지 못했습니다.")))
-      .catch(() => setError("분류철을 불러오지 못했습니다."));
+      .then((result) => (result.ok ? setFolders(result.data) : setError("분류철을 불러오지 못했어요.")))
+      .catch(() => setError("분류철을 불러오지 못했어요."));
   }, [memo.space]);
 
-  async function pick(folder: { id: string; name: string } | null) {
+  async function pick(folder: { id: string; name: string } | null, failed = FAILED) {
     if (moving !== undefined) return;
     if ((folder?.id ?? null) === memo.folder_id) return ref.current!.close();
     setMoving(folder?.id ?? null);
     setError("");
     try {
       const result = await moveMemo(memo.id, folder?.id ?? null);
-      if (!result.ok) return setError(FAILED);
+      if (!result.ok) return setError(failed);
       onMoved?.(folder);
       ref.current!.close();
     } catch {
-      setError(FAILED);
+      setError(failed);
     } finally {
       setMoving(undefined);
     }
+  }
+
+  // 끝 줄에서 새 분류철을 만들면 목록에 넣고 이 메모를 바로 그리로 옮깁니다. 옮기기만 실패하면 창을 열어 둡니다.
+  function created(folder: NewFolder) {
+    setFolders((list) => [...(list ?? []), { ...folder, is_todo: false, archived_at: null, count: 0 }]);
+    void pick(folder, CREATED_NOT_MOVED);
   }
 
   const rows = [
@@ -105,6 +113,16 @@ export function FolderPicker({
               </li>
             );
           })}
+          <li>
+            <NewFolderInline
+              space={toSpace(memo.space)}
+              place="picker"
+              layout="stack"
+              onCreated={created}
+              className="flex min-h-12 w-full cursor-pointer items-center gap-3 text-left text-accent hover:bg-surface"
+              openClassName="py-2"
+            />
+          </li>
         </ul>
       )}
     </dialog>

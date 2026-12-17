@@ -8,9 +8,9 @@ import {
   setFolderArchived as setFolderArchivedOp,
 } from "@/lib/folder-ops";
 import { toSpace } from "@/lib/space";
-import type { Result } from "@/lib/types";
+import type { CreatedFolder, Result } from "@/lib/types";
 
-export async function createFolder(space: string, name: string, isTodo: boolean): Promise<Result> {
+export async function createFolder(space: string, name: string, isTodo: boolean): Promise<CreatedFolder> {
   return run((client) => createFolderOp(client, toSpace(space), name, isTodo));
 }
 

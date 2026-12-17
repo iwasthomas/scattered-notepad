@@ -9,7 +9,7 @@ import { formatDay } from "@/lib/format";
 import type { MemoListItem } from "@/lib/queries";
 import { SPACE_LABEL, toSpace } from "@/lib/space";
 
-const OFFLINE = "연결되지 않아 저장하지 못했습니다. 연결되면 다시 저장하세요.";
+const OFFLINE = "연결이 끊겨서 저장하지 못했어요. 연결되면 다시 저장해 주세요.";
 
 // 메모 수정 카드(design-system/pages/edit.md). 본문 수정, 분류철 옮기기, 보관.
 // onLeave: 보관하거나 다른 분류철로 옮겨 지금 목록에서 빠질 때(분류철 안 목록). 원래 분류철로 되돌리면 false로 부릅니다.
@@ -67,7 +67,7 @@ export function MemoEditDialog({
 
   function save() {
     if (body === memo.body) return ref.current!.close();
-    if (body.trim() === "") return setError("본문이 비어 있어 저장할 수 없습니다.");
+    if (body.trim() === "") return setError("본문을 적으면 저장할 수 있어요.");
     void act("save", () => updateMemoBody(memo.id, body));
   }
 

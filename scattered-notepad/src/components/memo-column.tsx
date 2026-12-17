@@ -56,7 +56,7 @@ export function MemoColumn({
       {query && (
         <p className="flex items-center justify-between gap-2 border-b border-border px-4 py-2 text-[13px] text-muted-foreground">
           <span>
-            검색 결과 {first.items.length}건{limited && " · 더 구체적으로 적어 보세요"}
+            검색 결과 {first.items.length}건{limited && " · 더 구체적으로 적으면 정확해져요"}
           </span>
           <button
             type="button"
@@ -73,7 +73,7 @@ export function MemoColumn({
           first={first}
           source={source}
           waiting={waiting}
-          empty={query ? "찾은 메모가 없습니다." : "아직 저장된 메모가 없습니다."}
+          empty={query ? "찾은 메모가 없어요." : "아직 저장한 메모가 없어요."}
         />
       </div>
     </>

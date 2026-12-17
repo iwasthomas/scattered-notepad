@@ -53,11 +53,11 @@ export function MemoList({
     setError("");
     try {
       const result = await moreMemos(source, next);
-      if (!result.ok) return setError("더 불러오지 못했습니다. 다시 눌러 보세요.");
+      if (!result.ok) return setError("더 불러오지 못했어요. 다시 눌러 주세요.");
       setExtra((list) => [...list, ...result.data.items]);
       setNext(result.data.next);
     } catch {
-      setError("더 불러오지 못했습니다. 다시 눌러 보세요.");
+      setError("더 불러오지 못했어요. 다시 눌러 주세요.");
     } finally {
       setLoading(false);
     }
@@ -86,7 +86,7 @@ export function MemoList({
       setCheckError({ id: memo.id, text: result.error });
     } catch {
       mark(!done);
-      setCheckError({ id: memo.id, text: "처리하지 못했습니다. 연결을 확인하고 다시 해 보세요." });
+      setCheckError({ id: memo.id, text: "처리하지 못했어요. 연결을 확인하고 다시 해 주세요." });
     }
   }
 

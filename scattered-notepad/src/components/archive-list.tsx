@@ -7,7 +7,7 @@ import { deleteMemoPermanently, moreMemos, setArchived } from "@/lib/actions/mem
 import type { MemoPage } from "@/lib/queries";
 import type { Space } from "@/lib/space";
 
-const FAILED = "처리하지 못했습니다. 연결을 확인하고 다시 해 보세요.";
+const FAILED = "처리하지 못했어요. 연결을 확인하고 다시 해 주세요.";
 
 // 보관한 메모 목록(design-system/pages/archive.md). 항목마다 "보관 해제"와 "영구 삭제".
 // 영구 삭제는 그 항목 아래에 확인 문구를 펼쳐 한 번 더 묻고, 한 번에 한 항목만 펼칩니다.
@@ -51,7 +51,7 @@ export function ArchiveList({ space, first }: { space: Space; first: MemoPage })
   }
 
   if (items.length === 0 && !next) {
-    return <p className="text-sm text-muted-foreground">보관한 메모가 없습니다.</p>;
+    return <p className="text-sm text-muted-foreground">보관한 메모가 없어요.</p>;
   }
   return (
     <div className="flex flex-col gap-2">
@@ -72,9 +72,9 @@ export function ArchiveList({ space, first }: { space: Space; first: MemoPage })
             </div>
             {confirming === memo.id && (
               <div className="rounded-b-[var(--radius-card)] bg-danger-surface p-3">
-                <p className="text-sm text-danger">이 메모를 영구 삭제할까요? 되돌릴 수 없습니다.</p>
+                <p className="text-sm text-danger">이 메모를 영구 삭제할까요? 삭제하면 되돌릴 수 없어요.</p>
                 <div className="mt-2 flex justify-end gap-2">
-                  <Button onClick={() => setConfirming(null)}>취소</Button>
+                  <Button onClick={() => setConfirming(null)}>닫기</Button>
                   <Button variant="danger" onClick={() => void act(memo.id, () => deleteMemoPermanently(memo.id))}>
                     {busy === memo.id ? "삭제 중…" : "삭제"}
                   </Button>

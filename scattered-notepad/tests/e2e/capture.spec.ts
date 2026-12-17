@@ -75,7 +75,7 @@ test("빈 메모는 저장하지 않고 이유를 보여 준다", async ({ page 
   await memoBox(page).fill("   ");
   await page.getByRole("button", { name: "저장", exact: true }).click();
   // Next.js의 화면 이동 안내도 role="alert"이므로 오류 문구는 id로 찾습니다.
-  await expect(page.locator("#memo-error")).toHaveText("메모를 적은 뒤 저장하세요.");
+  await expect(page.locator("#memo-error")).toHaveText("메모를 적은 뒤 저장해 주세요.");
   await expect(memoBox(page)).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByText("전송 대기 0건")).toBeVisible();
 });

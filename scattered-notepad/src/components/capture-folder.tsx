@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, use, useEffect, useSyncExternalStore } from "react";
+import { Suspense, use, useEffect, useState, useSyncExternalStore } from "react";
+import { NewFolderInline, type NewFolder } from "@/components/new-folder-inline";
 import type { Space } from "@/lib/space";
 
 // 입력 화면에서 고른 분류철. 저장한 뒤에도 유지하고 탭마다 따로, 이 기기에만 기억합니다(design-system/pages/capture.md).
@@ -16,6 +17,15 @@ function subscribe(listener: () => void) {
   return () => {
     listeners.delete(listener);
   };
+}
+
+// 방금 만든 분류철. 그 분류철이 든 목록이 서버에서 오기 전에는 "목록에 없으니 미분류로" 되돌리지 않습니다.
+const fresh = new Set<string>();
+
+// 새로 만든 분류철을 저장할 분류철로 정합니다(쓰기 칸 줄, PC 왼쪽 칸).
+export function rememberNew(space: Space, folder: { id: string; name: string }) {
+  fresh.add(folder.id);
+  remember(space, folder);
 }
 
 function remember(space: Space, folder: CaptureFolder) {
@@ -55,16 +65,35 @@ function LoadedChips({ space, folder, folders }: ChipsProps & { folders: Capture
     const saved = localStorage.getItem(key(space));
     if (!saved) return;
     const { id } = JSON.parse(saved) as { id: string };
-    remember(space, loaded.find((row) => row.id === id) ?? null);
+    const found = loaded.find((row) => row.id === id);
+    if (found) fresh.delete(id);
+    else if (fresh.has(id)) return; // 만든 직후, 아직 그 분류철이 없는 이전 목록
+    remember(space, found ?? null);
   }, [space, loaded]);
 
   return <Chips space={space} folder={folder} folders={loaded} />;
 }
 
+const CHIP =
+  "min-h-11 min-w-0 flex-1 basis-20 cursor-pointer truncate border-r border-b border-border px-2 text-[13px] transition-colors duration-150 ease-out md:min-h-9 md:basis-28 md:text-sm";
+
 // 분류철 세그먼트 줄(MASTER 4절): 미분류와 그 탭의 분류철을 같은 폭 칸으로 전부 늘어놓습니다(넘치면 다음 줄).
 // 칸 사이는 1px 선, 고른 칸은 파랑 글자 + 굵은 글씨 + 아래 2px 파랑 줄. 한 번 누르면 바뀝니다.
+// 끝 칸 "+ 새 분류철"로 그 자리에서 만들면 바로 골라지고, 서버 목록이 새로 오기 전에도 칸이 보입니다.
 function Chips({ space, folder, folders }: ChipsProps & { folders: { id: string; name: string }[] | null }) {
-  const rows = [{ id: null, name: "미분류" }, ...(folders ?? (folder ? [folder] : []))];
+  const [added, setAdded] = useState<NewFolder[]>([]);
+  const known = folders ?? (folder ? [folder] : []);
+  const rows = [
+    { id: null, name: "미분류" },
+    ...known,
+    ...added.filter((a) => !known.some((row) => row.id === a.id)),
+  ];
+
+  function created(next: NewFolder) {
+    setAdded((list) => [...list, next]);
+    rememberNew(space, next);
+    document.getElementById("memo")?.focus(); // 다음 메모를 바로 이어서 쓰게 쓰기 영역으로 돌아갑니다
+  }
 
   return (
     <div
@@ -80,7 +109,7 @@ function Chips({ space, folder, folders }: ChipsProps & { folders: { id: string;
             type="button"
             aria-pressed={selected}
             onClick={() => remember(space, row.id === null ? null : { id: row.id, name: row.name })}
-            className={`min-h-11 min-w-0 flex-1 basis-20 cursor-pointer truncate border-r border-b border-border px-2 text-[13px] transition-colors duration-150 ease-out md:min-h-9 md:basis-28 md:text-sm ${
+            className={`${CHIP} ${
               selected
                 ? "font-medium text-accent shadow-[inset_0_-2px_0_var(--color-accent)]"
                 : "text-muted-foreground hover:bg-surface-sunken hover:text-foreground"
@@ -90,6 +119,14 @@ function Chips({ space, folder, folders }: ChipsProps & { folders: { id: string;
           </button>
         );
       })}
+      <NewFolderInline
+        space={space}
+        place="capture"
+        layout="row"
+        onCreated={created}
+        className={`${CHIP} text-accent hover:bg-surface-sunken`}
+        openClassName="min-w-0 basis-full border-r border-b border-border p-1 md:basis-auto md:flex-[2_1_16rem]"
+      />
     </div>
   );
 }

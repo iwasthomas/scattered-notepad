@@ -108,7 +108,7 @@ test("⑧ 보관하지 않은 메모는 영구 삭제가 거부되고, 보관한
 
   expect(await deleteArchivedMemo(user, memoId)).toEqual({
     ok: false,
-    error: "보관한 메모만 영구 삭제할 수 있습니다.",
+    error: "보관한 메모만 영구 삭제할 수 있어요.",
   });
   expect(await count()).toBe(1);
 

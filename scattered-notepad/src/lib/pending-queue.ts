@@ -28,7 +28,7 @@ async function refreshCount() {
 }
 
 export async function enqueue(input: { space: Space; body: string; folderId?: string | null }): Promise<{ id: string }> {
-  if (input.body.trim() === "") throw new Error("메모가 비어 있습니다");
+  if (input.body.trim() === "") throw new Error("메모가 비어 있어요");
   const item: PendingMemo = {
     id: crypto.randomUUID(),
     space: input.space,

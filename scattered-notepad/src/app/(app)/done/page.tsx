@@ -38,7 +38,7 @@ async function Done({ state, space }: { state: DoneState; space: Space }) {
   } catch {
     return (
       <p id="done-error" className="text-sm text-danger">
-        완료 목록을 불러오지 못했습니다. 새로고침해 보세요.
+        완료 목록을 불러오지 못했어요. 새로고침해 주세요.
       </p>
     );
   }

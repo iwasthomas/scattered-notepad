@@ -59,7 +59,7 @@ test("분류철을 만들고, 같은 이름은 거부하고, 이름을 바꾼다
   await openFolders(page);
   await page.getByRole("button", { name: "분류철 만들기" }).click();
   await page.getByRole("button", { name: "만들기", exact: true }).click();
-  await expect(page.locator("#folder-error")).toHaveText("분류철 이름을 적으세요.");
+  await expect(page.locator("#folder-error")).toHaveText("분류철 이름을 적어 주세요.");
 
   await page.getByLabel("새 분류철 이름").fill(name);
   await page.getByRole("button", { name: "만들기", exact: true }).click();
@@ -68,12 +68,12 @@ test("분류철을 만들고, 같은 이름은 거부하고, 이름을 바꾼다
   await page.getByRole("button", { name: "분류철 만들기" }).click();
   await page.getByLabel("새 분류철 이름").fill(name);
   await page.getByRole("button", { name: "만들기", exact: true }).click();
-  await expect(page.locator("#folder-error")).toHaveText("같은 이름의 분류철이 이미 있습니다.");
+  await expect(page.locator("#folder-error")).toHaveText("같은 이름의 분류철이 있어요. 다른 이름을 적어 주세요.");
 
   // PC는 왼쪽 분류철 칸에도 같은 이름의 링크가 있으므로 화면 본문에서 고릅니다.
   await page.getByRole("main").getByRole("link", { name: new RegExp(name.slice(-8)) }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
-  await expect(page.getByText("이 분류철에는 메모가 없습니다.")).toBeVisible();
+  await expect(page.getByText("이 분류철에는 아직 메모가 없어요.")).toBeVisible();
   await page.getByRole("button", { name: "이름 바꾸기" }).click();
   await page.getByLabel("분류철 이름").fill(`${name} 새`);
   await page.getByRole("button", { name: "바꾸기", exact: true }).click();
@@ -88,7 +88,7 @@ test("할일 분류철은 탭에 하나뿐이고 보관 버튼이 없다", async
   await expect(card(page, todo.name)).toContainText("할일");
   await page.getByRole("button", { name: "분류철 만들기" }).click();
   await expect(page.getByRole("checkbox", { name: "할일 분류철" })).toBeDisabled();
-  await expect(page.getByText("이 탭에는 이미 할일 분류철이 있습니다.")).toBeVisible();
+  await expect(page.getByText("이 탭에는 이미 할일 분류철이 있어요.")).toBeVisible();
 
   await card(page, todo.name).getByRole("link").click();
   await expect(page.getByRole("button", { name: "이름 바꾸기" })).toBeVisible();
@@ -121,7 +121,7 @@ test("옮기지 못하면 선택창을 닫지 않고 이유를 보여 준다", a
   await expect(picker(page).getByRole("button", { name: folder.name })).toBeVisible();
   await page.route("**/*", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
   await picker(page).getByRole("button", { name: folder.name }).click();
-  await expect(page.locator("#picker-error")).toHaveText("옮기지 못했습니다. 다시 시도하세요.");
+  await expect(page.locator("#picker-error")).toHaveText("옮기지 못했어요. 다시 해 주세요.");
   expect(await folderOf(memo.id)).toBeNull();
 });
 
@@ -169,7 +169,7 @@ test("분류철을 보관하고 해제하며, 빈 분류철만 확인을 거쳐 
   await expect(card(page, full.name).getByRole("button", { name: "영구 삭제" })).toHaveCount(0);
   const target = card(page, gone.name);
   await target.getByRole("button", { name: "영구 삭제" }).click();
-  await expect(target.getByText("이 분류철을 영구 삭제할까요? 되돌릴 수 없습니다.")).toBeVisible();
+  await expect(target.getByText("이 분류철을 영구 삭제할까요? 삭제하면 되돌릴 수 없어요.")).toBeVisible();
   await target.getByRole("button", { name: "삭제", exact: true }).click();
   await expect(target).toHaveCount(0);
   const { data } = await db.from("folders").select("id").eq("id", gone.id).maybeSingle();

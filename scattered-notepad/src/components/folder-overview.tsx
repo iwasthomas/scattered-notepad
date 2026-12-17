@@ -64,7 +64,7 @@ function CreateFolder({ space, hasTodo }: { space: Space; hasTodo: boolean }) {
 
   async function submit() {
     if (busy) return;
-    if (name.trim() === "") return setError("분류철 이름을 적으세요.");
+    if (name.trim() === "") return setError("분류철 이름을 적어 주세요.");
     setBusy(true);
     setError("");
     try {
@@ -74,7 +74,7 @@ function CreateFolder({ space, hasTodo }: { space: Space; hasTodo: boolean }) {
       setTodo(false);
       setOpen(false);
     } catch {
-      setError("만들지 못했습니다. 연결을 확인하고 다시 해 보세요.");
+      setError("만들지 못했어요. 연결을 확인하고 다시 해 주세요.");
     } finally {
       setBusy(false);
     }
@@ -124,7 +124,7 @@ function CreateFolder({ space, hasTodo }: { space: Space; hasTodo: boolean }) {
       </label>
       {hasTodo && (
         <p id="todo-note" className="-mt-2 text-sm text-muted-foreground">
-          이 탭에는 이미 할일 분류철이 있습니다.
+          이 탭에는 이미 할일 분류철이 있어요.
         </p>
       )}
       {error && (
@@ -134,7 +134,7 @@ function CreateFolder({ space, hasTodo }: { space: Space; hasTodo: boolean }) {
       )}
       <div className="flex justify-end gap-2">
         <Button type="button" onClick={() => setOpen(false)}>
-          취소
+          닫기
         </Button>
         <Button variant="primary" type="submit">
           {busy ? "만드는 중…" : "만들기"}
@@ -158,7 +158,7 @@ function ArchivedFolders({ folders }: { folders: FolderListItem[] }) {
       const result = await call();
       if (!result.ok) setError({ id, text: result.error });
     } catch {
-      setError({ id, text: "처리하지 못했습니다. 연결을 확인하고 다시 해 보세요." });
+      setError({ id, text: "처리하지 못했어요. 연결을 확인하고 다시 해 주세요." });
     } finally {
       setBusy(null);
     }
@@ -194,9 +194,9 @@ function ArchivedFolders({ folders }: { folders: FolderListItem[] }) {
             </div>
             {confirming === folder.id && (
               <div className="mt-2 rounded-[var(--radius-card)] bg-danger-surface p-3">
-                <p className="text-sm text-danger">이 분류철을 영구 삭제할까요? 되돌릴 수 없습니다.</p>
+                <p className="text-sm text-danger">이 분류철을 영구 삭제할까요? 삭제하면 되돌릴 수 없어요.</p>
                 <div className="mt-2 flex justify-end gap-2">
-                  <Button onClick={() => setConfirming(null)}>취소</Button>
+                  <Button onClick={() => setConfirming(null)}>닫기</Button>
                   <Button variant="danger" onClick={() => void act(folder.id, () => deleteFolderPermanently(folder.id))}>
                     {busy === folder.id ? "삭제 중…" : "삭제"}
                   </Button>

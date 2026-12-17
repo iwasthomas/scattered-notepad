@@ -139,7 +139,7 @@ test("기본은 현재 탭만 찾고, 전체를 고르면 다른 탭도 찾는�
 
 test("결과가 없으면 안내 문구를 보여 준다", async ({ page }) => {
   await search(page, newMark());
-  await expect(page.getByText("찾는 메모가 없습니다. 다른 검색어를 입력해 보세요.")).toBeVisible();
+  await expect(page.getByText("찾는 메모가 없어요. 다른 검색어로 찾아 주세요.")).toBeVisible();
 });
 
 test("결과를 눌러 본문을 고치면 검색 결과에도 바로 반영된다", async ({ page }) => {

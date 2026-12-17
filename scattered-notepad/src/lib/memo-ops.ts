@@ -18,7 +18,7 @@ export async function createMemo(
   client: Client,
   input: { id: string; space: Space; body: string; folderId?: string | null },
 ): Promise<Result> {
-  if (input.body.trim() === "") return { ok: false, error: "메모가 비어 있습니다" };
+  if (input.body.trim() === "") return { ok: false, error: "메모가 비어 있어요" };
   const uid = await userId(client);
   if (!uid) return { ok: false, error: "unauthorized" };
 
@@ -36,7 +36,7 @@ export async function createMemo(
 
 // 본문 수정. 수정 이력은 남기지 않습니다(updated_at은 트리거가 갱신).
 export async function updateMemoBody(client: Client, id: string, body: string): Promise<Result> {
-  if (body.trim() === "") return { ok: false, error: "본문이 비어 있어 저장할 수 없습니다." };
+  if (body.trim() === "") return { ok: false, error: "본문을 적으면 저장할 수 있어요." };
   const { error } = await client.from("memos").update({ body }).eq("id", id);
   return error ? { ok: false, error: error.message } : { ok: true };
 }
@@ -58,7 +58,7 @@ export async function deleteArchivedMemo(client: Client, id: string): Promise<Re
     .not("archived_at", "is", null)
     .select("id");
   if (error) return { ok: false, error: error.message };
-  return data.length === 1 ? { ok: true } : { ok: false, error: "보관한 메모만 영구 삭제할 수 있습니다." };
+  return data.length === 1 ? { ok: true } : { ok: false, error: "보관한 메모만 영구 삭제할 수 있어요." };
 }
 
 // 분류철 옮기기. folderId가 null이면 미분류. 분류 이력은 DB 트리거가 남기고,
@@ -76,7 +76,7 @@ export const TODO_ONLY_UNDO = "할일 분류철에서만 취소할 수 있어요
 export async function setCompleted(client: Client, id: string, done: boolean): Promise<Result> {
   const { data, error } = await client.from("memos").select("folder:folders(is_todo)").eq("id", id).maybeSingle();
   if (error) return { ok: false, error: error.message };
-  if (!data) return { ok: false, error: "없는 메모입니다." };
+  if (!data) return { ok: false, error: "찾을 수 없는 메모예요." };
   if (!data.folder?.is_todo) return { ok: false, error: done ? TODO_ONLY_CHECK : TODO_ONLY_UNDO };
   const update = await client
     .from("memos")
