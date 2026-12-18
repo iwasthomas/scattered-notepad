@@ -197,7 +197,7 @@ test("PC에서 한글 마지막 글자를 조합하는 중에 Enter를 눌러도
   expect(await countInDb(body)).toBe(1);
 });
 
-test("고른 분류철은 저장한 뒤와 다시 연 뒤에도 유지되고, 탭마다 따로다", async ({ page }) => {
+test("고른 분류철은 저장한 뒤와 다시 연 뒤에도 유지되고, 탭마다 따로다", async ({ page, isMobile }) => {
   const id = randomUUID();
   const name = `${PREFIX} 고정 ${id.slice(0, 8)}`;
   const { data: user } = await db.auth.getUser();
@@ -209,8 +209,7 @@ test("고른 분류철은 저장한 뒤와 다시 연 뒤에도 유지되고, �
   const tab = (label: string) => page.getByRole("button", { name: label, exact: true });
   // 휴대폰은 분류철 칸이 접혀 있어 펼쳐야 보입니다(PC에는 이 버튼이 없음).
   const openFolders = async () => {
-    const open = page.getByRole("button", { name: /^분류:.*바꾸기$/ });
-    if (await open.isVisible()) await open.click();
+    if (isMobile) await page.getByRole("button", { name: /^분류:.*바꾸기$/ }).click();
   };
   const save = async (body: string) => {
     await memoBox(page).fill(body);

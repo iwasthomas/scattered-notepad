@@ -27,7 +27,8 @@ export function SwipeNav() {
 
     const down = (e: TouchEvent) => {
       const t = e.touches[0];
-      start = e.touches.length === 1 && !blocked(e.target as Element) ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
+      const edge = t.clientX < 24 || t.clientX > window.innerWidth - 24; // 브라우저의 가장자리 뒤로 가기와 겹치지 않게
+      start = e.touches.length === 1 && !edge && !blocked(e.target as Element) ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
     };
     const up = (e: TouchEvent) => {
       if (!start) return;
@@ -36,6 +37,7 @@ export function SwipeNav() {
       const dy = t.clientY - start.y;
       const fast = Date.now() - start.t < 600;
       start = null;
+      if (document.querySelector(":popover-open, dialog[open]") || window.getSelection()?.toString()) return;
       if (!fast || Math.abs(dx) < MIN_DX || Math.abs(dx) < Math.abs(dy) * 1.8) return;
       const next = ORDER[index + (dx < 0 ? 1 : -1)];
       if (next) router.push(next);
@@ -43,9 +45,12 @@ export function SwipeNav() {
 
     document.addEventListener("touchstart", down, { passive: true });
     document.addEventListener("touchend", up, { passive: true });
+    const cancel = () => (start = null);
+    document.addEventListener("touchcancel", cancel, { passive: true });
     return () => {
       document.removeEventListener("touchstart", down);
       document.removeEventListener("touchend", up);
+      document.removeEventListener("touchcancel", cancel);
     };
   }, [pathname, router]);
 

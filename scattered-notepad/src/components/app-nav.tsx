@@ -4,7 +4,7 @@ import { CircleCheck, Ellipsis, Folder, PenLine, Search, type LucideIcon } from 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// 휴대폰 하단 5칸(MASTER 4절, 설계 "E2 전 확정 사항"): 입력·검색·분류철·완료·더보기(보관·설정). 글자만 씁니다.
+// 휴대폰 하단 5칸(MASTER 4절, 설계 "E2 전 확정 사항"): 입력·검색·분류철·완료·더보기(보관·설정). 아이콘과 글자를 함께 씁니다.
 // PC(md 이상)는 이 메뉴 대신 왼쪽 분류철 칸(folder-pane-view.tsx)을 씁니다.
 const ITEMS: { href: string; label: string; Icon: LucideIcon }[] = [
   { href: "/", label: "입력", Icon: PenLine },
