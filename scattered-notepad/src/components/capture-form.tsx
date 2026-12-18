@@ -62,7 +62,7 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
 
   return (
     <form
-      className="flex min-h-0 flex-1 flex-col"
+      className="flex min-h-0 flex-1 flex-col max-md:order-3 max-md:flex-none max-md:border-t max-md:border-border max-md:px-4 max-md:pb-2"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -98,15 +98,15 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
         }}
         // 상자로 두르지 않고 위 굵은 선·아래 옅은 선 사이에 씁니다. 초점은 파랑 커서로 보입니다.
         // PC는 위 굵은 선을 목록 칸 검색 줄(53px)의 아래 선과 같은 높이에 둡니다(52px 내려 1px 선).
-        className="mt-3 min-h-[calc(4lh+2rem)] w-full flex-1 resize-none border-b border-b-border md:border-t md:border-t-foreground bg-transparent py-4 text-lg leading-[1.8] whitespace-pre-wrap caret-accent placeholder:text-muted-foreground focus-visible:outline-none md:mt-[52px]"
+        className="mt-3 min-h-[calc(4lh+2rem)] w-full flex-1 resize-none max-md:mt-2 max-md:min-h-[calc(2lh+1rem)] max-md:max-h-40 max-md:flex-none max-md:py-2 max-md:[field-sizing:content] max-md:border-b-0 border-b border-b-border md:border-t md:border-t-foreground bg-transparent py-4 text-lg leading-[1.8] whitespace-pre-wrap caret-accent placeholder:text-muted-foreground focus-visible:outline-none md:mt-[52px]"
       />
       {error && (
         <p id="memo-error" role="alert" className="mt-2 text-sm text-danger">
           {error}
         </p>
       )}
-      {/* 휴대폰은 목록이 없으므로 방금 저장한 메모를 한 줄로 알립니다. */}
-      <p aria-live="polite" className="mt-2 min-h-5 truncate text-[13px] text-muted-foreground md:hidden">
+      {/* 휴대폰은 위 목록에 바로 나타나므로 화면 읽기 프로그램에만 알립니다. */}
+      <p aria-live="polite" className="sr-only">
         {last && `방금 저장: ${last.text}${lastWaiting ? " (전송 대기)" : ""}`}
       </p>
       {/* 휴대폰은 분류철 칸을 접어 두고 기본 "미분류"로 툭 저장합니다. 분류하고 싶을 때만 펼칩니다(2026-12-18 사용자 요청). */}
