@@ -22,7 +22,7 @@ export function CaptureScreen({ space, query, folders, children }: Props) {
     <div
       id="capture"
       aria-busy={switching}
-      className="flex h-[calc(100dvh-52px-env(safe-area-inset-bottom))] flex-col md:grid md:h-dvh md:grid-cols-[300px_minmax(0,1fr)]"
+      className="flex h-[calc(100dvh-80px-env(safe-area-inset-bottom))] flex-col md:grid md:h-dvh md:grid-cols-[300px_minmax(0,1fr)]"
     >
       <section
         aria-label="메모 목록"

@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Suspense fallback={<aside className="hidden border-r border-border md:block" />}>
           <FolderPane />
         </Suspense>
-        <main className="min-w-0 pb-[calc(52px+env(safe-area-inset-bottom))] md:h-dvh md:overflow-y-auto md:pb-0">
+        <main className="min-w-0 pb-[calc(80px+env(safe-area-inset-bottom))] md:h-dvh md:overflow-y-auto md:pb-0">
           <MainFrame>{children}</MainFrame>
         </main>
         <AppNav />
