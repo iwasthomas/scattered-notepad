@@ -35,6 +35,9 @@
   --font-sans: var(--font-geist), var(--font-noto-sans-kr), -apple-system, "Apple SD Gothic Neo", "Malgun Gothic",
     sans-serif;
 
+  /* 휴대폰 입력 화면의 토스식 면(2026-12-18 사용자 요청): 회색 바탕 위 흰 둥근 카드. */
+  --color-canvas: #f2f4f6;
+  --color-segment: #e5e8eb;
   --radius-box: 4px; /* 칸·세그먼트·버튼·입력창 (MASTER 3절) */
   --radius-frame: 8px; /* 대화상자, 떠 있는 메뉴 */
   --radius-check: 4px; /* 완료 체크 상자(design-system/pages/done.md) */

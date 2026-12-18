@@ -62,7 +62,7 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
 
   return (
     <form
-      className="flex min-h-0 flex-1 flex-col max-md:order-3 max-md:flex-none max-md:border-t max-md:border-border max-md:px-4 max-md:pb-2"
+      className="flex min-h-0 flex-1 flex-col max-md:order-3 max-md:mx-3 max-md:mb-2 max-md:flex-none max-md:rounded-3xl max-md:bg-background max-md:p-4 max-md:shadow-[0_2px_16px_rgba(0,0,0,0.06)]"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -98,7 +98,7 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
         }}
         // 상자로 두르지 않고 위 굵은 선·아래 옅은 선 사이에 씁니다. 초점은 파랑 커서로 보입니다.
         // PC는 위 굵은 선을 목록 칸 검색 줄(53px)의 아래 선과 같은 높이에 둡니다(52px 내려 1px 선).
-        className="mt-3 min-h-[calc(4lh+2rem)] w-full flex-1 resize-none max-md:mt-2 max-md:min-h-[calc(2lh+1rem)] max-md:max-h-40 max-md:flex-none max-md:py-2 max-md:[field-sizing:content] max-md:border-b-0 border-b border-b-border md:border-t md:border-t-foreground bg-transparent py-4 text-lg leading-[1.8] whitespace-pre-wrap caret-accent placeholder:text-muted-foreground focus-visible:outline-none md:mt-[52px]"
+        className="mt-3 min-h-[calc(4lh+2rem)] w-full flex-1 resize-none max-md:mt-0 max-md:min-h-[calc(2lh+1.5rem)] max-md:max-h-40 max-md:flex-none max-md:rounded-2xl max-md:bg-canvas max-md:px-4 max-md:py-3 max-md:[field-sizing:content] max-md:border-b-0 border-b border-b-border md:border-t md:border-t-foreground bg-transparent py-4 text-lg leading-[1.8] whitespace-pre-wrap caret-accent placeholder:text-muted-foreground focus-visible:outline-none md:mt-[52px]"
       />
       {error && (
         <p id="memo-error" role="alert" className="mt-2 text-sm text-danger">
@@ -115,7 +115,7 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
         aria-expanded={showFolders}
         aria-controls="capture-folders"
         onClick={() => setShowFolders((open) => !open)}
-        className="mt-1 flex min-h-11 w-full cursor-pointer items-center justify-between text-[13px] text-muted-foreground md:hidden"
+        className="mt-1 flex min-h-11 w-full cursor-pointer items-center justify-between text-[14px] text-muted-foreground md:hidden"
       >
         <span>분류: {folder?.name ?? "미분류"}</span>
         <span className="text-accent">{showFolders ? "접기" : "바꾸기"}</span>
@@ -126,7 +126,7 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
       <div className="mt-3 flex items-center gap-4 md:mt-4 md:justify-end">
         <PendingCount />
         <kbd className="hidden font-sans text-[13px] text-muted-foreground md:inline">Enter</kbd>
-        <Button variant="primary" type="submit" className="flex-1 md:flex-none">
+        <Button variant="primary" type="submit" className="flex-1 max-md:min-h-14 max-md:rounded-2xl max-md:text-[17px] md:flex-none">
           저장
         </Button>
       </div>
