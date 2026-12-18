@@ -67,7 +67,7 @@ export function MemoColumn({
           </button>
         </p>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto max-md:px-4 max-md:pt-3">
         <MemoList
           row
           first={first}

@@ -15,24 +15,24 @@ export function MemoRow({
   const folder = waiting ? "전송 대기" : (memo.folder?.name ?? "미분류");
   const content = (
     <>
-      <span className="block truncate text-[15px]">{memo.body.split("\n", 1)[0]}</span>
+      <span className="block truncate text-[15px] max-md:text-[17px] max-md:font-medium">{memo.body.split("\n", 1)[0]}</span>
       <span className="block truncate text-[13px] text-muted-foreground tabular-nums">
         {folder} · {formatListTime(memo.written_at ?? memo.created_at)}
       </span>
     </>
   );
   return (
-    <li className="border-b border-border">
+    <li className="border-b border-border max-md:mb-2 max-md:overflow-hidden max-md:rounded-2xl max-md:border-0 max-md:bg-background">
       {onOpen ? (
         <button
           type="button"
           onClick={onOpen}
-          className="block w-full cursor-pointer px-4 py-3 text-left transition-colors duration-150 ease-out hover:bg-surface-sunken"
+          className="block w-full cursor-pointer px-4 py-3 text-left max-md:px-5 max-md:py-4 max-md:active:bg-surface-sunken transition-colors duration-150 ease-out hover:bg-surface-sunken"
         >
           {content}
         </button>
       ) : (
-        <div className="px-4 py-3">{content}</div>
+        <div className="px-4 py-3 max-md:px-5 max-md:py-4">{content}</div>
       )}
     </li>
   );
