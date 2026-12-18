@@ -20,6 +20,9 @@ test.afterAll(async () => {
 
 test.beforeEach(async ({ page }) => {
   await login(page);
+  // 휴대폰은 분류철 칸이 접혀 있습니다(pages/capture.md). PC에는 이 버튼이 없습니다.
+  const open = page.getByRole("button", { name: /^분류:.*바꾸기$/ });
+  if (await open.isVisible()) await open.click();
 });
 
 const newName = (label: string) => `${PREFIX} ${label} ${randomUUID().slice(0, 8)}`;

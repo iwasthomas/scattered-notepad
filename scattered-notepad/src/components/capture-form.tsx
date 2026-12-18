@@ -13,6 +13,7 @@ const none: PendingMemo[] = [];
 // 저장하면 전송 대기 목록에 먼저 쓰고, 쓰기에 성공하면 서버 응답을 기다리지 않고 쓰기 영역을 비웁니다.
 export function CaptureForm({ space, folders }: { space: Space; folders: CaptureFolders | null }) {
   const [error, setError] = useState("");
+  const [showFolders, setShowFolders] = useState(false);
   const [last, setLast] = useState<{ id: string; text: string } | null>(null);
   const ref = useRef<HTMLTextAreaElement>(null);
   const saving = useRef(false);
@@ -108,7 +109,18 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
       <p aria-live="polite" className="mt-2 min-h-5 truncate text-[13px] text-muted-foreground md:hidden">
         {last && `방금 저장: ${last.text}${lastWaiting ? " (전송 대기)" : ""}`}
       </p>
-      <div className="mt-3 md:mt-4">
+      {/* 휴대폰은 분류철 칸을 접어 두고 기본 "미분류"로 툭 저장합니다. 분류하고 싶을 때만 펼칩니다(2026-12-18 사용자 요청). */}
+      <button
+        type="button"
+        aria-expanded={showFolders}
+        aria-controls="capture-folders"
+        onClick={() => setShowFolders((open) => !open)}
+        className="mt-1 flex min-h-11 w-full cursor-pointer items-center justify-between text-[13px] text-muted-foreground md:hidden"
+      >
+        <span>분류: {folder?.name ?? "미분류"}</span>
+        <span className="text-accent">{showFolders ? "접기" : "바꾸기"}</span>
+      </button>
+      <div id="capture-folders" className={`mt-1 md:mt-4 md:block ${showFolders ? "" : "hidden"}`}>
         <CaptureFolderChips space={space} folder={folder} folders={folders} />
       </div>
       <div className="mt-3 flex items-center gap-4 md:mt-4 md:justify-end">

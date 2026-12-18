@@ -207,6 +207,11 @@ test("고른 분류철은 저장한 뒤와 다시 연 뒤에도 유지되고, �
   const chips = page.getByRole("group", { name: "저장할 분류철" });
   const chip = (label: string) => chips.getByRole("button", { name: label, exact: true });
   const tab = (label: string) => page.getByRole("button", { name: label, exact: true });
+  // 휴대폰은 분류철 칸이 접혀 있어 펼쳐야 보입니다(PC에는 이 버튼이 없음).
+  const openFolders = async () => {
+    const open = page.getByRole("button", { name: /^분류:.*바꾸기$/ });
+    if (await open.isVisible()) await open.click();
+  };
   const save = async (body: string) => {
     await memoBox(page).fill(body);
     await page.getByRole("button", { name: "저장", exact: true }).click();
@@ -217,6 +222,7 @@ test("고른 분류철은 저장한 뒤와 다시 연 뒤에도 유지되고, �
 
   await tab("회사").click();
   await page.reload(); // 화면을 연 뒤에 만든 분류철은 다시 읽어야 보입니다.
+  await openFolders();
   await chip(name).click();
   await expect(chip(name)).toHaveAttribute("aria-pressed", "true");
 
@@ -224,17 +230,20 @@ test("고른 분류철은 저장한 뒤와 다시 연 뒤에도 유지되고, �
   const second = `${PREFIX} 분류 둘째 ${id}`;
   await save(first);
   await page.reload();
+  await openFolders();
   await expect(chip(name)).toHaveAttribute("aria-pressed", "true");
   await save(second);
   expect(await folderOf(first)).toBe(folder.data!.id);
   expect(await folderOf(second)).toBe(folder.data!.id);
 
   await tab("개인").click();
+  await openFolders();
   await expect(chip("미분류")).toHaveAttribute("aria-pressed", "true");
 
   // 분류철을 보관하면 미분류로 돌아갑니다.
   await db.from("folders").update({ archived_at: new Date().toISOString() }).eq("id", folder.data!.id);
   await tab("회사").click();
+  await openFolders();
   await expect(chip("미분류")).toHaveAttribute("aria-pressed", "true");
 });
 
