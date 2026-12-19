@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+  :root{--fg:#111;--muted:#6b6b6b;--faint:#9b9b9b;--line:#e6e6e6;--accent:#1a4be0;--tint:#eef2fd;--tint2:#e2e9fc;--danger:#c4261d;--dtint:#fdf0ef;--fill:#f2f3f5}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Geist,"Noto Sans KR",sans-serif;background:#f5f5f3;color:var(--fg);font-size:15px;padding:44px;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+  h1{font-size:24px;font-weight:600;letter-spacing:-.02em}
+  .lead{color:var(--muted);font-size:14px;margin-top:8px}
+  .refs{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .refs span{font-size:12px;color:#444;background:#fff;border:1px solid #e4e4e0;border-radius:999px;padding:4px 10px}
+  .sheet{display:grid;grid-template-columns:210px repeat(3,400px);gap:0 22px;margin-top:30px;align-items:start}
+  .colhead{font-size:13px;color:var(--muted);padding:0 0 10px 4px}
+  .opt{padding-top:4px}
+  .opt b{display:block;font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .opt .from{font-size:12px;color:var(--accent);margin-top:4px}
+  .opt p{font-size:13px;color:var(--muted);line-height:1.6;margin-top:8px}
+  .gap{grid-column:1/-1;height:30px}
+  .app{display:flex;height:372px;background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 0 0 1px rgba(0,0,0,.06);overflow:hidden;position:relative}
+  .pane{width:176px;flex:none;border-right:1px solid var(--line);position:relative}
+  .list{flex:1;min-width:0}
+  .tabs{display:flex;margin:12px 16px 0;border-bottom:1px solid var(--line)}
+  .tabs div{flex:1;text-align:center;height:36px;line-height:34px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs .on{color:var(--fg);font-weight:500;border-color:var(--fg)}
+  .sub{margin:16px 16px 4px;font-size:13px;color:var(--muted)}
+  .row{display:flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-left:2px solid transparent}
+  .row .n{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .row.sel{border-color:var(--accent);font-weight:500}.row.sel .n{color:var(--fg)}
+  .search{height:53px;line-height:52px;padding:0 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .m{padding:10px 16px;border-bottom:1px solid var(--line)}
+  .m b{font-weight:400;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m span{font-size:13px;color:var(--muted)}
+  .caret{display:inline-block;width:1.5px;height:17px;background:var(--accent);vertical-align:-3px;margin-left:1px;border-radius:1px}
+  svg{flex:none}
+  .err{font-size:13px;color:var(--danger);display:flex;align-items:center;gap:5px}
+
+  /* A: 바로 생기는 새 분류철 (Clay식 + 기본 이름 채움) */
+  .addrow{color:var(--accent);gap:6px}
+  .a-wrap{padding:2px 8px}
+  .a-field{display:flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 8px;border-radius:10px;background:#fff;box-shadow:0 0 0 1.5px var(--accent),0 0 0 5px rgba(26,75,224,.12)}
+  .a-field .ico{color:var(--accent)}
+  .a-field .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-weight:500}
+  .sel-txt{background:#cddafb;border-radius:3px;padding:1px 1px}
+  .a-field.bad{box-shadow:0 0 0 1.5px var(--danger),0 0 0 5px rgba(196,38,29,.12)}
+  .a-field.bad .ico{color:var(--danger)}
+  .enter{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff}
+  .enter.off{background:var(--fill);color:var(--faint)}
+  .a-help{padding:6px 12px 0 12px;font-size:12px;color:var(--faint)}
+  .a-help.e{color:var(--danger);font-size:13px}
+
+  /* B: Liquid Glass 작은 창 (Apple Music iOS 26식) */
+  .dim{position:absolute;inset:0;background:rgba(17,17,17,.04)}
+  .app.tall{height:452px}
+  .glass{position:absolute;left:14px;top:206px;width:268px;padding:18px 16px 16px;border-radius:22px;background:rgba(255,255,255,.82);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 40px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.9);z-index:3}
+  .glass h3{font-size:16px;font-weight:600;letter-spacing:-.02em;text-align:center}
+  .glass .hint{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
+  .pill{display:flex;align-items:center;height:42px;border-radius:999px;background:rgba(118,118,128,.12);padding:0 16px;margin-top:14px;font-size:15px}
+  .pill .ph{color:var(--faint)}
+  .pill.bad{background:var(--dtint);box-shadow:inset 0 0 0 1.5px rgba(196,38,29,.5)}
+  .pbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .pbtn{height:42px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500}
+  .pbtn.no{background:rgba(118,118,128,.12);color:var(--fg)}
+  .pbtn.yes{background:var(--accent);color:#fff;font-weight:600}
+  .pbtn.yes.off{background:rgba(26,75,224,.14);color:rgba(26,75,224,.45)}
+  .glass .err{justify-content:center;margin-top:8px}
+  .addrow.on{background:var(--tint)}
+
+  /* C: 칸 위 토널 버튼 (StackAI·Google Maps식) */
+  .c-wrap{padding:10px 12px 2px}
+  .tonal{display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:12px;background:var(--tint);color:var(--accent);font-weight:500;font-size:14px}
+  .c-field{display:flex;align-items:center;gap:6px;height:38px;border-radius:12px;background:var(--tint);padding:0 5px 0 12px;box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .c-field .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+  .c-field .ph{color:#7f93d6}
+  .c-field.bad{background:var(--dtint);box-shadow:inset 0 0 0 1.5px var(--danger)}
+  .round{width:28px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+  .round.go{background:var(--accent);color:#fff}
+  .round.x{color:var(--muted)}
+  .c-err{padding:6px 14px 0}
+  .c .sub{margin-top:12px}
+</style></head><body>
+<h1>"새 분류철" 시안 3차, Mobbin 인기 앱 참고</h1>
+<p class="lead">PC 입력 화면 왼쪽 분류철 칸(176px). 주변 칸은 지금 앱 그대로 두고, 만들기 부분만 바꿨어요.</p>
+<div class="refs"><span>Apple Music iOS 26 · New Folder 창</span><span>Clay · 목록에 바로 생기는 New Folder</span><span>StackAI · 칸 위 + New Folder</span><span>Google Maps · 토널 + New list</span><span>Dropbox · Create folder</span></div>
+
+<div class="sheet">
+  <div></div><div class="colhead">① 누른 직후</div><div class="colhead">② 이름을 적는 중</div><div class="colhead">③ 같은 이름이 있을 때</div>
+
+  <!-- A -->
+  <div class="opt"><b>A. 바로 생기는 새 분류철</b><div class="from">Clay · 파인더 "새 폴더"</div><p>누르면 목록 끝에 "새 분류철 1"이 이미 적힌 행이 생기고, 이름이 통째로 골라져 있어요. 그대로 Enter를 누르거나, 바로 다른 이름을 적으면 돼요.<br>묻기 전에 기본값을 채워 둬요.</p></div>
+  <div class="app"><div class="pane">
+    <div class="tabs"><div>회사</div><div class="on">개인</div></div>
+    <div class="sub">분류철</div>
+    <div class="row sel">전체<span class="n">4</span></div>
+    <div class="row">미분류<span class="n">4</span></div>
+    <div class="a-wrap"><div class="a-field">
+      <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      <span class="txt"><span class="sel-txt">새 분류철 1</span></span>
+      <span class="enter"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+    </div></div>
+    <p class="a-help">Enter로 만들기 · Esc로 닫기</p>
+  </div><div class="list"><div class="search">검색 (Ctrl+K)</div><div class="m"><b>테스트 메모메메모</b><span>미분류 · 00:28</span></div><div class="m"><b>건조기 볼때 kg수 확인</b><span>미분류 · 12/19</span></div><div class="m"><b>집가서 LG CNS SK AX</b><span>미분류 · 12/15</span></div></div></div>
+
+  <div class="app"><div class="pane">
+    <div class="tabs"><div>회사</div><div class="on">개인</div></div>
+    <div class="sub">분류철</div>
+    <div class="row sel">전체<span class="n">4</span></div>
+    <div class="row">미분류<span class="n">4</span></div>
+    <div class="a-wrap"><div class="a-field">
+      <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      <span class="txt">회의록<span class="caret"></span></span>
+      <span class="enter"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+    </div></div>
+    <p class="a-help">Enter로 만들기 · Esc로 닫기</p>
+  </div><div class="list"><div class="search">검색 (Ctrl+K)</div><div class="m"><b>테스트 메모메메모</b><span>미분류 · 00:28</span></div><div class="m"><b>건조기 볼때 kg수 확인</b><span>미분류 · 12/19</span></div><div class="m"><b>집가서 LG CNS SK AX</b><span>미분류 · 12/15</span></div></div></div>
+
+  <div class="app"><div class="pane">
+    <div class="tabs"><div>회사</div><div class="on">개인</div></div>
+    <div class="sub">분류철</div>
+    <div class="row sel">전체<span class="n">4</span></div>
+    <div class="row">미분류<span class="n">4</span></div>
+    <div class="a-wrap"><div class="a-field bad">
+      <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      <span class="txt">미분류<span class="caret" style="background:var(--danger)"></span></span>
+      <span class="enter off"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+    </div></div>
+    <p class="a-help e">같은 이름이 있어요</p>
+  </div><div class="list"><div class="search">검색 (Ctrl+K)</div><div class="m"><b>테스트 메모메메모</b><span>미분류 · 00:28</span></div><div class="m"><b>건조기 볼때 kg수 확인</b><span>미분류 · 12/19</span></div><div class="m"><b>집가서 LG CNS SK AX</b><span>미분류 · 12/15</span></div></div></div>
+
+  <div class="gap"></div>
+
+  <!-- B -->
+  <div class="opt"><b>B. 유리 느낌 작은 창</b><div class="from">Apple Music iOS 26 · Dropbox</div><p>"+ 새 분류철"을 누르면 그 아래에 둥근 유리 창이 떠요. 알약 모양 입력칸과 같은 크기의 "닫기 · 만들기". 이름이 비면 "만들기"는 흐려요.<br>버튼이 가장 분명해요.</p></div>
+  <div class="app tall"><div class="pane">
+    <div class="tabs"><div>회사</div><div class="on">개인</div></div>
+    <div class="sub">분류철</div>
+    <div class="row sel">전체<span class="n">4</span></div>
+    <div class="row">미분류<span class="n">4</span></div>
+    <div class="row addrow on">+ 새 분류철</div>
+  </div><div class="list"><div class="search">검색 (Ctrl+K)</div><div class="m"><b>테스트 메모메메모</b><span>미분류 · 00:28</span></div><div class="m"><b>건조기 볼때 kg수 확인</b><span>미분류 · 12/19</span></div><div class="m"><b>집가서 LG CNS SK AX</b><span>미분류 · 12/15</span></div></div>
+    <div class="dim"></div>
+    <div class="glass"><h3>새 분류철</h3><p class="hint">이름만 적으면 바로 만들어요</p><div class="pill"><span class="caret" style="margin:0 2px 0 0"></span><span class="ph">이름</span></div><div class="pbtns"><span class="pbtn no">닫기</span><span class="pbtn yes off">만들기</span></div></div>
+  </div>
+
+  <div class="app tall"><div class="pane">
+    <div class="tabs"><div>회사</div><div class="on">개인</div></div>
+    <div class="sub">분류철</div>
+    <div class="row sel">전체<span class="n">4</span></div>
+    <div class="row">미분류<span class="n">4</span></div>
+    <div class="row addrow on">+ 새 분류철</div>
+  </div><div class="list"><div class="search">검색 (Ctrl+K)</div><div class="m"><b>테스트 메모메메모</b><span>미분류 · 00:28</span></div><div class="m"><b>건조기 볼때 kg수 확인</b><span>미분류 · 12/19</span></div><div class="m"><b>집가서 LG CNS SK AX</b><span>미분류 · 12/15</span></div></div>
+    <div class="dim"></div>
+    <div class="glass"><h3>새 분류철</h3><p class="hint">이름만 적으면 바로 만들어요</p><div class="pill">회의록<span class="caret"></span></div><div class="pbtns"><span class="pbtn no">닫기</span><span class="pbtn yes">만들기</span></div></div>
+  </div>
+
+  <div class="app tall"><div class="pane">
+    <div class="tabs"><div>회사</div><div class="on">개인</div></div>
+    <div class="sub">분류철</div>
+    <div class="row sel">전체<span class="n">4</span></div>
+    <div class="row">미분류<span class="n">4</span></div>
+    <div class="row addrow on">+ 새 분류철</div>
+  </div><div class="list"><div class="search">검색 (Ctrl+K)</div><div class="m"><b>테스트 메모메메모</b><span>미분류 · 00:28</span></div><div class="m"><b>건조기 볼때 kg수 확인</b><span>미분류 · 12/19</span></div><div class="m"><b>집가서 LG CNS SK AX</b><span>미분류 · 12/15</span></div></div>
+    <div class="dim"></div>
+    <div class="glass"><h3>새 분류철</h3><p class="hint">이름만 적으면 바로 만들어요</p><div class="pill bad">미분류<span class="caret" style="background:var(--danger)"></span></div><p class="err">같은 이름이 있어요</p><div class="pbtns" style="margin-top:10px"><span class="pbtn no">닫기</span><span class="pbtn yes off">만들기</span></div></div>
+  </div>
+
+  <div class="gap"></div>
+
+  <!-- C -->
+  <div class="opt"><b>C. 칸 위 토널 버튼</b><div class="from">StackAI · Google Maps</div><p>분류철 목록 위에 연한 파랑 "+ 새 분류철" 버튼을 늘 둬요. 누르면 그 버튼이 그대로 입력칸이 되고, 오른쪽 둥근 체크로 만들어요.<br>찾을 필요 없이 늘 보여요.</p></div>
+  <div class="app c"><div class="pane">
+    <div class="tabs"><div>회사</div><div class="on">개인</div></div>
+    <div class="c-wrap"><div class="tonal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>새 분류철</div></div>
+    <div class="sub">분류철</div>
+    <div class="row sel">전체<span class="n">4</span></div>
+    <div class="row">미분류<span class="n">4</span></div>
+  </div><div class="list"><div class="search">검색 (Ctrl+K)</div><div class="m"><b>테스트 메모메메모</b><span>미분류 · 00:28</span></div><div class="m"><b>건조기 볼때 kg수 확인</b><span>미분류 · 12/19</span></div><div class="m"><b>집가서 LG CNS SK AX</b><span>미분류 · 12/15</span></div></div></div>
+
+  <div class="app c"><div class="pane">
+    <div class="tabs"><div>회사</div><div class="on">개인</div></div>
+    <div class="c-wrap"><div class="c-field"><span class="txt">회의록<span class="caret"></span></span><span class="round x"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span class="round go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></div></div>
+    <div class="sub">분류철</div>
+    <div class="row sel">전체<span class="n">4</span></div>
+    <div class="row">미분류<span class="n">4</span></div>
+  </div><div class="list"><div class="search">검색 (Ctrl+K)</div><div class="m"><b>테스트 메모메메모</b><span>미분류 · 00:28</span></div><div class="m"><b>건조기 볼때 kg수 확인</b><span>미분류 · 12/19</span></div><div class="m"><b>집가서 LG CNS SK AX</b><span>미분류 · 12/15</span></div></div></div>
+
+  <div class="app c"><div class="pane">
+    <div class="tabs"><div>회사</div><div class="on">개인</div></div>
+    <div class="c-wrap"><div class="c-field bad"><span class="txt">미분류<span class="caret" style="background:var(--danger)"></span></span><span class="round x"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span class="round go" style="background:#f0c9c6"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></div><p class="err" style="margin-top:6px;padding-left:4px">같은 이름이 있어요</p></div>
+    <div class="sub">분류철</div>
+    <div class="row sel">전체<span class="n">4</span></div>
+    <div class="row">미분류<span class="n">4</span></div>
+  </div><div class="list"><div class="search">검색 (Ctrl+K)</div><div class="m"><b>테스트 메모메메모</b><span>미분류 · 00:28</span></div><div class="m"><b>건조기 볼때 kg수 확인</b><span>미분류 · 12/19</span></div><div class="m"><b>집가서 LG CNS SK AX</b><span>미분류 · 12/15</span></div></div></div>
+</div>
+</body></html>
