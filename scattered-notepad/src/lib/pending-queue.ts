@@ -22,9 +22,33 @@ const subscribe = (listener: () => void) => {
 export const pendingCount = { subscribe, get: () => items.length };
 export const pendingItems = { subscribe, get: () => items };
 
+// 목록에 얹어 보여 줄 메모: 전송 대기 + 방금 보낸 메모. 보낸 메모는 대기 목록에서 바로 빠지지만,
+// 서버의 새 목록은 그보다 늦게 도착해서 그 사이 행이 잠깐 사라졌다 다시 나타났습니다(2026-12-20 측정, 16~50ms).
+// 그래서 보낸 뒤 KEEP_MS 동안 더 얹어 두고, 화면(memo-column.tsx)은 서버 목록에 같은 id가 오면 이쪽을 뺍니다.
+const KEEP_MS = 10_000;
+let recent: PendingMemo[] = [];
+let listed: PendingMemo[] = [];
+export const listedItems = { subscribe, get: () => listed };
+
+function notify() {
+  const waiting = new Set(items.map((item) => item.id));
+  listed = [...recent.filter((item) => !waiting.has(item.id)), ...items].sort((a, b) =>
+    a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0,
+  );
+  listeners.forEach((listener) => listener());
+}
+
+function keepRecent(item: PendingMemo) {
+  recent = [...recent.filter((r) => r.id !== item.id), item];
+  setTimeout(() => {
+    recent = recent.filter((r) => r.id !== item.id);
+    notify();
+  }, KEEP_MS);
+}
+
 async function refreshCount() {
   items = await list();
-  listeners.forEach((listener) => listener());
+  notify();
 }
 
 export async function enqueue(input: { space: Space; body: string; folderId?: string | null }): Promise<{ id: string }> {
@@ -76,7 +100,10 @@ export function flush(send: (item: PendingMemo) => Promise<Result>): Promise<voi
           } catch (error) {
             result = { ok: false, error: String(error) };
           }
-          if (result.ok) await remove(item.id);
+          if (result.ok) {
+            keepRecent(item);
+            await remove(item.id);
+          }
         }
       } while (again);
     } finally {

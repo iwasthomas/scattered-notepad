@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { MemoList } from "@/components/memo-list";
 import type { MemoSource } from "@/lib/actions/memos";
-import { pendingItems, type PendingMemo } from "@/lib/pending-queue";
+import { listedItems, type PendingMemo } from "@/lib/pending-queue";
 import type { MemoListItem, MemoPage } from "@/lib/queries";
 import type { Space } from "@/lib/space";
 
@@ -12,7 +12,8 @@ const none: PendingMemo[] = [];
 
 // PC 입력 화면 목록 칸의 메모(MASTER 4절, pages/capture.md). 칸(section)과 검색 줄은 capture-screen.tsx.
 // 검색어(query)가 있으면 그 탭에서 찾은 결과이고, 없으면 분류철 칸에서 고른 범위(filter: "all" | "unclassified" | 분류철 id)의
-// 메모입니다. 아직 서버에 닿지 않은 그 범위의 메모(전송 대기)를 맨 위에 얹습니다.
+// 메모입니다. 아직 서버에 닿지 않은 그 범위의 메모(전송 대기)를 맨 위에 얹습니다. 방금 보낸 메모도 서버 목록에
+// 나타날 때까지 "전송 대기"로 남겨 두어, 행이 사라졌다 다시 나타나지 않습니다(pending-queue.ts listedItems).
 export function MemoColumn({
   space,
   filter,
@@ -29,7 +30,7 @@ export function MemoColumn({
   limited?: boolean;
 }) {
   const router = useRouter();
-  const pending = useSyncExternalStore(pendingItems.subscribe, pendingItems.get, () => none);
+  const pending = useSyncExternalStore(listedItems.subscribe, listedItems.get, () => none);
 
   const saved = new Set(first.items.map((memo) => memo.id));
   const inFilter = (item: PendingMemo) =>
@@ -73,6 +74,7 @@ export function MemoColumn({
           first={first}
           source={source}
           waiting={waiting}
+          fresh={new Set(pending.map((item) => item.id))}
           empty={query ? "찾은 메모가 없어요." : "아직 저장한 메모가 없어요."}
         />
       </div>

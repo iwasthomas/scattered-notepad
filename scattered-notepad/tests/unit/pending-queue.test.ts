@@ -2,7 +2,7 @@
 import "fake-indexeddb/auto";
 import { clear } from "idb-keyval";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { enqueue, flush, list, pendingCount, type PendingMemo } from "../../src/lib/pending-queue";
+import { enqueue, flush, list, listedItems, pendingCount, type PendingMemo } from "../../src/lib/pending-queue";
 
 const ok = async () => ({ ok: true as const });
 
@@ -66,6 +66,13 @@ describe("pending-queue", () => {
 
     expect(sent).toEqual(["먼저", "나중"]);
     expect(await list()).toEqual([]);
+  });
+
+  it("보낸 메모는 대기 수에서 빠지지만 목록용(listedItems)에는 서버 목록이 올 때까지 잠깐 남는다", async () => {
+    const a = await enqueue({ space: "company", body: "보냄" });
+    await flush(ok);
+    expect(pendingCount.get()).toBe(0);
+    expect(listedItems.get().map((m) => m.id)).toContain(a.id);
   });
 
   it("send가 실패하면 실패한 항목과 도는 중에 들어온 항목이 모두 남는다", async () => {

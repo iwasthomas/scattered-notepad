@@ -122,10 +122,8 @@ function Chips({ space, folder, folders }: ChipsProps & { folders: { id: string;
       <NewFolderInline
         space={space}
         place="capture"
-        layout="row"
         onCreated={created}
         className={`${CHIP} text-accent hover:bg-surface-sunken`}
-        openClassName="min-w-0 basis-full border-r border-b border-border p-1 md:basis-auto md:flex-[2_1_16rem]"
       />
     </div>
   );

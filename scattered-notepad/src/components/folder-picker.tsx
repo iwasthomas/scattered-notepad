@@ -117,10 +117,8 @@ export function FolderPicker({
             <NewFolderInline
               space={toSpace(memo.space)}
               place="picker"
-              layout="stack"
               onCreated={created}
               className="flex min-h-12 w-full cursor-pointer items-center gap-3 text-left text-accent hover:bg-surface"
-              openClassName="py-2"
             />
           </li>
         </ul>

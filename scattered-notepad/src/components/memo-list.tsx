@@ -23,6 +23,7 @@ export function MemoList({
   todo = false,
   row = false,
   waiting = [],
+  fresh,
   empty,
 }: {
   first: MemoPage;
@@ -31,6 +32,7 @@ export function MemoList({
   todo?: boolean;
   row?: boolean;
   waiting?: MemoListItem[];
+  fresh?: Set<string>; // 방금 저장한 메모 id. 서버 행으로 바뀐 뒤에도 나타나는 전환을 이어 갑니다.
   empty: string;
 }) {
   const [extra, setExtra] = useState<MemoListItem[]>([]);
@@ -105,13 +107,16 @@ export function MemoList({
         <p className={`text-sm text-muted-foreground ${row ? "px-4 py-3" : ""}`}>{empty}</p>
       )}
       {row ? (
+        // 전송 대기 행과 저장된 행을 한 배열로 그려, 서버 목록이 오면 같은 행(같은 key)이 그 자리에서 바뀌게 합니다.
         <ul>
-          {waiting.map((memo) => (
-            <MemoRow key={memo.id} memo={memo} waiting />
-          ))}
-          {items.map((memo) => (
-            <MemoRow key={memo.id} memo={memo} onOpen={() => setOpen(memo)} />
-          ))}
+          {[...waiting.map((memo) => ({ memo, sent: false })), ...items.map((memo) => ({ memo, sent: true }))].map(
+            ({ memo, sent }) =>
+              sent ? (
+                <MemoRow key={memo.id} memo={memo} fresh={fresh?.has(memo.id)} onOpen={() => setOpen(memo)} />
+              ) : (
+                <MemoRow key={memo.id} memo={memo} waiting fresh />
+              ),
+          )}
         </ul>
       ) : (
         <ul className="flex flex-col gap-2">

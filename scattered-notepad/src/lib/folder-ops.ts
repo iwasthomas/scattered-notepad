@@ -7,10 +7,13 @@ import type { CreatedFolder, Result } from "./types";
 
 type Client = SupabaseClient<Database>;
 
+// 분류철 바로 만들기 창(new-folder-inline.tsx)은 이 문구일 때 좁은 창에 맞춘 짧은 문구를 보여 줍니다.
+export const DUPLICATE_FOLDER_NAME = "같은 이름의 분류철이 있어요. 다른 이름을 적어 주세요.";
+
 function reason(error: PostgrestError): string {
   if (error.code === "23505" && error.message.includes("folders_one_todo_per_space"))
     return "이 탭에는 이미 할일 분류철이 있어요.";
-  if (error.code === "23505") return "같은 이름의 분류철이 있어요. 다른 이름을 적어 주세요.";
+  if (error.code === "23505") return DUPLICATE_FOLDER_NAME;
   if (error.code === "23514" && error.message.includes("name")) return "분류철 이름을 적어 주세요.";
   if (error.code === "23514") return "할일 분류철은 보관할 수 없어요.";
   if (error.code === "23503") return "안에 메모가 있어요(보관한 메모 포함). 메모를 옮기면 삭제할 수 있어요.";

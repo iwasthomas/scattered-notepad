@@ -15,7 +15,7 @@ export function SpaceTabs({ space, onSelect }: { space: Space; onSelect: (space:
             type="button"
             aria-current={selected ? "true" : undefined}
             onClick={() => !selected && onSelect(value)}
-            className={`-mb-px min-h-11 flex-1 cursor-pointer border-b-2 transition-colors duration-150 ease-out max-md:mb-0 max-md:min-h-10 max-md:rounded-lg max-md:border-b-0 max-md:text-[15px] md:min-h-9 ${
+            className={`-mb-px min-h-11 flex-1 cursor-pointer border-b-2 transition-colors duration-150 ease-out max-md:mb-0 max-md:min-h-11 max-md:rounded-lg max-md:border-b-0 max-md:text-[15px] md:min-h-9 ${
               selected
                 ? "border-foreground font-medium text-foreground max-md:bg-background max-md:shadow-sm"
                 : "border-transparent text-muted-foreground hover:bg-surface-sunken hover:text-foreground"

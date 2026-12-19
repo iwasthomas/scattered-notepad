@@ -42,6 +42,23 @@
   --radius-frame: 8px; /* 대화상자, 떠 있는 메뉴 */
   --radius-check: 4px; /* 완료 체크 상자(design-system/pages/done.md) */
   --shadow-dialog: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  /* 분류철 바로 만들기 창(pages/capture.md, 2026-12-20 사용자 선택 시안 B "유리 느낌 작은 창"). */
+  --color-glass: rgba(255, 255, 255, 0.82);
+  --color-fill: rgba(118, 118, 128, 0.12); /* 알약 입력칸·닫기 버튼 면 */
+  --color-accent-tint: #eef2fd; /* 창을 연 "+ 새 분류철" 줄 */
+  --color-accent-soft: rgba(26, 75, 224, 0.14); /* 누를 수 없을 때의 만들기 면 */
+  --color-accent-faint: rgba(26, 75, 224, 0.45); /* 누를 수 없을 때의 만들기 글자 */
+  --radius-sheet: 22px;
+  --shadow-glass: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 18px 40px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* 저장한 메모 행이 나타날 때(memo-row.tsx). MASTER 5절: 바탕색만, 150ms, ease-out. */
+  --animate-row-in: row-in 150ms ease-out;
+  @keyframes row-in {
+    from {
+      background-color: var(--color-accent-tint);
+    }
+  }
 }
 
 /* 계층(base) 안에 두어야 컴포넌트의 유틸리티 클래스(예: 쓰기 영역의 focus-visible:outline-none)가 이깁니다. */

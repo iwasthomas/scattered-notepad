@@ -103,10 +103,8 @@ export function FolderPaneView({ rows }: { rows: PaneRow[] | null }) {
             key={shown}
             space={shown}
             place="pane"
-            layout="stack"
             onCreated={created}
             className={`${ROW} border-transparent text-accent`}
-            openClassName="px-3 py-1.5"
           />
         )}
       </nav>
