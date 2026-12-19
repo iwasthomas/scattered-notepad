@@ -92,7 +92,10 @@ export function MemoList({
     }
   }
 
+  // 서버에서 받은 첫 목록(first)의 메모는 서버 갱신이 맞게 바꿔 줍니다("전체"에서는 분류철 이름만 바뀌고,
+  // 그 분류철 목록에서는 빠짐). 여기서 빼면 "전체"에서도 사라져 보였습니다(2026-12-20 사용자 지적).
   function leave(id: string, left: boolean) {
+    if (shown.has(id)) return;
     setGone((set) => {
       const copy = new Set(set);
       if (left) copy.add(id);

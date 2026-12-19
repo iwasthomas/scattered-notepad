@@ -142,9 +142,11 @@ export function MemoEditDialog({
         <FolderPicker
           memo={{ id: memo.id, space: memo.space, folder_id: folder.id }}
           onClose={() => setPicking(false)}
+          // 분류철을 고르면 바로 옮기고 카드도 닫습니다(저장을 따로 누르지 않음). 본문을 고쳐 뒀으면 함께 저장합니다.
           onMoved={(moved) => {
             setFolder({ id: moved?.id ?? null, name: moved?.name ?? "미분류" });
             onLeave?.((moved?.id ?? null) !== memo.folder_id);
+            save();
           }}
         />
       )}

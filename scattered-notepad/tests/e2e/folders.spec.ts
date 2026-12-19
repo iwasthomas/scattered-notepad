@@ -125,26 +125,35 @@ test("옮기지 못하면 선택창을 닫지 않고 이유를 보여 준다", a
   expect(await folderOf(memo.id)).toBeNull();
 });
 
-test("분류철에 하나뿐인 메모를 옮겨도 수정 카드와 고치던 본문이 남고, 되돌리면 목록에 다시 나온다", async ({ page }) => {
+// 분류철을 고르면 저장을 따로 누르지 않아도 바로 옮겨지고 카드까지 닫힙니다(2026-12-20 사용자 지적).
+test("수정 카드에서 분류철을 고르면 고치던 본문과 함께 바로 저장되고 카드가 닫히며, 그 분류철 목록에서 빠진다", async ({
+  page,
+}) => {
   const folder = await seedFolder("하나");
   const memo = await seedMemo("하나뿐", folder.id);
   await page.goto(`/folders/${folder.id}`);
   await card(page, memo.body).getByRole("button").click();
-  const box = page.getByRole("textbox", { name: "메모 본문" });
-  await box.fill(`${memo.body} 고치는 중`);
+  await page.getByRole("textbox", { name: "메모 본문" }).fill(`${memo.body} 고치는 중`);
 
   await page.getByRole("button", { name: `분류철: ${folder.name}` }).click();
   await picker(page).getByRole("button", { name: "미분류", exact: true }).click();
-  await expect(picker(page)).toBeHidden();
-  await expect(page.getByRole("button", { name: "분류철: 미분류" })).toBeVisible();
-  await expect(box).toHaveValue(`${memo.body} 고치는 중`);
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(card(page, memo.body)).toHaveCount(0);
   expect(await folderOf(memo.id)).toBeNull();
+  const { data } = await db.from("memos").select("body").eq("id", memo.id).single();
+  expect(data!.body).toBe(`${memo.body} 고치는 중`);
+});
 
+test("입력 화면 목록에서 분류철을 고르면 메모가 사라지지 않고 그 자리에서 분류철 이름만 바뀐다", async ({ page }) => {
+  const folder = await seedFolder("전체에서");
+  const memo = await seedMemo("전체 목록");
+  await page.goto("/");
+  await card(page, memo.body).getByRole("button").click();
   await page.getByRole("button", { name: "분류철: 미분류" }).click();
   await picker(page).getByRole("button", { name: folder.name }).click();
-  await expect(picker(page)).toBeHidden();
-  await page.getByRole("button", { name: "저장", exact: true }).click();
-  await expect(card(page, `${memo.body} 고치는 중`)).toBeVisible();
+
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(card(page, memo.body)).toContainText(folder.name);
   expect(await folderOf(memo.id)).toBe(folder.id);
 });
 
