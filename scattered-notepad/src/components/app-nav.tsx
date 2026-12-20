@@ -3,6 +3,7 @@
 import { CircleCheck, Ellipsis, Folder, PenLine, Search, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 // 휴대폰 하단 5칸(MASTER 4절, 설계 "E2 전 확정 사항"): 입력·검색·분류철·완료·더보기(보관·설정). 아이콘과 글자를 함께 씁니다.
 // PC(md 이상)는 이 메뉴 대신 왼쪽 분류철 칸(folder-pane-view.tsx)을 씁니다.
@@ -24,7 +25,35 @@ const tone = (current: boolean) => (current ? "font-medium text-accent" : "text-
 const BUBBLE =
   "absolute inset-0.5 -z-10 rounded-full bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_4px_rgba(0,0,0,0.08)] transition-opacity duration-200";
 
+// 휴대폰 키보드가 올라온 동안에는 하단 메뉴를 숨겨 쓰는 자리를 넓힙니다(globals.css [data-keyboard]).
+// 초점만 보면 뒤로 가기로 키보드만 닫은 때에도 메뉴가 안 돌아오므로, 보이는 높이가 줄었는지 함께 봅니다.
+function useKeyboardFlag() {
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv || !window.matchMedia("(pointer: coarse)").matches) return;
+    let width = vv.width;
+    let full = vv.height;
+    const check = () => {
+      if (vv.width !== width) [width, full] = [vv.width, vv.height]; // 화면을 돌림
+      full = Math.max(full, vv.height);
+      const typing = document.activeElement?.matches("textarea, input:not([type=checkbox])") ?? false;
+      document.documentElement.toggleAttribute("data-keyboard", typing && full - vv.height > 150);
+    };
+    const later = () => setTimeout(check, 0); // focusout 직후에는 다음 초점이 아직 없음
+    vv.addEventListener("resize", check);
+    document.addEventListener("focusin", check);
+    document.addEventListener("focusout", later);
+    return () => {
+      vv.removeEventListener("resize", check);
+      document.removeEventListener("focusin", check);
+      document.removeEventListener("focusout", later);
+      document.documentElement.removeAttribute("data-keyboard");
+    };
+  }, []);
+}
+
 export function AppNav() {
+  useKeyboardFlag();
   const pathname = usePathname();
   const isCurrent = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 

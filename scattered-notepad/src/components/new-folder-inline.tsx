@@ -14,7 +14,7 @@ const EDGE = 12; // 화면 가장자리와 창 사이
 // 분류철 바로 만들기(pages/capture.md). 분류철이 필요한 그 자리에서 이름만 적으면 만들어집니다(토스 원칙 Context Based·Easy to Answer).
 // 평소에는 "+ 새 분류철" 버튼이고, 누르면 바로 아래(자리가 없으면 위)에 작은 유리 창이 떠서 이름만 묻습니다(2026-12-20 사용자 선택 시안 B).
 // 창은 브라우저 popover라 좁은 왼쪽 칸이나 옮기기 창 밖으로 나와도 잘리지 않고, Esc·바깥 누르기로 닫힙니다.
-// 할일 분류철인지는 묻지 않습니다(관리 화면에서만 만듦). place: 오류 문구 id 등에 쓰는 자리 이름(capture·pane·picker).
+// 할일 분류철인지는 묻지 않습니다(관리 화면에서만 만듦). place: 오류 문구 id 등에 쓰는 자리 이름(capture·pane).
 export function NewFolderInline({
   space,
   place,
@@ -22,7 +22,7 @@ export function NewFolderInline({
   onCreated,
 }: {
   space: Space;
-  place: "capture" | "pane" | "picker";
+  place: "capture" | "pane";
   className: string;
   onCreated: (folder: NewFolder) => void;
 }) {

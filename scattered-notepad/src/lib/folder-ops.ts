@@ -50,6 +50,20 @@ export async function setFolderArchived(client: Client, id: string, archived: bo
   return done(error);
 }
 
+// 안의 메모(보관한 것 포함)를 미분류로 옮기고 분류철을 지웁니다(2026-12-20 사용자 결정). 옮김 이력은 트리거가 남깁니다.
+// 두 요청 사이에 실패해도 메모는 미분류에 남고 분류철만 그대로라, 다시 누르면 됩니다.
+export async function deleteFolderMovingMemos(client: Client, id: string): Promise<Result> {
+  const moved = await client.from("memos").update({ folder_id: null }).eq("folder_id", id);
+  if (moved.error) return done(moved.error);
+  return deleteFolderPermanently(client, id);
+}
+
+export async function countFolderMemos(client: Client, id: string): Promise<number> {
+  const { count, error } = await client.from("memos").select("id", { count: "exact", head: true }).eq("folder_id", id);
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
 export async function deleteFolderPermanently(client: Client, id: string): Promise<Result> {
   const { error } = await client.from("folders").delete().eq("id", id);
   return done(error);

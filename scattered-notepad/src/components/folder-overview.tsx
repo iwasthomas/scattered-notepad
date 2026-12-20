@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
+import { forgetFolder } from "@/components/capture-folder";
+import { FolderActions } from "@/components/folder-actions";
 import { TodoBadge } from "@/components/folder-picker";
 import { Button } from "@/components/ui/button";
 import { createFolder, deleteFolderPermanently, setFolderArchived } from "@/lib/actions/folders";
@@ -37,14 +39,16 @@ export function FolderOverview({
       <ul className="flex flex-col gap-2">
         {active.map((folder) => (
           <li key={folder.id}>
-            <Link href={`/folders/${folder.id}`} className={`${CARD} cursor-pointer bg-surface hover:border-border-strong`}>
-              <span className="flex-1 [overflow-wrap:anywhere]">
-                {folder.name}
-                {folder.is_todo && <TodoBadge />}
-              </span>
-              <span className="text-sm text-muted-foreground">{folder.count}건</span>
-              <ChevronRight aria-hidden="true" size={18} className="text-muted-foreground" />
-            </Link>
+            <FolderActions folder={folder} onDeleted={() => forgetFolder(space, folder.id)}>
+              <Link href={`/folders/${folder.id}`} className={`${CARD} cursor-pointer bg-surface hover:border-border-strong`}>
+                <span className="flex-1 [overflow-wrap:anywhere]">
+                  {folder.name}
+                  {folder.is_todo && <TodoBadge />}
+                </span>
+                <span className="text-sm text-muted-foreground">{folder.count}건</span>
+                <ChevronRight aria-hidden="true" size={18} className="text-muted-foreground" />
+              </Link>
+            </FolderActions>
           </li>
         ))}
       </ul>

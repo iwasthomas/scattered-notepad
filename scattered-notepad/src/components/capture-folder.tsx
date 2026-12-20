@@ -28,6 +28,17 @@ export function rememberNew(space: Space, folder: { id: string; name: string }) 
   remember(space, folder);
 }
 
+export function rememberFolder(space: Space, folder: CaptureFolder) {
+  remember(space, folder);
+}
+
+// 지운 분류철이 저장할 분류철이었으면 미분류로 돌립니다(서버 목록이 오기 전에 저장해도 실패하지 않게).
+export function forgetFolder(space: Space, id: string) {
+  fresh.delete(id);
+  const saved = localStorage.getItem(key(space));
+  if (saved && (JSON.parse(saved) as { id: string }).id === id) remember(space, null);
+}
+
 function remember(space: Space, folder: CaptureFolder) {
   if (folder) localStorage.setItem(key(space), JSON.stringify({ id: folder.id, name: folder.name }));
   else localStorage.removeItem(key(space));

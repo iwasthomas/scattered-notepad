@@ -4,7 +4,6 @@ import { AppNav } from "@/components/app-nav";
 import { FolderPane } from "@/components/folder-pane";
 import { MainFrame } from "@/components/main-frame";
 import { PendingSync } from "@/components/pending-sync";
-import { SwipeNav } from "@/components/swipe-nav";
 import { SpaceProvider } from "@/components/space-provider";
 import { SPACE_COOKIE, toSpace } from "@/lib/space";
 
@@ -24,7 +23,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </main>
         <AppNav />
         <PendingSync />
-        <SwipeNav />
       </div>
     </SpaceProvider>
   );

@@ -1,7 +1,16 @@
 "use client";
 
+import { ChevronRight, Folder } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CaptureFolderChips, useCaptureFolder, type CaptureFolders } from "@/components/capture-folder";
+import {
+  CaptureFolderChips,
+  forgetFolder,
+  rememberFolder,
+  rememberNew,
+  useCaptureFolder,
+  type CaptureFolders,
+} from "@/components/capture-folder";
+import { FolderSheet } from "@/components/folder-picker";
 import { PendingCount, flushPending } from "@/components/pending-sync";
 import { Button } from "@/components/ui/button";
 import { enqueue, pendingItems, type PendingMemo } from "@/lib/pending-queue";
@@ -109,27 +118,43 @@ export function CaptureForm({ space, folders }: { space: Space; folders: Capture
       <p aria-live="polite" className="sr-only">
         {last && `방금 저장: ${last.text}${lastWaiting ? " (전송 대기)" : ""}`}
       </p>
-      {/* 휴대폰은 분류철 칸을 접어 두고 기본 "미분류"로 툭 저장합니다. 분류하고 싶을 때만 펼칩니다(2026-12-18 사용자 요청). */}
-      <button
-        type="button"
-        aria-expanded={showFolders}
-        aria-controls="capture-folders"
-        onClick={() => setShowFolders((open) => !open)}
-        className="mt-1 flex min-h-11 w-full cursor-pointer items-center justify-between text-[14px] text-muted-foreground md:hidden"
-      >
-        <span>분류: {folder?.name ?? "미분류"}</span>
-        <span className="text-accent">{showFolders ? "접기" : "바꾸기"}</span>
-      </button>
-      <div id="capture-folders" className={`mt-1 md:mt-4 md:block ${showFolders ? "" : "hidden"}`}>
+      {/* PC는 분류철 칸 줄을 펼쳐 둡니다. 휴대폰은 저장 옆 버튼 하나로 아래 창에서 고릅니다(2026-12-20 사용자 선택 시안 A). */}
+      <div className="mt-4 hidden md:block">
         <CaptureFolderChips space={space} folder={folder} folders={folders} />
       </div>
-      <div className="mt-3 flex items-center gap-4 md:mt-4 md:justify-end">
+      <div className="mt-3 flex items-center gap-2 md:mt-4 md:justify-end md:gap-4">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={`저장할 분류철: ${folder?.name ?? "미분류"}`}
+          onClick={() => setShowFolders(true)}
+          className="flex min-h-14 max-w-[45%] shrink-0 cursor-pointer items-center gap-1 rounded-2xl bg-canvas px-3 text-[14px] md:hidden"
+        >
+          <Folder aria-hidden="true" size={24} strokeWidth={1.75} className="shrink-0 text-muted-foreground" />
+          <span className="truncate">{folder?.name ?? "미분류"}</span>
+          <ChevronRight aria-hidden="true" size={24} strokeWidth={1.75} className="shrink-0 text-muted-foreground" />
+        </button>
         <PendingCount />
         <kbd className="hidden font-sans text-[13px] text-muted-foreground md:inline">Enter</kbd>
         <Button variant="primary" type="submit" className="flex-1 max-md:min-h-14 max-md:rounded-2xl max-md:text-[17px] md:flex-none">
           저장
         </Button>
       </div>
+      {showFolders && (
+        <FolderSheet
+          space={space}
+          title="저장할 분류철"
+          currentId={folder?.id ?? null}
+          onClose={() => setShowFolders(false)}
+          onPick={async (picked, created) => {
+            if (created && picked) rememberNew(space, picked);
+            else rememberFolder(space, picked);
+            return "";
+          }}
+          onRenamed={(renamed) => renamed.id === folder?.id && rememberFolder(space, renamed)}
+          onDeleted={(id) => forgetFolder(space, id)}
+        />
+      )}
     </form>
   );
 }

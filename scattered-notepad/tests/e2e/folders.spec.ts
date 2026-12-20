@@ -101,7 +101,7 @@ test("미분류함에서 메모를 눌러 분류철로 옮긴다", async ({ page
   await openFolders(page);
   await page.getByRole("link", { name: /미분류함/ }).click();
   await card(page, memo.body).getByRole("button").click();
-  await picker(page).getByRole("button", { name: folder.name }).click();
+  await picker(page).getByRole("button", { name: folder.name, exact: true }).click();
 
   await expect(picker(page)).toBeHidden();
   await expect(card(page, memo.body)).toBeHidden();
@@ -118,9 +118,9 @@ test("옮기지 못하면 선택창을 닫지 않고 이유를 보여 준다", a
   const memo = await seedMemo("옮기기 실패");
   await page.goto("/folders/unclassified");
   await card(page, memo.body).getByRole("button").click();
-  await expect(picker(page).getByRole("button", { name: folder.name })).toBeVisible();
+  await expect(picker(page).getByRole("button", { name: folder.name, exact: true })).toBeVisible();
   await page.route("**/*", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
-  await picker(page).getByRole("button", { name: folder.name }).click();
+  await picker(page).getByRole("button", { name: folder.name, exact: true }).click();
   await expect(page.locator("#picker-error")).toHaveText("옮기지 못했어요. 다시 해 주세요.");
   expect(await folderOf(memo.id)).toBeNull();
 });
@@ -149,8 +149,8 @@ test("입력 화면 목록에서 분류철을 고르면 메모가 사라지지 �
   const memo = await seedMemo("전체 목록");
   await page.goto("/");
   await card(page, memo.body).getByRole("button").click();
-  await page.getByRole("button", { name: "분류철: 미분류" }).click();
-  await picker(page).getByRole("button", { name: folder.name }).click();
+  await page.getByRole("button", { name: "분류철: 미분류", exact: true }).click();
+  await picker(page).getByRole("button", { name: folder.name, exact: true }).click();
 
   await expect(page.locator("dialog[open]")).toHaveCount(0);
   await expect(card(page, memo.body)).toContainText(folder.name);

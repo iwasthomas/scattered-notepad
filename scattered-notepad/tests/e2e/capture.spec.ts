@@ -188,12 +188,19 @@ test("고른 분류철은 저장한 뒤와 다시 연 뒤에도 유지되고, �
   const folder = await db.from("folders").insert({ user_id: user.user!.id, space: "company", name }).select("id").single();
   expect(folder.error).toBeNull();
 
+  // PC는 분류철 칸 줄에서, 휴대폰은 저장 옆 버튼이 여는 아래 창에서 고릅니다.
+  const openButton = page.getByRole("button", { name: /^저장할 분류철:/ });
   const chips = page.getByRole("group", { name: "저장할 분류철" });
-  const chip = (label: string) => chips.getByRole("button", { name: label, exact: true });
   const tab = (label: string) => page.getByRole("button", { name: label, exact: true });
-  // 휴대폰은 분류철 칸이 접혀 있어 펼쳐야 보입니다(PC에는 이 버튼이 없음).
-  const openFolders = async () => {
-    if (isMobile) await page.getByRole("button", { name: /^분류:.*바꾸기$/ }).click();
+  const choose = async (label: string) => {
+    if (!isMobile) return chips.getByRole("button", { name: label, exact: true }).click();
+    await openButton.click();
+    await page.getByRole("dialog", { name: "저장할 분류철" }).getByRole("button", { name: label, exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  };
+  const expectChosen = async (label: string) => {
+    if (isMobile) await expect(openButton).toHaveAccessibleName(`저장할 분류철: ${label}`);
+    else await expect(chips.getByRole("button", { name: label, exact: true })).toHaveAttribute("aria-pressed", "true");
   };
   const save = async (body: string) => {
     await memoBox(page).fill(body);
@@ -205,29 +212,25 @@ test("고른 분류철은 저장한 뒤와 다시 연 뒤에도 유지되고, �
 
   await tab("회사").click();
   await page.reload(); // 화면을 연 뒤에 만든 분류철은 다시 읽어야 보입니다.
-  await openFolders();
-  await chip(name).click();
-  await expect(chip(name)).toHaveAttribute("aria-pressed", "true");
+  await choose(name);
+  await expectChosen(name);
 
   const first = `${PREFIX} 분류 첫째 ${id}`;
   const second = `${PREFIX} 분류 둘째 ${id}`;
   await save(first);
   await page.reload();
-  await openFolders();
-  await expect(chip(name)).toHaveAttribute("aria-pressed", "true");
+  await expectChosen(name);
   await save(second);
   expect(await folderOf(first)).toBe(folder.data!.id);
   expect(await folderOf(second)).toBe(folder.data!.id);
 
   await tab("개인").click();
-  await openFolders();
-  await expect(chip("미분류")).toHaveAttribute("aria-pressed", "true");
+  await expectChosen("미분류");
 
   // 분류철을 보관하면 미분류로 돌아갑니다.
   await db.from("folders").update({ archived_at: new Date().toISOString() }).eq("id", folder.data!.id);
   await tab("회사").click();
-  await openFolders();
-  await expect(chip("미분류")).toHaveAttribute("aria-pressed", "true");
+  await expectChosen("미분류");
 });
 
 test("PC에서 탭을 누르자마자 Enter로 저장해도 새 탭에 들어간다", async ({ page, isMobile }) => {
@@ -247,39 +250,15 @@ test("PC에서 탭을 누르자마자 Enter로 저장해도 새 탭에 들어간
   await settle(page);
 });
 
-// 휴대폰 밀어서 이동(pages/capture.md). e2e의 터치 입력은 이벤트를 직접 보내 시험합니다.
-async function swipe(page: Page, dx: number) {
-  await page.getByRole("region", { name: "메모 목록" }).evaluate((el, dx) => {
-    const r = el.getBoundingClientRect();
-    const x = r.left + r.width / 2;
-    const y = r.top + Math.min(r.height / 2, 120);
-    const at = (clientX: number) => new Touch({ identifier: 1, target: el, clientX, clientY: y });
-    el.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [at(x)], changedTouches: [at(x)] }));
-    el.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [at(x + dx)] }));
-  }, dx);
-}
-
-test("휴대폰에서 목록을 왼쪽으로 밀면 검색으로 가고, 쓰기 칸에 적던 글이 있으면 가지 않는다", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "밀어서 이동은 휴대폰에서만");
-  const draft = `${PREFIX} 밀기 초안 ${randomUUID()}`;
-  await memoBox(page).fill(draft);
-  await swipe(page, -160);
-  await page.waitForTimeout(300); // 이동했다면 주소가 바뀌었을 시간
-  await expect(page).toHaveURL("/");
-  await expect(memoBox(page)).toHaveValue(draft);
-
-  await memoBox(page).fill("");
-  await swipe(page, -160);
-  await expect(page).toHaveURL("/search");
-});
-
-test("PC 화면에서는 밀어도 이동하지 않는다", async ({ page, isMobile }) => {
-  test.skip(isMobile, "PC 폭");
-  await page.getByRole("region", { name: "메모 목록" }).evaluate((el) => {
-    const at = (clientX: number) => new Touch({ identifier: 1, target: el, clientX, clientY: 300 });
-    el.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [at(300)], changedTouches: [at(300)] }));
-    el.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [at(100)] }));
-  });
-  await page.waitForTimeout(300);
-  await expect(page).toHaveURL("/");
+// 좌우 밀기 메뉴 이동은 없앴고(2026-12-20 사용자 지적), 적는 동안에는 하단 메뉴를 숨깁니다.
+test("휴대폰에서 적는 중에 키보드가 올라오면 하단 메뉴를 숨기고, 내려가면 다시 보인다", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "화면 키보드는 휴대폰에서만");
+  const nav = page.getByRole("navigation", { name: "메뉴" });
+  const size = page.viewportSize()!;
+  await memoBox(page).tap();
+  await page.setViewportSize({ width: size.width, height: size.height - 320 }); // 키보드 높이를 흉내
+  await expect(nav).toBeHidden();
+  await expect(page.getByRole("button", { name: "저장", exact: true })).toBeInViewport();
+  await page.setViewportSize(size);
+  await expect(nav).toBeVisible();
 });
