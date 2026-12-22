@@ -98,7 +98,7 @@ flowchart LR
 
 ## 실행
 
-> 앱을 쓰려면 직접 만든 Supabase 프로젝트가 필요합니다. `supabase/migrations/`를 적용하고 아래 환경 변수를 채우세요. 운영하던 사이트와 DB는 2026-12-22에 정지했습니다.
+> 앱을 쓰려면 직접 만든 Supabase 프로젝트가 필요합니다. `supabase/migrations/`를 적용하고 아래 환경 변수를 채우세요. 운영하던 사이트와 DB는 2026-12-22에 삭제했습니다.
 
 ```bash
 cd scattered-notepad
